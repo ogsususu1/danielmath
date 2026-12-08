@@ -326,6 +326,14 @@ section{scroll-margin-top:40px;overflow:hidden}
   .hero .stat b{font-size:34px}
   .slider .review{flex-basis:62%}
 }
+/* 휴대폰: 큰 숫자를 같은 너비 세 칸 + 얇은 선으로 */
+@media(max-width:719px){
+  .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(217,189,133,.45);border-bottom:1px solid rgba(217,189,133,.45)}
+  .hero .stat{background:none;backdrop-filter:none;border:0;border-radius:0;padding:18px 0 16px;gap:6px}
+  .hero .stat+.stat{border-left:1px solid rgba(217,189,133,.3)}
+  .hero .stat b{font-size:clamp(19px,5.8vw,24px);line-height:1.2}
+  .hero .stat span{font-size:12.5px;line-height:1.4}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .stagger>*,.js .point .no,.js img.photo.rv{opacity:1;transform:none}
