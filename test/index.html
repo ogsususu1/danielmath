@@ -773,7 +773,9 @@ function refreshInfo(){
   $('ginfo').innerHTML='<b>'+esc(gname(g))+' '+termText(selTerms)+'</b><br>'+p.n+'문항 · '+p.min+'분 · 영역: '+esc(p.areas.join(', '))+(selTerms.length>1?'<br><small style="color:var(--sub)">두 학기에서 골고루 뽑아요</small>':'')+(OV[g]?'<br><small style="color:var(--red)">※ 선생님이 직접 고친 문제를 쓰고 있어요</small>':'');
   $('btnStart').disabled=false;
 }
+var bLast=0;
 function pick(g){
+  if(Date.now()-bLast>30000){bLast=Date.now();setTimeout(function(){syncBank().catch(function(){});},0);}
   selGrade=g;
   var bs=document.querySelectorAll('.gbtn');for(var i=0;i<bs.length;i++) bs[i].classList.toggle('sel',bs[i].getAttribute('data-g')===g);
   refreshInfo();
@@ -1186,6 +1188,69 @@ function pushResult(id){
   });
 }
 function cloudMsg(t){var e=$('cMsg');if(e) e.textContent=t;}
+/* ---------- 문제 편집 내용 맞추기 (원장님 열쇠로 연결한 노트북끼리) ----------
+   결과와 같은 장부 칸에 'bank-학년' 기록 하나씩 올려요. 결과가 아니라서 목록에는 안 나와요.
+   같은 학년을 두 노트북에서 고치면 나중에 고친 쪽이 남아요. */
+var BMETA='danielDiagBankMeta',bSyncing=null,bTimer=null;
+function bMeta(){var m=jget(BMETA,{})||{};Object.keys(jget(OVK,{})||{}).forEach(function(g){if(!m[g]) m[g]={stamp:1,dirty:true};});return m;}
+function bankChanged(g){
+  var m=bMeta();m[g]={stamp:Date.now(),dirty:true};jset(BMETA,m);
+  if(!lsGet(LKEY)) return;
+  bankNote('다른 노트북에 보내는 중…');
+  clearTimeout(bTimer);bTimer=setTimeout(function(){syncBank().then(function(){bankNote('다른 노트북에도 보냈어요 ✓');},function(){bankNote('인터넷에 못 보냈어요. 연결되면 다시 보낼게요.');});},2000);
+}
+function bankNote(t){var e=$('eSync');if(e) e.textContent=t;}
+/* 그림은 문제 파일에 이미 있으니 번호만 보내요 (장부 한 칸에 다 들어가게) */
+function figIndex(){var m={};Object.keys(BASE).forEach(function(g){BASE[g].items.forEach(function(it){if(it.fig) m[it.id]=it.fig;});});return m;}
+function packItems(items){
+  var f=figIndex();
+  return items.map(function(it){var o=clone(it);if(o.fig){var k=Object.keys(f).filter(function(id){return f[id]===o.fig;})[0];if(k){delete o.fig;o.figRef=k;}}return o;});
+}
+function unpackItems(items){
+  var f=figIndex();
+  return items.map(function(x){
+    var o={id:String(x.id),t:x.t===2?2:1,a:String(x.a||''),d:[1,2,3].indexOf(Number(x.d))>=0?Number(x.d):2,c:String(x.c||''),q:String(x.q||'')};
+    if(x.figRef&&f[x.figRef]) o.fig=f[x.figRef];   /* 장부에서 온 그림 코드는 쓰지 않아요 */
+    if(Array.isArray(x.o)) o.o=x.o.map(String);else{o.n=(Array.isArray(x.n)?x.n:[]).map(String);o.u=String(x.u||'');}
+    return o;
+  });
+}
+function takeBank(rec){
+  var g=rec.grade,ov=jget(OVK,{})||{};
+  if(rec.off) delete ov[g];
+  else ov[g]={rev:rec.rev,min:TESTMIN,items:unpackItems(rec.items||[])};
+  jset(OVK,ov);
+  var a=jget(CONK,{})||{};a[g]=a[g]||[];
+  (rec.concepts||[]).forEach(function(x){if(x&&x.c&&!a[g].some(function(y){return y.c===x.c;})) a[g].push({a:String(x.a||''),c:String(x.c)});});
+  jset(CONK,a);
+}
+/* 먼저 받아 오고, 그다음에 내가 고친 것을 올려요 */
+function syncBank(){
+  var key=lsGet(LKEY);if(!key) return Promise.resolve(false);
+  if(bSyncing) return bSyncing.then(syncBank,syncBank);
+  bSyncing=lcall({action:'list',key:key,collection:'diag'}).then(function(j){
+    var cloud={},m=bMeta(),changed=false,busy=!!S||$('sEdit').classList.contains('on');   /* 시험 중이거나 편집 중일 때는 문제를 바꾸지 않아요 */
+    (j.items||[]).forEach(function(x){if(x&&x.type==='bank'&&GR.some(function(g){return g[0]===x.grade;})) cloud[x.grade]=x;});
+    Object.keys(cloud).forEach(function(g){
+      var c=cloud[g],mine=m[g]?m[g].stamp:0;
+      if(Number(c.stamp)>mine&&!busy){takeBank(c);m[g]={stamp:Number(c.stamp),dirty:false};changed=true;}
+    });
+    jset(BMETA,m);
+    if(changed){applyBank();if($('sHome').classList.contains('on')){refreshInfo();showResume();}}
+    var send=Object.keys(m).filter(function(g){return m[g].dirty&&(!cloud[g]||m[g].stamp>=Number(cloud[g].stamp));});
+    return send.reduce(function(p,g){
+      return p.then(function(){
+        var o=(jget(OVK,{})||{})[g],stamp=m[g].stamp;
+        var item={id:'bank-'+g,who:'문제편집',type:'bank',grade:g,stamp:stamp,rev:o?o.rev:REV,off:!o,items:o?packItems(o.items):[],concepts:extraConcepts(g)};
+        if(JSON.stringify(item).length>45000) throw new Error(g+' 문제가 너무 많아 장부에 못 올려요.');
+        return lcall({action:'put',key:key,collection:'diag',item:item}).then(function(){
+          var now=bMeta();if(now[g]&&now[g].stamp===stamp){now[g].dirty=false;jset(BMETA,now);}
+        });
+      });
+    },Promise.resolve()).then(function(){return changed;});
+  }).then(function(v){bSyncing=null;return v;},function(e){bSyncing=null;throw e;});
+  return bSyncing;
+}
 function renderCloud(){
   var box=$('cloudBox'),h='<b>온라인 장부</b> — ';
   if(lsGet(LKEY)) h+='연결됨 ✓ 이 노트북에서 시험도 보고, 모든 결과도 볼 수 있어요.<br><button class="btn sm" data-c="pull">새로 가져오기</button> <button class="btn ghost sm" data-c="up">이 컴퓨터 결과 올리기</button> <button class="linkbtn" data-c="off">연결 끊기</button>';
@@ -1196,12 +1261,12 @@ function renderCloud(){
 function cloudClick(e){
   var c=e.target.getAttribute('data-c');if(!c) return;
   if(c==='off'){confirmBox('장부 연결을 끊을까요?','저장된 결과는 지워지지 않아요.','끊기',function(){lsSet(LKEY,'');lsSet(DKEY,'');lsSet(CIDS,'');lsSet(UNSENT,'');renderCloud();});return;}
-  if(c==='pull'){cloudMsg('가져오는 중…');pullCloud().then(function(n){openList();cloudMsg(n?'새로 가져왔어요 ✓':'새 결과가 없어요.');},function(err){cloudMsg(err.message);});return;}
+  if(c==='pull'){cloudMsg('가져오는 중…');syncBank().catch(function(){});pullCloud().then(function(n){openList();cloudMsg(n?'새로 가져왔어요 ✓':'새 결과가 없어요.');},function(err){cloudMsg(err.message);});return;}
   if(c==='up'){queueSend(loadRes().map(function(r){return r.id;}));cloudMsg('올리는 중…');flushSend().then(function(ok){cloudMsg(ok?'모두 올렸어요 ✓':'올리지 못했어요. '+(window.__lerr||''));});return;}
   var key=$('cKey').value.trim();if(!key){cloudMsg('원장님 열쇠를 넣어 주세요.');return;}
   cloudMsg('확인하는 중…');
   var done=function(){renderCloud();};
-  if(c==='dir') lcall({action:'list',key:key,collection:'diag'}).then(function(){lsSet(LKEY,key);lsSet(DKEY,'');done();return pullCloud().then(openList);}).catch(function(err){cloudMsg(err.message);});
+  if(c==='dir') lcall({action:'list',key:key,collection:'diag'}).then(function(){lsSet(LKEY,key);lsSet(DKEY,'');syncBank().catch(function(){});done();return pullCloud().then(openList);}).catch(function(err){cloudMsg(err.message);});
   else lcall({action:'diagkey',key:key}).then(function(j){lsSet(DKEY,j.diagKey);lsSet(LKEY,'');done();}).catch(function(err){cloudMsg(err.message);});
 }
 
@@ -1282,7 +1347,7 @@ function openList(){
   if(!$('cloudBox').innerHTML) renderCloud();
 }
 function enterList(){
-  renderCloud();openList();
+  renderCloud();openList();syncBank().catch(function(){});
   if(lsGet(LKEY)){cloudMsg('가져오는 중…');flushSend().then(pullCloud).then(function(n){if($('sList').classList.contains('on')){if(n) openList();cloudMsg(n?'새 결과를 가져왔어요 ✓':'');}},function(err){cloudMsg(err.message);});}
 }
 function findRes(id){var a=loadRes();for(var i=0;i<a.length;i++) if(String(a[i].id)===String(id)) return a[i];return null;}
@@ -1314,11 +1379,17 @@ function wClean(){
 }
 function edSave(){
   OV[W.g]={rev:REV,min:Math.max(1,parseInt(W.min,10)||20),items:wClean()};
-  jset(OVK,OV);applyBank();
+  jset(OVK,OV);applyBank();bankChanged(W.g);
   var s=$('estat');if(s){s.textContent='저장됨 ✓';clearTimeout(eTimer);eTimer=setTimeout(function(){if($('estat')) $('estat').textContent='';},1800);}
   var st=$('eTabs').querySelector('.etab.sel i');if(st) st.textContent='✎';
 }
-function openEdit(){W=wFrom(EG);renderEdit();show('sEdit');}
+function openEdit(){
+  var go=function(){OV=jget(OVK,{})||{};applyBank();W=wFrom(EG);renderEdit();show('sEdit');
+    bankNote(lsGet(LKEY)?'':'이 노트북은 장부에 연결 안 됨: 고친 내용이 이 노트북에만 남아요');};
+  if(!lsGet(LKEY)){go();return;}
+  var done=false,once=function(){if(!done){done=true;go();}};
+  syncBank().then(once,once);setTimeout(once,4000);   /* 인터넷이 느리면 기다리지 않고 열어요 */
+}
 function pickEditGrade(g){EG=g;EOPEN={};W=wFrom(g);renderEdit();}
 function wView(it){
   var cur={id:it.id,a:it.a,d:it.d,c:it.c,q:it.q};
@@ -1334,7 +1405,7 @@ function renderEdit(){
   $('eTabs').innerHTML=t;
   var o=OV[EG],h='';
   if(o&&o.rev!==REV) h+='<div class="ebanner"><b>문제 파일이 새로 바뀌었어요.</b> 선생님이 고친 내용 대신 새 파일 내용을 쓸까요? (직접 고친 내용은 사라져요)<br><button class="btn sm" id="eNewFile" style="margin-top:8px">새 파일 내용으로 바꾸기</button></div>';
-  h+='<div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span style="flex:1"></span>'+
+  h+='<div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span class="estat" id="eSync"></span><span style="flex:1"></span>'+
     '<button class="btn sm" id="eAdd">+ 문제 추가</button><button class="btn ghost sm" id="eOpenAll">모두 펼치기</button><button class="btn ghost sm" id="eCloseAll">모두 접기</button>'+
     (o?'<button class="btn ghost sm" id="eRevert">파일 기준으로 되돌리기</button>':'')+'</div>'+
     '<div class="eterms">'+[[1,'1학기'],[2,'2학기'],['all','전체']].map(function(x){
@@ -1412,8 +1483,8 @@ function initEdit(){
     if(t.id==='eAdd'){var it=newItem();if(ET!=='all') it.t=ET;W.items.push(it);EOPEN[it.id]=1;edSave();renderEdit();var l=$('eBody').querySelector('.eq:last-child');if(l) l.scrollIntoView({behavior:'smooth',block:'center'});return;}
     if(t.id==='eOpenAll'){W.items.forEach(function(it){EOPEN[it.id]=1;});renderEdit();return;}
     if(t.id==='eCloseAll'){EOPEN={};renderEdit();return;}
-    if(t.id==='eRevert'){confirmBox(EG+' 문제를 파일 기준으로 되돌릴까요?','직접 고친 내용이 모두 사라져요.','되돌리기',function(){delete OV[EG];jset(OVK,OV);applyBank();EOPEN={};W=wFrom(EG);renderEdit();});return;}
-    if(t.id==='eNewFile'){delete OV[EG];jset(OVK,OV);applyBank();EOPEN={};W=wFrom(EG);renderEdit();return;}
+    if(t.id==='eRevert'){confirmBox(EG+' 문제를 파일 기준으로 되돌릴까요?','직접 고친 내용이 모두 사라져요.','되돌리기',function(){delete OV[EG];jset(OVK,OV);applyBank();bankChanged(EG);EOPEN={};W=wFrom(EG);renderEdit();});return;}
+    if(t.id==='eNewFile'){delete OV[EG];jset(OVK,OV);applyBank();bankChanged(EG);EOPEN={};W=wFrom(EG);renderEdit();return;}
     var box=t.closest('.eq');if(!box) return;
     if(t.closest('select')||t.closest('input')&&!t.closest('[data-act]:not(.eq-h)')&&t.closest('.eq-h')) return;
     var i=parseInt(box.getAttribute('data-i'),10),it=W.items[i];
@@ -1684,6 +1755,7 @@ function init(){
   $('btnList').onclick=function(){needPin(enterList);};
   $('cloudBox').addEventListener('click',cloudClick);
   flushSend().catch(function(){});
+  syncBank().catch(function(){});
   $('btnEdit').onclick=function(){needPin(openEdit);};
   $('btnEditHome').onclick=function(){applyBank();if(selGrade) pick(selGrade);show('sHome');showResume();};
   $('stuNameIn').addEventListener('input',function(){$('btnBegin').disabled=!this.value.replace(/\s/g,'').length;});
