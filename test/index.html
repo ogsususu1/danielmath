@@ -391,6 +391,25 @@ table.tb .r{text-align:right}
 .cmsg{font-size:14px;color:var(--blue);margin-top:6px}
 #cloudBox .btn{margin-top:8px}
 .finish .gift{margin-top:84px}   /* 뚜껑이 열려 날아올라도 글자를 가리지 않게 */
+/* ---------- 홈페이지와 같은 남색 + 금색 ---------- */
+:root{--blue:#13223f;--blue-deep:#0b1730;--red:#9a7637;--red-deep:#7d5e27;--cream:#f5efe0;--line:#e5ddcb;--paper:#faf8f3;--ink:#222a3a;--sub:#6a6e79}
+.grid-bg{background-image:linear-gradient(to right,rgba(19,34,63,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(19,34,63,.045) 1px,transparent 1px)}
+.btn.ghost:hover{background:rgba(19,34,63,.07)}
+.hero{border-bottom:3px solid #9a7637}
+.hero .eyebrow{color:#d9bd83}
+.hero h1 u{border-bottom-color:#c9a45c;color:#ecd7a8}
+.intro{border-top:3px solid #9a7637}
+.breath i{background:rgba(154,118,55,.2);border-color:#9a7637}
+.tbar{border-bottom:2px solid #9a7637}
+.timer{color:#ecd7a8}
+.tfill{background:#c9a45c;box-shadow:0 0 10px rgba(201,164,92,.7)}
+.qcard{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 39px,rgba(19,34,63,.05) 39px,rgba(19,34,63,.05) 40px)}
+.qcard:before{background:rgba(154,118,55,.55)}
+.chip.cur{box-shadow:0 0 0 3px rgba(154,118,55,.28)}
+.pc.dg{border-color:#bfc6d6}
+.ansbox .car,.car{background:#9a7637}
+.btn.submit{background:#9a7637;border-color:#9a7637}
+.unitwarn{border-color:#d4541f}
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff}
@@ -607,7 +626,7 @@ table.tb .r{text-align:right}
 var PIN='1009', AUTH='adminOk', RES='danielDiagResults', SES='danielDiagSession', STU='danielStudents', OVK='danielDiagBank', SYNC='danielDiagSync';
 var GR=[['초1','초등 1학년'],['초2','초등 2학년'],['초3','초등 3학년'],['초4','초등 4학년'],['초5','초등 5학년'],['초6','초등 6학년'],['중1','중학교 1학년'],['중2','중학교 2학년'],['중3','중학교 3학년']];
 var ACADEMY={name:'다니엘 수학',addr:'서울 강북구 한천로123길 39 2층',tel:'0507-1394-1852'};
-var MAXMIN=25;   /* 시험 시간은 길어도 25분 */
+var TESTMIN=25;  /* 모든 시험은 25분 */
 var SCREENS=['sHome','sIntro','sPrac','sTest','sDone','sList','sEdit','sReport'];
 var CHEERS=['틀려도 괜찮아요 💛','다 못 풀어도 괜찮아요 🌱','천천히 생각해 봐요 🐢','모르면 건너뛰어도 돼요 ⏭️','지금 내 실력을 알아보는 거예요 🔍','잘하고 있어요! 👍','숨 한 번 크게 쉬어 볼까요? 😮‍💨','생각한 만큼만 써도 충분해요 ✏️'];
 var $=function(id){return document.getElementById(id);};
@@ -698,8 +717,8 @@ function planFor(g,terms){
     if(p2.length<q2){q1+=q2-p2.length;q2=p2.length;}
     items=spread(p1,Math.min(q1,p1.length)).concat(spread(p2,Math.min(q2,p2.length)));
   }
-  var n=items.length,min=Math.max(5,Math.ceil(b.min*n/TARGET/5)*5);
-  return {items:items,n:n,min:Math.min(MAXMIN,n===TARGET?b.min:min),areas:areasOf(items,BASE[g].areas)};
+  var n=items.length;
+  return {items:items,n:n,min:TESTMIN,areas:areasOf(items,BASE[g].areas)};
 }
 function buildTerms(){
   var box=$('tGrid');box.innerHTML='';
@@ -1012,7 +1031,7 @@ function submit(auto){
 }
 
 /* ---------- 4. 선물 상자 + 폭죽 ---------- */
-var cv=$('confetti'),cg=cv.getContext('2d'),parts=[],raf=null,COL=['#2f62bd','#e4683a','#f6c445','#3aa675','#8e5bd9','#ff7aa8','#4cc3ef','#ffffff'];
+var cv=$('confetti'),cg=cv.getContext('2d'),parts=[],raf=null,COL=['#13223f','#c9a45c','#f6c445','#3aa675','#8e5bd9','#ff7aa8','#4cc3ef','#ffffff'];
 function sizeCv(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
 window.addEventListener('resize',sizeCv);sizeCv();
 function burst(x,y,n,ang,spread,sp){
@@ -1280,13 +1299,13 @@ function renderEdit(){
   $('eTabs').innerHTML=t;
   var o=OV[EG],h='';
   if(o&&o.rev!==REV) h+='<div class="ebanner"><b>문제 파일이 새로 바뀌었어요.</b> 선생님이 고친 내용 대신 새 파일 내용을 쓸까요? (직접 고친 내용은 사라져요)<br><button class="btn sm" id="eNewFile" style="margin-top:8px">새 파일 내용으로 바꾸기</button></div>';
-  h+='<div class="etool"><label>시험 시간 <input type="number" id="eMin" min="1" max="120" value="'+esc(W.min)+'"> 분</label><span class="estat" id="estat"></span><span style="flex:1"></span>'+
+  h+='<div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span style="flex:1"></span>'+
     '<button class="btn sm" id="eAdd">+ 문제 추가</button><button class="btn ghost sm" id="eOpenAll">모두 펼치기</button><button class="btn ghost sm" id="eCloseAll">모두 접기</button>'+
     (o?'<button class="btn ghost sm" id="eRevert">파일 기준으로 되돌리기</button>':'')+'</div>'+
     '<div class="eterms">'+[[1,'1학기'],[2,'2학기'],['all','전체']].map(function(x){
       var c=x[0]==='all'?W.items.length:W.items.filter(function(it){return tOf(it)===x[0];}).length;
       return '<button class="etab'+(ET===x[0]?' sel':'')+'" data-term="'+x[0]+'" type="button">'+x[1]+' <small>'+c+'개</small></button>';}).join('')+'</div>'+
-    '<div class="hint2">시험 시간은 문제 15개 기준이에요. 문제 수가 다르면 자동으로 맞춰지고, 길어도 25분이에요 ·단답형은 정답을 쉼표로 여러 개 쓸 수 있어요 (예: 1/2, 0.5)</div>'+
+    '<div class="hint2">시험 시간은 모든 시험이 25분이에요 · 단답형은 정답을 쉼표로 여러 개 쓸 수 있어요 (예: 1/2, 0.5)</div>'+
     '<datalist id="dlAreas">'+areasOf(wClean(),BASE[EG].areas).map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>';
   var shown=0;
   W.items.forEach(function(it,i){if(ET!=='all'&&tOf(it)!==ET) return;shown++;h+=eqHtml(it,i);});
