@@ -388,7 +388,7 @@ section{scroll-margin-top:40px;overflow:hidden}
 <body>
 
 <nav class="topbar" aria-label="바로 가기">
-  <nav><a href="#why">특장점</a><a href="#faq">질문</a><a href="#class">수업</a><a href="#director">원장님</a><a href="#review">후기</a><a href="#visit">오시는 길</a></nav>
+  <nav><a href="#why">특장점</a><a href="#faq">질문</a><a href="#class">수업</a><a href="#director">원장님</a><a href="#review">후기</a><a href="#visit">오시는 길</a><a href="https://danielmath.kr/test/" target="_blank" rel="noopener">진단 테스트</a></nav>
   <div class="progress"></div>
 </nav>
 
@@ -596,7 +596,7 @@ footer.foot{text-align:left;padding:40px 0 30px}
 
   // 위 메뉴와 읽은 만큼 줄
   var bar=document.querySelector('.topbar'),line=document.querySelector('.progress'),
-      hero=document.querySelector('.hero'),links=bar.querySelectorAll('a');
+      hero=document.querySelector('.hero'),links=bar.querySelectorAll('a[href^="#"]');
   function onScroll(){
     var y=window.pageYOffset,max=document.documentElement.scrollHeight-window.innerHeight;
     bar.classList.toggle('show',y>hero.offsetHeight*.7);
