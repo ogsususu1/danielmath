@@ -1399,7 +1399,7 @@ function openList(){
     h='<table class="lst"><thead><tr>'+sortHead('date','날짜')+sortHead('name','이름')+sortHead('grade','학년')+sortHead('score','정답')+'<th></th></tr></thead><tbody>';
     all.forEach(function(r){
       var c=r.rows.filter(function(x){return x.ok;}).length;
-      h+='<tr><td>'+dstr(r.ts)+'</td><td><b>'+esc(r.name)+'</b>'+(r.studentId?' <small style="color:var(--ok)">등록 학생</small>':'')+'</td><td>'+esc(gtxt(r))+'</td><td>'+c+' / '+r.rows.length+'</td><td><div class="row-btns"><button class="btn sm" data-v="'+r.id+'">분석지</button><button class="btn ghost sm" data-d="'+r.id+'">지우기</button></div></td></tr>';
+      h+='<tr><td>'+dstr(r.ts)+'</td><td><b>'+esc(r.name)+'</b>'+(r.studentId?' <small style="color:var(--ok)">등록 학생</small>':'')+'</td><td>'+esc(gtxt(r))+'</td><td>'+c+' / '+r.rows.length+'</td><td><div class="row-btns"><button class="btn sm" data-v="'+r.id+'">분석지</button><button class="btn ghost sm" data-o="'+r.id+'"><b style="color:#1f8a4c">O</b><b style="color:#d32f2f">X</b> 수정하기</button><button class="btn ghost sm" data-d="'+r.id+'">지우기</button></div></td></tr>';
     });
     h+='</tbody></table>';
   }
@@ -1977,10 +1977,12 @@ function init(){
   $('listSearchClr').onclick=function(){$('listSearch').value='';openList();$('listSearch').focus();};
   $('listSearch').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=document.querySelector('#listBody button[data-v]');var rows=document.querySelectorAll('#listBody button[data-v]');if(rows.length===1) rows[0].click();}});
   $('listBody').addEventListener('click',function(e){
-    var s=e.target.getAttribute('data-s');
+    var t=e.target.closest('[data-s],[data-v],[data-o],[data-d]')||e.target;
+    var s=t.getAttribute('data-s');
     if(s){var p=s.split(':');LSORT={k:p[0],d:p[1]};openList();return;}
-    var v=e.target.getAttribute('data-v'),d=e.target.getAttribute('data-d');
+    var v=t.getAttribute('data-v'),d=t.getAttribute('data-d'),o=t.getAttribute('data-o');
     if(v) openReport(v,'sList');
+    if(o){openReport(o,'sList');if(findRes(o)) openGrade();}
     if(d){var r=findRes(d);confirmBox((r?r.name:'')+' 학생의 결과를 지울까요?','지우면 되돌릴 수 없어요.','지우기',function(){
       saveRes(loadRes().filter(function(x){return String(x.id)!==String(d);}));
       jset(UNSENT,jget(UNSENT,[]).filter(function(x){return x!==String(d);}));openList();
