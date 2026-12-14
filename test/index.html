@@ -484,16 +484,12 @@ table.tb .r{text-align:right}
   .bp-name::after{content:'';display:inline-block;width:140px;border-bottom:1px solid #555;margin-left:8px}
   .bp-q{break-inside:avoid;page-break-inside:avoid;padding:12px 0 6px;border-bottom:1px solid #ddd}
   .bp-h{display:flex;gap:10px;align-items:baseline}
-  .bp-h b{font-size:18px;color:#13223f}.bp-h span{font-size:11px;color:#777}
+  .bp-h b{font-size:18px;color:#13223f}.bp-h span{font-size:12px;color:#555}
   .bp-t{font-size:15px;line-height:1.9;white-space:pre-wrap;margin-top:2px}
   #bankPrint .qfig{border:0;padding:4px;margin:6px 0}
   #bankPrint .qfig svg{max-height:60mm;width:auto}
-  .bp-a{margin:26px 0 2px;text-align:right;font-size:13px}
-  .bp-a::after{content:'';display:inline-block;width:150px;border-bottom:1px solid #555;margin-left:8px}
-  .bp-ans{break-before:page;page-break-before:always}
-  .bp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;font-size:14px}
-  .bp-grid div{border:1px solid #ccc;padding:6px 8px}
-  .bp-grid i{font-style:normal;font-weight:700;margin-right:8px;color:#13223f}
+  .bp-a{margin:8px 0 2px;text-align:right;font-size:13px}
+  .bp-a b{font-size:16px;color:#b3261e;margin-left:6px}
 }
 </style>
 </head>
@@ -1669,9 +1665,8 @@ function edPdf(){
   var term=ET==='all'?'전체':ET+'학기';
   var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 25분</span></div><div class="bp-name">이름 </div>';
   list.forEach(function(it,i){
-    h+='<div class="bp-q"><div class="bp-h"><b>'+(i+1)+'</b><span>난이도 '+['','하','중','상'][it.d]+(ET==='all'?' · '+tOf(it)+'학기':'')+'</span></div><div class="bp-t">'+fmt(it.q)+'</div>'+(it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="bp-a">답</div></div>';
+    h+='<div class="bp-q"><div class="bp-h"><b>'+(i+1)+'</b><span>난이도 '+['','하','중','상'][it.d]+(ET==='all'?' · '+tOf(it)+'학기':'')+(it.a?' · 영역: '+esc(it.a):'')+(it.c?' · 세부개념: '+esc(it.c):'')+'</span></div><div class="bp-t">'+fmt(it.q)+'</div>'+(it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="bp-a">정답 <b>'+esc(ansText(it))+'</b></div></div>';
   });
-  h+='<div class="bp-ans"><b>정답 · '+esc(EG)+' '+term+'</b><div class="bp-grid">'+list.map(function(it,i){return '<div><i>'+(i+1)+'</i>'+esc(ansText(it))+'</div>';}).join('')+'</div></div>';
   var box=$('bankPrint');
   if(!box){box=document.createElement('div');box.id='bankPrint';document.body.appendChild(box);}
   box.innerHTML=h;
