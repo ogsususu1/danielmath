@@ -759,8 +759,24 @@ function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 /* ---------- 문제은행 (파일 + 선생님이 고친 내용) ---------- */
 function areasOf(items,pref){var out=[];(pref||[]).forEach(function(a){if(items.some(function(x){return x.a===a;})&&out.indexOf(a)<0) out.push(a);});items.forEach(function(x){if(x.a&&out.indexOf(x.a)<0) out.push(x.a);});return out;}
 Object.keys(BASE).forEach(function(g){BASE[g].items.forEach(function(it,i){it.id=it.id||(g+'-'+pad(i+1));});});
+/* 문제 파일 9번째 판: 중1 2학기·중2의 임시 문제가 새 문제로 바뀌었어요.
+   선생님이 고쳐 둔 학년은 고치지 않은 임시 문제만 새 문제로 바꾸고, 고친 내용은 그대로 둬요. */
+function migrateBank(){
+  var old=window.BANK_OLD||{},changed=false;
+  Object.keys(OV).forEach(function(g){
+    var o=OV[g];if(!o||o.rev!==8||REV!==9||!o.items||!BASE[g]) return;
+    if(g==='중1'||g==='중2'){
+      var kept=o.items.filter(function(it){return !(old[it.id]&&old[it.id]===it.q);}),have={};
+      kept.forEach(function(it){have[it.id]=1;});
+      o.items=kept.concat(clone(BASE[g].items.filter(function(it){return !have[it.id]&&(g==='중2'||it.t===2);})));
+    }
+    o.rev=REV;changed=true;
+  });
+  if(changed) jset(OVK,OV);
+}
 function applyBank(){
   OV=jget(OVK,{});if(!OV||typeof OV!=='object') OV={};
+  migrateBank();
   BANK={};
   GR.forEach(function(g){var k=g[0],src=OV[k]||BASE[k];
     BANK[k]={min:src.min,items:clone(src.items),areas:areasOf(src.items,BASE[k].areas)};});
