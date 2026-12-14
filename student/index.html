@@ -702,7 +702,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     [1,2,3].forEach(function(i){ $('panel' + i).hidden = i !== n; $('tab' + i).classList.toggle('on', i === n); });
   }
   [1,2,3].forEach(function(i){ $('tab' + i).onclick = function(){ showTab(i); window.scrollTo(0, 0); }; });
-  function toStatus(){ if (!me || $('loginView').hidden === false || $('bossView').hidden === false) return; editId = null; curTab = 1; go('record'); }
+  function toStatus(){ if (!me || mustChange || $('loginView').hidden === false || $('bossView').hidden === false) return; editId = null; curTab = 1; go('record'); }
   $('markBtn').onclick = toStatus;
   $('headTitle').onclick = toStatus;
   function startNew(){
@@ -716,10 +716,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   }
 
   /* 로그인 */
-  var firstOpt = el('option', '', '여기를 눌러 이름 고르기');
-  firstOpt.value = '';
-  
-  
+  var mustChange = false;   /* 첫 비밀번호로 들어온 학생은 새 번호부터 정해요 */
   function loginFail(msg){ $('loginErr').textContent = msg; $('loginErr').hidden = false; }
   function afterLogin(){
     $('forgotBox').hidden = true;
@@ -730,7 +727,6 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   }
   function enter(){
     var who = $('stWho').value.trim();
-    if (who && STUDENTS.indexOf(who) < 0) return loginFail('이름이나 비밀번호가 달라요.');
     if (!who) return loginFail('이름을 먼저 써 주세요.');
     if (LEDGER){
       var pw = $('stPw').value;
@@ -738,8 +734,17 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       $('inBtn').disabled = true;
       var btnText = $('inBtn').textContent; $('inBtn').textContent = '들어가는 중…';
       var hasPending = lq().some(function(x){ return x.who === me; });
-      (hasPending ? lcall({action:'ping'}).then(function(){ return flush(); }) : Promise.resolve()).then(function(){ return pullMine(); }).then(function(){
+      lcall({action:'ping'}).then(function(p){
+        if (p.mustChange){ mustChange = true; return; }
+        return (hasPending ? flush() : Promise.resolve()).then(function(){ return pullMine(); });
+      }).then(function(){
         $('inBtn').disabled = false; $('inBtn').textContent = btnText;
+        if (mustChange){
+          $('stPw').value = '';
+          openPw(false);
+          $('pwTitle').textContent = '새 비밀번호를 정해 주세요';
+          return;
+        }
         if ($('stKeep').checked) localStorage.setItem(KEEPKEY, JSON.stringify({who:me, pw:pw}));
         else localStorage.removeItem(KEEPKEY);
         afterLogin();
@@ -748,11 +753,11 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
         $('inBtn').disabled = false; $('inBtn').textContent = btnText;
         me = ''; curPw = ''; $('stPw').value = '';
         var m = String(e && e.message || e);
-        loginFail(/Failed to fetch|NetworkError/i.test(m) ? '인터넷이 연결되어야 들어갈 수 있어요.' : /비밀번호|이름/.test(m) ? '비밀번호가 달라요. 다시 눌러 주세요.' : m);
+        loginFail(/Failed to fetch|NetworkError/i.test(m) ? '인터넷이 연결되어야 들어갈 수 있어요.' : /여러 번/.test(m) ? m : /비밀번호|이름/.test(m) ? '이름이나 비밀번호가 달라요. 다시 눌러 주세요.' : m);
       });
       return;
     }
-    if ($('stPw').value !== pwOf(who)){ $('stPw').value = ''; return loginFail('비밀번호가 달라요. 다시 눌러 주세요.'); }
+    if (STUDENTS.indexOf(who) < 0 || $('stPw').value !== pwOf(who)){ $('stPw').value = ''; return loginFail('비밀번호가 달라요. 다시 눌러 주세요.'); }
     me = who;
     if ($('stKeep').checked) localStorage.setItem(KEEPKEY, JSON.stringify({who:me, pw:pwOf(me)}));
     else localStorage.removeItem(KEEPKEY);
@@ -761,7 +766,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   $('inBtn').onclick = enter;
   $('stPw').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
   function leave(){
-    me = ''; curPw = ''; editId = null; picked = {};
+    me = ''; curPw = ''; editId = null; picked = {}; mustChange = false;
     if (LEDGER){ localStorage.removeItem(KEY); localStorage.removeItem('danielPreviewBookReq'); }
     localStorage.removeItem(KEEPKEY);
     $('stKeep').checked = false;
@@ -793,19 +798,25 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   }
   $('teacherBtn').onclick = function(){ openPw(true); };
   $('myPwBtn').onclick = function(){ openPw(false); };
-  $('pwBack').onclick = function(){ if (teacher) leave(); else go('record'); };
+  $('pwBack').onclick = function(){ if (teacher || mustChange) leave(); else go('record'); };
   $('pwSave').onclick = function(){
     var who = teacher ? $('pwWho').value : me;
     var a = $('pwNew').value;
     if (!/^\d{4}$/.test(a)) return pwSay('숫자 4자리를 넣어 주세요.');
     if (a !== $('pwAgain').value) return pwSay('두 번호가 달라요. 다시 넣어 주세요.');
     if (LEDGER && !teacher){
+      if (a === '1234' || a === curPw) return pwSay('지금 번호나 1234 말고 다른 숫자로 정해 주세요.');
       lcall({action:'setpw', newpw:a}).then(function(){
         curPw = a;
+        if (mustChange){
+          mustChange = false;
+          if ($('stKeep').checked) localStorage.setItem(KEEPKEY, JSON.stringify({who:who, pw:a}));
+          return pullMine().then(afterLogin);
+        }
         if (kept()) localStorage.setItem(KEEPKEY, JSON.stringify({who:who, pw:a}));
         $('pwNew').value = $('pwAgain').value = '';
         pwSay('비밀번호를 바꿨어요.', true);
-      }).catch(function(e){ pwSay('바꾸지 못했어요. 인터넷을 확인해 주세요.'); });
+      }).catch(function(e){ var m = String(e && e.message || e); pwSay(/다른 숫자/.test(m) ? m : '바꾸지 못했어요. 인터넷을 확인해 주세요.'); });
       return;
     }
     var all = pwAll();
@@ -1804,8 +1815,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   /* 시작: 학생 이름은 인터넷 장부에서 가져와요. 연습 화면은 주소 끝에 ?demo 를 붙여요. */
   function fillNames(list){
     ['pwWho', 'bossWho'].forEach(function(id){
-      var s = $(id), keep = id === 'stWho' ? 1 : 0;
-      while (s.options.length > keep) s.remove(keep);
+      var s = $(id);
+      while (s.options.length) s.remove(0);
       list.forEach(function(n){ var o = el('option', '', n); o.value = n; s.appendChild(o); });
     });
   }
@@ -1813,7 +1824,6 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     var k = kept();
     if (!k) return;
     if (LEDGER){
-      if (STUDENTS.indexOf(k.who) < 0) return;
       $('stWho').value = k.who; $('stPw').value = k.pw; $('stKeep').checked = true; enter();
     } else if (STUDENTS.indexOf(k.who) >= 0 && k.pw === pwOf(k.who)){ me = k.who; startNew(); }
   }
@@ -1826,6 +1836,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       STUDENTS = (j.names || []).map(function(x){ return x.name; }).sort(function(a, b){ return a.localeCompare(b, 'ko'); });
       fillNames(STUDENTS);
       $('stWho').placeholder = '이름';
+      $('bossBtn').hidden = true;
       $('inBtn').disabled = false;
       $('teacherBtn').hidden = true;
       autoLogin();
