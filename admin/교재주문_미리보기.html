@@ -123,30 +123,81 @@ var LG = (function(){
   }).catch(function(){});
 })();
 </script>
+<style>
+/* 비밀번호를 넣기 전에는 위 메뉴를 숨김 */
+header .tabs{display:none}
+body:has(#panel:not([hidden])) header .tabs,body:has(#page:not([hidden])) header .tabs{display:flex}
+</style>
+<style>
+/* 선생님 화면 위쪽: 비밀번호를 넣기 전에는 '다니엘 수학'만 보임 */
+.bar{flex-wrap:wrap}
+.bar .t{min-width:110px}
+.bar .t .t-in{display:none}
+.bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
+.hacts{display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.bar .hacts a,.bar .hacts button{font:inherit;font-size:14px;line-height:1.6;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 11px;text-decoration:none;cursor:pointer}
+.bar .hacts a.gold{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
+body:has(#panel:not([hidden])) .hacts,body:has(#page:not([hidden])) .hacts{display:flex}
+body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
+body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
+</style>
+<style>
+#alerts{display:none}
+.vbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.vtab{font:inherit;font-size:16px;font-weight:700;padding:9px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--sub);cursor:pointer}
+.vtab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.addbk{margin-left:auto;background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.bkrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bkrow .mid{flex:1;min-width:0}
+.bkrow .thumb{width:44px;height:60px}
+.bkrow .btn{flex:none;padding:8px 14px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:3px;padding:0 7px;color:var(--sub)}
+.tag.on{border-color:var(--green);color:var(--green);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(19,34,63,.55);z-index:30;overflow-y:auto;padding:18px 12px}
+.bkform{max-width:560px;margin:0 auto}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.prices b{display:block;font-size:14px}
+.prices input{padding:10px 6px;text-align:center}
+.prices a{display:block;text-align:center;font-size:13px;color:var(--sub);padding:6px 0}
+.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.more summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--navy)}
+.more input[type=url]{margin-top:6px}
+.photoline{display:flex;gap:10px;align-items:center}
+.formbtns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.dellink{display:block;margin:14px auto 0;font:inherit;font-size:14px;color:var(--red);background:none;border:0;text-decoration:underline;cursor:pointer}
+</style>
 </head>
 <body>
 <div class="demo">미리보기 화면입니다. 이름·교재·가격은 예시입니다. (원장님만 쓰는 화면이에요)</div>
-<header><div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">교재 주문</div><a href="관리자.html">관리자 홈</a></div><nav class="tabs"><a href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트</a><a class="on" href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a></nav></header>
+<header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">교재 주문</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단 테스트 보기</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트 발행하기</a><a class="on" href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a></nav></header>
 <main>
   <div class="card lock" id="lock">
-    <h2>원장님 비밀번호</h2>
-    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="원장님 비밀번호 4자리">
+    <h2>선생님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="선생님 비밀번호 4자리">
     <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
     <button type="button" class="btn full" id="lockBtn">열기</button>
   </div>
 
   <div id="page" hidden>
+    <div class="vbar">
+      <button type="button" class="vtab on" id="vOrder">주문하기</button>
+      <button type="button" class="vtab" id="vList">교재 목록</button>
+      <button type="button" class="btn addbk" id="bkNew">+ 책 추가하기</button>
+    </div>
+
+    <div id="orderView">
     <div id="alerts"></div>
 
-    <div class="card">
-      <div class="en">STEP 1</div>
+    <div class="card" id="askCard">
+      <div class="en">NEXT BOOK</div>
       <h2>다음 책이 입력되지 않은 학생</h2>
       <p class="hint">"다 풀었어요"는 눌렀지만 다음 책을 안 적고 간 학생이에요. 원장님이 직접 정해 주세요.</p>
       <div id="asks"></div>
     </div>
 
     <div class="card" id="orderCard">
-      <div class="en">STEP 2</div>
+      <div class="en">ORDER</div>
       <h2>새로 주문할 책 (한곳에 모아 보기)</h2>
       <div class="sumline" id="perStudent"></div>
       <div class="tools" id="tools" hidden>
@@ -157,8 +208,8 @@ var LG = (function(){
       <div id="orderTotal"></div>
     </div>
 
-    <div class="card">
-      <div class="en">STEP 3</div>
+    <div class="card" id="waitCard">
+      <div class="en">DELIVERY</div>
       <h2>주문한 책 · 도착한 책</h2>
       <div id="waiting"></div>
     </div>
@@ -169,25 +220,56 @@ var LG = (function(){
       <div id="msgs"></div>
     </details>
 
-    <details class="card" id="listCard" open>
-      <summary><span class="en">BOOK LIST</span><br><h2>우리 학원 교재 목록 (학생에게 보여 줄 책)</h2></summary>
-      <p class="hint">여기에 넣은 책이 학생 화면의 "어떤 교재를 풀었나요?"에 나와요. 총 쪽수를 넣어야 게이지가 차오르고 다 푼 것을 알아요.</p>
-      <div id="listBooks"></div>
+    </div>
+
+    <div id="listView" hidden>
+      <div class="card">
+        <div class="en">BOOK LIST</div>
+        <h2 id="listHead">우리 학원 교재 목록</h2>
+        <p class="hint">'학생에게 보여요' 표시가 있는 책이 학생 화면에 나와요. 고치려면 <b>수정</b>을 누르세요.</p>
+        <div id="listBooks"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="bkModal" hidden><div class="card bkform">
+      <div class="en">BOOK</div>
+      <h2 id="bkTitle">책 추가하기</h2>
       <label class="l" for="bkName">책 이름</label>
       <input id="bkName" type="text" maxlength="40" placeholder="예) 쎈 중2-1">
       <div class="two">
-        <div><label class="l" for="bkSubj">과목 (분류)</label><select id="bkSubj"><option value="">책 이름을 쓰면 자동으로 골라요</option><option>국어</option><option>수학</option><option>사회</option><option>과학</option><option>한국사</option><option>기타</option></select></div>
+        <div><label class="l" for="bkSubj">과목</label><select id="bkSubj"><option value="">자동 선택</option><option>국어</option><option>수학</option><option>사회</option><option>과학</option><option>한국사</option><option>기타</option></select></div>
         <div><label class="l" for="bkTotal">총 쪽수</label><input id="bkTotal" type="text" inputmode="numeric" maxlength="4" placeholder="예) 240"></div>
       </div>
-      <p class="err" id="bkErr" role="alert"></p>
-      <button type="button" class="btn full" id="bkAdd">+ 교재 넣기</button>
-    </details>
+      <label class="chk"><input type="checkbox" id="bkShow" checked><span>학생에게 보여 주기</span></label>
 
-    <details class="card" id="catCard" open>
-      <summary><span class="en">BOOKS</span><br><h2>교재 정보 · 서점별 가격</h2></summary>
-      <p class="hint">책 번호(ISBN)를 넣으면 알라딘·교보문고·예스24의 구매(검색) 주소가 자동으로 만들어져요. 서점별 가격을 넣으면 가장 싼 곳이 표시돼요. 가격은 서점에서 확인해서 직접 넣어 주세요.</p>
-      <div id="catalog"></div>
-    </details>
+      <label class="l">서점 가격 <small>(아는 곳만 쓰세요)</small></label>
+      <div class="prices">
+        <div><b>알라딘</b><input id="pr_aladin" type="text" inputmode="numeric" maxlength="7" placeholder="원" aria-label="알라딘 가격"><a id="find_aladin" target="_blank" rel="noopener">🔍 가격 찾기</a></div>
+        <div><b>교보문고</b><input id="pr_kyobo" type="text" inputmode="numeric" maxlength="7" placeholder="원" aria-label="교보문고 가격"><a id="find_kyobo" target="_blank" rel="noopener">🔍 가격 찾기</a></div>
+        <div><b>예스24</b><input id="pr_yes24" type="text" inputmode="numeric" maxlength="7" placeholder="원" aria-label="예스24 가격"><a id="find_yes24" target="_blank" rel="noopener">🔍 가격 찾기</a></div>
+      </div>
+
+      <details class="more">
+        <summary>더 넣기 (책 번호 · 사진 · 단원 · 구매 주소)</summary>
+        <label class="l" for="bkIsbn">책 번호 (ISBN 13자리) <small>넣으면 구매 주소가 자동으로 만들어져요</small></label>
+        <input id="bkIsbn" type="text" inputmode="numeric" maxlength="17">
+        <label class="l" for="bkFile">책 사진</label>
+        <div class="photoline"><div class="thumb" id="bkThumb"></div><input id="bkFile" type="file" accept="image/*"></div>
+        <label class="l" for="bkUnits">단원 <small>한 줄에 하나씩, 예) 1. 소인수분해 5-30</small></label>
+        <textarea id="bkUnits" rows="5"></textarea>
+        <label class="l">구매 주소 직접 넣기</label>
+        <input id="ln_aladin" type="url" placeholder="알라딘 주소" aria-label="알라딘 구매 주소">
+        <input id="ln_kyobo" type="url" placeholder="교보문고 주소" aria-label="교보문고 구매 주소">
+        <input id="ln_yes24" type="url" placeholder="예스24 주소" aria-label="예스24 구매 주소">
+      </details>
+
+      <p class="err" id="bkErr" role="alert"></p>
+      <div class="formbtns">
+        <button type="button" class="btn full" id="bkSave">저장</button>
+        <button type="button" class="btn line full" id="bkCancel">취소</button>
+      </div>
+      <button type="button" class="dellink" id="bkRemove" hidden>목록에서 빼기</button>
+    </div></div>
 
     <button type="button" class="btn line full" id="demoBtn">예시 신청 넣어 보기 (연습용)</button>
     <button type="button" class="btn line full" id="clearBtn">신청 모두 지우기 (연습용)</button>
@@ -236,84 +318,137 @@ var LG = (function(){
     if (/과학|물리|화학|생명|지구|생물/.test(n)) return '과학';
     return '';
   }
-  var subjTouched = false;
-  function drawList(){
-    var box = $('listBooks'), l = listed(), c = get(CAT, {});
-    box.textContent = '';
-    if (!l.length) box.appendChild(el('p', 'hint', LG.on ? '아직 넣은 교재가 없어요. 아래에 넣어 주세요.' : '아직 넣은 교재가 없어서 연습용 예시 교재 3권이 보여요.'));
-    l.forEach(function(k, i){
-      var r = el('div', 'srow');
-      r.appendChild(el('b', '', k));
-      var ss = el('select');
-      ss.id = 'rowSubj' + i;
-      ss.setAttribute('aria-label', k + ' 과목');
-      var cur = SUBJ6.indexOf(c[k].subject) >= 0 ? c[k].subject : (guessSubj(k) || '기타');
-      SUBJ6.forEach(function(s){ var op = el('option', '', s); op.value = s; if (s === cur) op.selected = true; ss.appendChild(op); });
-      ss.onchange = function(){ var all = get(CAT, {}); all[k] = Object.assign({}, all[k], {subject:ss.value}); put(CAT, all); pushList(); };
-      r.appendChild(ss);
-      r.appendChild(el('span', 'hint', (c[k].total ? c[k].total + '쪽' : '쪽수 없음')));
-      var x = el('button', 'btn line', '빼기');
-      x.type = 'button';
-      x.id = 'bkDel' + i;
-      x.onclick = function(){ var all = get(CAT, {}); all[k].listed = false; put(CAT, all); pushList(); draw(); };
-      r.appendChild(x);
-      box.appendChild(r);
-      var ub = el('details', 'unitbox'), us = el('summary', '', '단원 넣기 · 고치기 (' + ((c[k].units || []).length) + '개)');
-      ub.appendChild(us);
-      ub.appendChild(el('p', 'hint', '한 줄에 단원 하나씩, "단원이름 시작쪽-끝쪽"으로 써 주세요. 예) 1. 소인수분해 5-30'));
-      var ta = el('textarea');
-      ta.id = 'units' + i;
-      ta.rows = 6;
-      ta.setAttribute('aria-label', k + ' 단원');
-      ta.value = (c[k].units || []).map(function(u){ return u.name + ' ' + u.from + '-' + u.to; }).join('\n');
-      ub.appendChild(ta);
-      var er = el('p', 'err');
-      er.setAttribute('role', 'alert');
-      ub.appendChild(er);
-      var sv = el('button', 'btn', '단원 저장');
-      sv.type = 'button';
-      sv.id = 'saveUnits' + i;
-      sv.onclick = function(){
-        var units = [], bad = '', lines = ta.value.split('\n');
-        lines.forEach(function(ln, n){
-          ln = ln.trim();
-          if (!ln) return;
-          var m = ln.match(/^(.*?)[\s,]+(\d+)\s*[-~–]\s*(\d+)\s*쪽?$/);
-          if (!m || +m[3] < +m[2] || !m[1].trim()){ if (!bad) bad = (n + 1) + '번째 줄을 "단원이름 시작쪽-끝쪽"으로 고쳐 주세요.'; return; }
-          units.push({name:m[1].trim(), from:+m[2], to:+m[3]});
-        });
-        if (bad){ er.textContent = bad; return; }
-        er.textContent = '';
-        var all = get(CAT, {});
-        all[k] = Object.assign({}, all[k], {units:units});
-        put(CAT, all);
-        pushList();
-        draw();
-      };
-      ub.appendChild(sv);
-      box.appendChild(ub);
-    });
+  var subjTouched = false, editing = '', photoData = '';
+  function showView(list){
+    $('orderView').hidden = list; $('listView').hidden = !list;
+    $('vOrder').className = 'vtab' + (list ? '' : ' on'); $('vList').className = 'vtab' + (list ? ' on' : '');
   }
-  $('bkSubj').onchange = function(){ subjTouched = true; };
-  $('bkName').addEventListener('input', function(){
-    if (subjTouched) return;
-    var g = guessSubj($('bkName').value);
-    $('bkSubj').value = g;
-  });
-  $('bkAdd').onclick = function(){
-    var n = $('bkName').value.trim(), s = $('bkSubj').value || guessSubj($('bkName').value) || '', t = parseInt($('bkTotal').value.replace(/\D/g, ''), 10) || 0;
-    if (!n){ $('bkErr').textContent = '책 이름을 써 주세요.'; return; }
-    if (!t){ $('bkErr').textContent = '총 쪽수를 숫자로 넣어 주세요.'; return; }
-    if (!s){ $('bkErr').textContent = '과목을 골라 주세요.'; return; }
+  function drawList(){
+    var box = $('listBooks'), all = allBooks(), c = get(CAT, {}), count = 0;
+    /* 목록에서 뺀 책은 학생이 신청한 경우에만 다시 보여요 */
+    all = all.filter(function(k){ return !c[k] || c[k].listed || reqs().some(function(r){ return r.next === k; }); });
+    box.textContent = '';
+    all.forEach(function(k){
+      var info = c[k] || {}, m = cat(k), best = bestOf(offers(k)), shown = !!info.listed;
+      if (shown) count++;
+      var row = el('div', 'bkrow'), th = el('div', 'thumb');
+      if (m.photo) th.style.backgroundImage = 'url(' + m.photo + ')';
+      row.appendChild(th);
+      var mid = el('div', 'mid');
+      mid.appendChild(el('b', '', k));
+      mid.appendChild(el('div', 'hint', [info.subject || guessSubj(k) || '과목 없음', info.total ? info.total + '쪽' : '쪽수 없음', best && best.price ? '최저 ' + won(best.price) + ' (' + best.n + ')' : '가격 없음'].join(' · ')));
+      mid.appendChild(el('span', 'tag' + (shown ? ' on' : ''), shown ? '학생에게 보여요' : '학생에게 안 보여요'));
+      row.appendChild(mid);
+      var b = el('button', 'btn line', '수정');
+      b.type = 'button';
+      b.onclick = function(){ openBook(k); };
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+    if (!all.length) box.appendChild(el('p', 'hint', '아직 넣은 책이 없어요. 오른쪽 위 "+ 책 추가하기"를 눌러 주세요.'));
+    $('listHead').textContent = '우리 학원 교재 목록 ' + all.length + '권';
+    $('vList').textContent = '교재 목록 (' + all.length + ')';
+  }
+  function findLinks(){
+    var n = $('bkName').value.trim();
+    STORES.forEach(function(st){ $('find_' + st[0]).href = searchUrl(st[0], n); });
+  }
+  function openBook(name){
+    editing = name || '';
+    var info = (name && get(CAT, {})[name]) || {}, m = name ? cat(name) : {isbn:'', photo:'', stores:{}};
+    $('bkTitle').textContent = name ? '책 정보 고치기' : '책 추가하기';
+    $('bkName').value = name || '';
+    $('bkName').readOnly = !!name;
+    var subj = info.subject || (name ? guessSubj(name) : ''), sel = $('bkSubj');
+    if (subj && SUBJ6.indexOf(subj) < 0 && !Array.prototype.some.call(sel.options, function(o){ return o.value === subj; })){
+      var op = el('option', '', subj); op.value = subj; sel.appendChild(op);
+    }
+    sel.value = subj;
+    subjTouched = !!name;
+    $('bkTotal').value = info.total || '';
+    $('bkShow').checked = name ? !!info.listed : true;
+    $('bkIsbn').value = m.isbn || '';
+    photoData = m.photo || '';
+    $('bkThumb').style.backgroundImage = photoData ? 'url(' + photoData + ')' : '';
+    $('bkFile').value = '';
+    $('bkUnits').value = (info.units || []).map(function(x){ return x.name + ' ' + x.from + '-' + x.to; }).join('\n');
+    STORES.forEach(function(st){
+      var o = m.stores[st[0]] || {};
+      $('pr_' + st[0]).value = o.price || '';
+      $('ln_' + st[0]).value = o.link || '';
+    });
+    $('bkRemove').hidden = !(name && info.listed);
     $('bkErr').textContent = '';
-    var all = get(CAT, {}), old = all[n] || {};
-    all[n] = Object.assign({isbn:'', photo:'', stores:{}}, old, {listed:true, subject:s, total:t});
+    findLinks();
+    document.querySelector('#bkModal details').open = false;
+    $('bkModal').hidden = false;
+    $('bkModal').scrollTop = 0;
+    if (!name) $('bkName').focus();
+  }
+  function closeBook(){ $('bkModal').hidden = true; }
+  function saveBook(){
+    var err = function(s){ $('bkErr').textContent = s; };
+    var n = editing || $('bkName').value.trim(), all = get(CAT, {});
+    if (!n) return err('책 이름을 써 주세요.');
+    if (!editing && all[n] && all[n].listed) return err('이미 있는 책이에요. 목록에서 "수정"을 눌러 주세요.');
+    var s = $('bkSubj').value || guessSubj(n), total = parseInt($('bkTotal').value.replace(/\D/g, ''), 10) || 0, show = $('bkShow').checked;
+    if (show && !total) return err('총 쪽수를 숫자로 넣어 주세요.');
+    if (show && !s) return err('과목을 골라 주세요.');
+    var isbn = $('bkIsbn').value.replace(/\D/g, '');
+    if (isbn && isbn.length !== 13) return err('책 번호는 숫자 13자리예요.');
+    var stores = {};
+    for (var i = 0; i < STORES.length; i++){
+      var key = STORES[i][0], link = $('ln_' + key).value.trim();
+      if (link && !/^https:\/\//i.test(link)) return err(STORES[i][1] + ' 주소는 https:// 로 시작해야 해요.');
+      stores[key] = {price:parseInt($('pr_' + key).value.replace(/\D/g, ''), 10) || 0, link:link};
+    }
+    var units = [], lines = $('bkUnits').value.split('\n');
+    for (var j = 0; j < lines.length; j++){
+      var ln = lines[j].trim();
+      if (!ln) continue;
+      var mm = ln.match(/^(.*?)[\s,]+(\d+)\s*[-~–]\s*(\d+)\s*쪽?$/);
+      if (!mm || +mm[3] < +mm[2] || !mm[1].trim()) return err('단원 ' + (j + 1) + '번째 줄을 "단원이름 시작쪽-끝쪽"으로 고쳐 주세요.');
+      units.push({name:mm[1].trim(), from:+mm[2], to:+mm[3]});
+    }
+    all[n] = Object.assign({}, all[n], {listed:show, subject:s, total:total, units:units, isbn:isbn, photo:photoData, stores:stores});
     put(CAT, all);
     pushList();
-    $('bkName').value = $('bkSubj').value = $('bkTotal').value = ''; subjTouched = false;
+    closeBook();
     draw();
+  }
+  $('bkNew').onclick = function(){ openBook(''); };
+  $('bkSave').onclick = saveBook;
+  $('bkCancel').onclick = closeBook;
+  $('bkRemove').onclick = function(){
+    var all = get(CAT, {});
+    all[editing] = Object.assign({}, all[editing], {listed:false});
+    put(CAT, all); pushList(); closeBook(); draw();
   };
-
+  $('vOrder').onclick = function(){ showView(false); };
+  $('vList').onclick = function(){ showView(true); };
+  $('bkSubj').onchange = function(){ subjTouched = true; };
+  $('bkName').addEventListener('input', function(){
+    findLinks();
+    if (!subjTouched) $('bkSubj').value = guessSubj($('bkName').value);
+  });
+  $('bkFile').onchange = function(){
+    var file = $('bkFile').files[0];
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var k = Math.min(1, 360 / im.width), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k);
+        cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        photoData = cv.toDataURL('image/jpeg', .8);
+        $('bkThumb').style.backgroundImage = 'url(' + photoData + ')';
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  };
   function allBooks(){ var l = base();
     reqs().forEach(function(r){ if (r.next && l.indexOf(r.next) < 0) l.push(r.next); }); return l; }
   function plainName(b){ return b.replace(/\s*\(.*\)\s*$/, ''); }
@@ -339,7 +474,7 @@ var LG = (function(){
     var c = cat(b), out = [];
     STORES.forEach(function(st){
       var o = c.stores[st[0]] || {}, link = o.link || (c.isbn ? storeUrl(st[0], c.isbn) : '');
-      if (link || o.price > 0) out.push({k:st[0], n:st[1], price:o.price || 0, link:link});
+      if (link || o.price > 0) out.push({k:st[0], n:st[1], price:o.price || 0, link:link || searchUrl(st[0], b)});
     });
     return out;
   }
@@ -494,7 +629,7 @@ var LG = (function(){
         c.onclick = function(){ ui.store[b] = o.k; draw(); };
         chips.appendChild(c);
       });
-      if (!off.length) body.appendChild(el('div', 'hint', '아래 "교재 정보"에서 책 번호(ISBN)나 서점 가격을 먼저 넣어 주세요.'));
+      var pb = el('button', 'chip', '✏️ 가격 넣기 · 고치기'); pb.type = 'button'; pb.onclick = function(){ openBook(b); }; chips.appendChild(pb);
       body.appendChild(chips);
       var unit = sel && sel.price ? sel.price : 0;
       body.appendChild(el('div', '', unit ? won(unit) + ' × ' + list.length + '권 = ' + won(unit * list.length) : '가격을 넣으면 합계가 계산돼요'));
@@ -585,117 +720,12 @@ var LG = (function(){
       mb.appendChild(w);
     });
 
+    /* 비어 있는 칸은 숨겨서 짧게 */
+    $('askCard').hidden = !asks.length;
+    $('waitCard').hidden = !any;
+    $('msgCard').hidden = !ms.length;
     drawList();
-    /* 교재 정보 */
-    var cb2 = $('catalog');
-    cb2.textContent = '';
-    allBooks().forEach(function(b, i){
-      var c = cat(b), photo = c.photo;
-      var w = el('div', 'catrow');
-      var top = el('div', 'row');
-      var th = el('div', 'thumb');
-      if (photo) th.style.backgroundImage = 'url(' + photo + ')';
-      top.appendChild(th);
-      var nm = el('div', 'info');
-      nm.appendChild(el('b', '', b));
-      var file = el('input');
-      file.type = 'file';
-      file.accept = 'image/*';
-      file.id = 'file' + i;
-      file.setAttribute('aria-label', b + ' 사진');
-      file.style.marginTop = '6px';
-      file.onchange = function(){
-        if (!file.files[0]) return;
-        var fr = new FileReader();
-        fr.onload = function(){
-          var im = new Image();
-          im.onload = function(){
-            var k = Math.min(1, 360 / im.width), cv = document.createElement('canvas');
-            cv.width = Math.round(im.width * k);
-            cv.height = Math.round(im.height * k);
-            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-            photo = cv.toDataURL('image/jpeg', .8);
-            th.style.backgroundImage = 'url(' + photo + ')';
-          };
-          im.src = fr.result;
-        };
-        fr.readAsDataURL(file.files[0]);
-      };
-      nm.appendChild(file);
-      top.appendChild(nm);
-      w.appendChild(top);
-
-      var lsub = el('label', 'l', '과목 (학생이 다음 책을 고를 때 쓰는 분류, 예: 개념·유형·심화)'), si = el('input');
-      si.id = 'subj' + i;
-      lsub.htmlFor = si.id;
-      si.maxLength = 12;
-      si.value = c.subject;
-      w.appendChild(lsub);
-      w.appendChild(si);
-      var l3 = el('label', 'l', '책 번호(ISBN 13자리, 978로 시작)'), q = el('input');
-      q.id = 'isbn' + i;
-      l3.htmlFor = q.id;
-      q.inputMode = 'numeric';
-      q.maxLength = 13;
-      q.value = c.isbn;
-      w.appendChild(l3);
-      w.appendChild(q);
-
-      var finds = el('div', 'finds');
-      STORES.forEach(function(st){
-        var f = el('a', 'btn line', '🔍 ' + st[1] + '에서 찾기');
-        f.href = searchUrl(st[0], b);
-        f.target = '_blank';
-        f.rel = 'noopener';
-        finds.appendChild(f);
-      });
-      w.appendChild(finds);
-
-      var inputs = {};
-      STORES.forEach(function(st){
-        var o = c.stores[st[0]] || {};
-        var r = el('div', 'srow');
-        r.appendChild(el('b', '', st[1]));
-        var p = el('input');
-        p.id = 'price' + i + '_' + st[0];
-        p.inputMode = 'numeric';
-        p.maxLength = 7;
-        p.placeholder = '가격(원)';
-        p.setAttribute('aria-label', b + ' ' + st[1] + ' 가격');
-        p.value = o.price || '';
-        var k2 = el('input');
-        k2.id = 'link' + i + '_' + st[0];
-        k2.type = 'url';
-        k2.placeholder = '주소(비워 두면 책 번호로 자동)';
-        k2.setAttribute('aria-label', b + ' ' + st[1] + ' 구매 주소');
-        k2.value = o.link || '';
-        r.appendChild(p);
-        r.appendChild(k2);
-        w.appendChild(r);
-        inputs[st[0]] = {p:p, k:k2};
-      });
-      var sv = el('button', 'btn full', '저장');
-      sv.type = 'button';
-      sv.id = 'saveCat' + i;
-      sv.onclick = function(){
-        var isbn = q.value.replace(/\D/g, '');
-        if (isbn && isbn.length !== 13){ q.value = ''; return; }
-        var stores = {};
-        for (var s = 0; s < STORES.length; s++){
-          var key = STORES[s][0], link = inputs[key].k.value.trim();
-          if (link && !/^https:\/\//i.test(link)){ inputs[key].k.value = ''; return; }
-          stores[key] = {price:parseInt(inputs[key].p.value.replace(/\D/g, ''), 10) || 0, link:link};
-        }
-        var all2 = get(CAT, {});
-        all2[b] = Object.assign({}, all2[b], {isbn:isbn, photo:photo, subject:si.value.trim(), stores:stores});
-        put(CAT, all2);
-        draw();
-      };
-      w.appendChild(sv);
-      cb2.appendChild(w);
-    });
   }
-
   $('selAll').onclick = function(){ ui.checked = {}; draw(); };
   $('selNone').onclick = function(){ Object.keys(group('chosen')).forEach(function(b){ ui.checked[b] = false; }); draw(); };
   $('demoBtn').onclick = function(){
