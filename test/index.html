@@ -471,6 +471,30 @@ table.tb .r{text-align:right}
 .areawrap.many .tb th,.areawrap.many .tb td{padding-top:1px;padding-bottom:1px;font-size:11.3px;line-height:1.45}
 .uhead{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;padding:6px 10px;border-left:4px solid #13223f;background:#eef1f7;font-size:14px}
 .uhead b{color:#13223f}.uhead span{font-size:12.5px;color:#4a5670}
+.epdfrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:8px}
+.btn.gold,.btn.gold:hover{background:#b8975a;border-color:#b8975a;color:#13223f}
+.prev.plain{display:none}
+.prev::before{content:'학생에게는 이렇게 보여요';display:block;font-size:12px;color:var(--sub)}
+#bankPrint{display:none}
+@media print{
+  body.bankprint>*:not(#bankPrint){display:none!important}
+  body.bankprint #bankPrint{display:block;color:#111}
+  .bp-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #13223f;padding-bottom:6px;font-size:17px}
+  .bp-name{margin:10px 0 4px;text-align:right;font-size:14px}
+  .bp-name::after{content:'';display:inline-block;width:140px;border-bottom:1px solid #555;margin-left:8px}
+  .bp-q{break-inside:avoid;page-break-inside:avoid;padding:12px 0 6px;border-bottom:1px solid #ddd}
+  .bp-h{display:flex;gap:10px;align-items:baseline}
+  .bp-h b{font-size:18px;color:#13223f}.bp-h span{font-size:11px;color:#777}
+  .bp-t{font-size:15px;line-height:1.9;white-space:pre-wrap;margin-top:2px}
+  #bankPrint .qfig{border:0;padding:4px;margin:6px 0}
+  #bankPrint .qfig svg{max-height:60mm;width:auto}
+  .bp-a{margin:26px 0 2px;text-align:right;font-size:13px}
+  .bp-a::after{content:'';display:inline-block;width:150px;border-bottom:1px solid #555;margin-left:8px}
+  .bp-ans{break-before:page;page-break-before:always}
+  .bp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;font-size:14px}
+  .bp-grid div{border:1px solid #ccc;padding:6px 8px}
+  .bp-grid i{font-style:normal;font-weight:700;margin-right:8px;color:#13223f}
+}
 </style>
 </head>
 <body>
@@ -1561,7 +1585,7 @@ function renderEdit(){
   $('eTabs').innerHTML=t;
   var o=OV[EG],h='';
   if(o&&o.rev!==REV) h+='<div class="ebanner"><b>문제 파일이 새로 바뀌었어요.</b> 선생님이 고친 내용 대신 새 파일 내용을 쓸까요? (직접 고친 내용은 사라져요)<br><button class="btn sm" id="eNewFile" style="margin-top:8px">새 파일 내용으로 바꾸기</button></div>';
-  h+='<div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span class="estat" id="eSync"></span><span style="flex:1"></span>'+
+  h+='<div class="epdfrow"><span class="hint2">지금 고른 '+EG+' · '+(ET==='all'?'전체':ET+'학기')+' 문제</span><button class="btn sm gold" id="ePdf" type="button">PDF 생성</button></div><div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span class="estat" id="eSync"></span><span style="flex:1"></span>'+
     '<button class="btn sm" id="eAdd">+ 문제 추가</button><button class="btn ghost sm" id="eOpenAll">모두 펼치기</button><button class="btn ghost sm" id="eCloseAll">모두 접기</button>'+
     (o?'<button class="btn ghost sm" id="eRevert">파일 기준으로 되돌리기</button>':'')+'</div>'+
     '<div class="eterms">'+[[1,'1학기'],[2,'2학기'],['all','전체']].map(function(x){
@@ -1574,6 +1598,7 @@ function renderEdit(){
   if(!shown) h+='<p class="hint2" style="padding:18px 0">이 학기에는 아직 문제가 없어요. [+ 문제 추가]로 넣을 수 있어요.</p>';
   $('eBody').innerHTML=h;
 }
+function hasMath(q){return /⟦|\^/.test(String(q));}
 function ansText(it){var v=wView(it);return v.o?v.o[0]:(v.n||[]).join(' / ');}
 var CONK='danielDiagConcepts',ADDC={};   /* 선생님이 새로 만든 세부 개념 (학년별) */
 function extraConcepts(g){var a=jget(CONK,{});return (a&&a[g])||[];}
@@ -1615,7 +1640,7 @@ function eqHtml(it,i){
     }else{
       h+='<div class="erow" style="margin-top:8px;grid-template-columns:1fr 140px 1fr 0"><div><label>정답 (단위까지 붙여 쓰기. 예: 12cm, 3/4, 2πcm / 쉼표로 여러 개 가능)</label><input type="text" data-f="n" value="'+esc((it.n||[]).join(', '))+'"></div></div><div class="padhint">정답은 학생이 누를 수 있는 카드 글자(숫자, . / − π, 단위)로만 쓸 수 있어요. 분수는 3/4 처럼, 2/4 와 1/2 는 같은 답으로 봐요.</div>';
     }
-    h+='<div class="prev" data-prev>'+fmt(it.q)+'</div>';
+    h+='<div class="prev'+(hasMath(it.q)?'':' plain')+'" data-prev>'+fmt(it.q)+'</div>';
     if(it.fig) h+='<div class="padhint">이 문제에는 그림이 들어 있어요. 그림을 새로 그리거나 바꾸려면 Claude에게 말해 주세요.</div><div class="qfig" style="text-align:left">'+it.fig+'</div>';
     if(iss) h+='<div class="warn">⚠ '+esc(iss)+'</div>';
     h+='<div class="eact"><button class="btn ghost sm" data-act="up" type="button">↑ 위로</button><button class="btn ghost sm" data-act="down" type="button">↓ 아래로</button><button class="btn ghost sm" data-act="dup" type="button">복제</button>'+(it.fig?'<button class="btn ghost sm" data-act="delfig" type="button">그림 지우기</button>':'')+'<button class="btn danger sm" data-act="del" type="button">삭제</button></div></div>';
@@ -1628,7 +1653,7 @@ function refreshHead(i){
   var tmp=document.createElement('div');tmp.innerHTML=eqHtml(it,i);
   var nh=tmp.querySelector('.eq-h'),oh=box.querySelector('.eq-h');oh.innerHTML=nh.innerHTML;
   box.classList.toggle('bad',!!itemIssue(wView(it)));
-  var pv=box.querySelector('[data-prev]');if(pv) pv.innerHTML=fmt(it.q);
+  var pv=box.querySelector('[data-prev]');if(pv){pv.innerHTML=fmt(it.q);pv.classList.toggle('plain',!hasMath(it.q));}
   var w=box.querySelector('.warn'),iss=itemIssue(wView(it));
   if(w&&!iss) w.remove();
   else if(iss){if(!w){w=document.createElement('div');w.className='warn';box.querySelector('.eact').before(w);}w.textContent='⚠ '+iss;}
@@ -1637,6 +1662,24 @@ function newItem(){
   var last=W.items[W.items.length-1];
   return {id:'u'+Date.now().toString(36)+Math.floor(Math.random()*1000),t:last?(last.t===2?2:1):1,a:last?last.a:'',d:2,c:'',q:'',n:[''],u:''};
 }
+/* 고른 학년·학기 문제를 한 번에 PDF 로 (인쇄 창에서 "PDF로 저장") */
+function edPdf(){
+  var list=W.items.filter(function(it){return ET==='all'||tOf(it)===ET;});
+  if(!list.length){alert('이 학기에는 아직 문제가 없어요.');return;}
+  var term=ET==='all'?'전체':ET+'학기';
+  var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 25분</span></div><div class="bp-name">이름 </div>';
+  list.forEach(function(it,i){
+    h+='<div class="bp-q"><div class="bp-h"><b>'+(i+1)+'</b><span>난이도 '+['','하','중','상'][it.d]+(ET==='all'?' · '+tOf(it)+'학기':'')+'</span></div><div class="bp-t">'+fmt(it.q)+'</div>'+(it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="bp-a">답</div></div>';
+  });
+  h+='<div class="bp-ans"><b>정답 · '+esc(EG)+' '+term+'</b><div class="bp-grid">'+list.map(function(it,i){return '<div><i>'+(i+1)+'</i>'+esc(ansText(it))+'</div>';}).join('')+'</div></div>';
+  var box=$('bankPrint');
+  if(!box){box=document.createElement('div');box.id='bankPrint';document.body.appendChild(box);}
+  box.innerHTML=h;
+  var pg=document.createElement('style');pg.textContent='@page{size:A4;margin:14mm}';document.head.appendChild(pg);
+  document.body.classList.add('bankprint');
+  var old=document.title;document.title='진단테스트_'+EG+'_'+term;
+  setTimeout(function(){window.print();document.title=old;document.body.classList.remove('bankprint');pg.remove();box.innerHTML='';},80);
+}
 function initEdit(){
   $('eTabs').addEventListener('click',function(e){var g=e.target.closest('.etab');if(g) pickEditGrade(g.getAttribute('data-g'));});
   $('eBody').addEventListener('click',function(e){
@@ -1644,6 +1687,7 @@ function initEdit(){
     var tb=t.closest('[data-term]');
     if(tb){var tv=tb.getAttribute('data-term');ET=tv==='all'?'all':parseInt(tv,10);renderEdit();return;}
     if(t.id==='eAdd'){var it=newItem();if(ET!=='all') it.t=ET;W.items.push(it);EOPEN[it.id]=1;edSave();renderEdit();var l=$('eBody').querySelector('.eq:last-child');if(l) l.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(t.id==='ePdf'){edPdf();return;}
     if(t.id==='eOpenAll'){W.items.forEach(function(it){EOPEN[it.id]=1;});renderEdit();return;}
     if(t.id==='eCloseAll'){EOPEN={};renderEdit();return;}
     if(t.id==='eRevert'){confirmBox(EG+' 문제를 파일 기준으로 되돌릴까요?','직접 고친 내용이 모두 사라져요.','되돌리기',function(){delete OV[EG];jset(OVK,OV);applyBank();bankChanged(EG);EOPEN={};W=wFrom(EG);renderEdit();});return;}
