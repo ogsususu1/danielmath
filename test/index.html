@@ -519,6 +519,11 @@ table.tb .r{text-align:right}
       <button class="linkbtn" id="btnList">지난 결과·분석지 보기 (선생님)</button>
       <button class="linkbtn" id="btnEdit">문제·정답 편집 (선생님)</button>
       <a class="linkbtn" href="https://danielmath.kr/">← 학원 홈페이지</a>
+      <button type="button" class="linkbtn" id="btnSet" aria-expanded="false">⚙ 설정</button>
+    </div>
+    <div id="setBox" class="hide" style="margin:14px 0 30px;padding:20px 16px;border:1px solid #ddd6c4;border-radius:6px;background:#fff;text-align:center">
+      <div style="font-weight:700;margin-bottom:12px">설정</div>
+      <div id="homeLink"></div>
     </div>
   </div>
 </section>
@@ -684,6 +689,15 @@ table.tb .r{text-align:right}
   </div>
 </section>
 
+<div class="modal" id="mTest">
+  <div class="mbox">
+    <h3>시험 전용 노트북 연결</h3>
+    <p>원장님 열쇠를 넣어 주세요. 이 노트북에는 열쇠를 저장하지 않고, 시험 결과를 장부에 올리기만 해요.</p>
+    <input id="tKey" type="password" autocomplete="off" aria-label="원장님 열쇠" placeholder="원장님 열쇠" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1px solid #bbb;border-radius:4px">
+    <div class="err" id="tErr"></div>
+    <div class="mbtns"><button class="btn ghost sm" id="tCancel">취소</button><button class="btn sm" id="tOk">연결하기</button></div>
+  </div>
+</div>
 <div class="modal" id="mPin">
   <div class="mbox">
     <h3>선생님 확인</h3>
@@ -1319,7 +1333,32 @@ function renderCloud(){
   else if(lsGet(DKEY)) h+='연결됨 ✓ 시험만 보는 노트북이에요. 결과는 장부에 올라가기만 해요.<br><button class="btn ghost sm" data-c="up">이 컴퓨터 결과 올리기</button> <button class="linkbtn" data-c="off">연결 끊기</button>';
   else h+='아직 연결 안 됨. 원장님 열쇠를 넣고 아래 버튼을 한 번만 누르면, 이 노트북에서 <b>시험도 보고 모든 결과도 볼 수</b> 있어요.<br><input type="password" id="cKey" placeholder="원장님 열쇠" autocomplete="off"> <button class="btn" data-c="dir">이 노트북 연결하기</button><div style="margin-top:10px"><button class="linkbtn" data-c="test">결과는 안 보고 시험만 보는 노트북이면 여기를 누르세요</button></div>';
   box.innerHTML=h+'<div id="cMsg" class="cmsg"></div>';
+  renderHomeLink();
 }
+/* 첫 화면: 시험만 보는 노트북 바로 연결 */
+function renderHomeLink(){
+  var e=$('homeLink');if(!e) return;
+  var ok='<span style="color:#1f8a4c;font-weight:700">✓ ';
+  e.innerHTML=lsGet(LKEY)?ok+'원장님 노트북으로 연결되어 있어요</span>':lsGet(DKEY)?ok+'시험 전용 노트북으로 연결되어 있어요</span>':'<button type="button" class="btn ghost" id="btnTestOnly">💻 시험만 보는 노트북으로 연결하기</button>';
+}
+$('homeLink').addEventListener('click',function(ev){
+  if(!ev.target.closest('#btnTestOnly')) return;
+  $('tKey').value='';$('tErr').textContent='';$('mTest').classList.add('on');$('tKey').focus();
+});
+$('btnSet').onclick=function(){
+  var off=$('setBox').classList.toggle('hide');this.setAttribute('aria-expanded',String(!off));
+  if(!off){renderHomeLink();$('setBox').scrollIntoView({block:'nearest'});}
+};
+$('tCancel').onclick=function(){$('tKey').value='';$('mTest').classList.remove('on');};
+$('tOk').onclick=function(){
+  var key=$('tKey').value.trim();if(!key){$('tErr').textContent='원장님 열쇠를 넣어 주세요.';return;}
+  $('tErr').textContent='확인하는 중…';
+  lcall({action:'diagkey',key:key}).then(function(j){
+    lsSet(DKEY,j.diagKey);lsSet(LKEY,'');$('tKey').value='';$('mTest').classList.remove('on');renderHomeLink();
+  }).catch(function(err){$('tErr').textContent=/Failed to fetch|NetworkError/i.test(err.message)?'인터넷 연결을 확인해 주세요.':err.message;});
+};
+$('tKey').addEventListener('keydown',function(ev){if(ev.key==='Enter') $('tOk').click();});
+renderHomeLink();
 function cloudClick(e){
   var c=e.target.getAttribute('data-c');if(!c) return;
   if(c==='off'){confirmBox('장부 연결을 끊을까요?','저장된 결과는 지워지지 않아요.','끊기',function(){lsSet(LKEY,'');lsSet(DKEY,'');lsSet(CIDS,'');lsSet(UNSENT,'');renderCloud();});return;}
