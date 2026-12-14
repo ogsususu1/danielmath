@@ -1663,7 +1663,7 @@ function edPdf(){
   var list=W.items.filter(function(it){return ET==='all'||tOf(it)===ET;});
   if(!list.length){alert('이 학기에는 아직 문제가 없어요.');return;}
   var term=ET==='all'?'전체':ET+'학기';
-  var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 25분</span></div><div class="bp-name">이름 </div>';
+  var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 25분</span></div>';
   list.forEach(function(it,i){
     h+='<div class="bp-q"><div class="bp-h"><b>'+(i+1)+'</b><span>난이도 '+['','하','중','상'][it.d]+(ET==='all'?' · '+tOf(it)+'학기':'')+(it.a?' · 영역: '+esc(it.a):'')+(it.c?' · 세부개념: '+esc(it.c):'')+'</span></div><div class="bp-t">'+fmt(it.q)+'</div>'+(it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="bp-a">정답 <b>'+esc(ansText(it))+'</b></div></div>';
   });
