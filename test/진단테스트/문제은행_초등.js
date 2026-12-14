@@ -8,7 +8,7 @@
    - ⟦분자|분모⟧ 는 화면에서 분수 모양으로 바뀝니다. */
 /* 문제 파일 버전: 이 파일이나 문제은행_중등.js 를 고치면 숫자를 1 올립니다.
    (선생님이 화면에서 직접 고친 문제와 파일이 달라졌는지 알아보는 데 씁니다.) */
-window.BANK_REV = 9;
+window.BANK_REV = 10;
 window.BANK = window.BANK || {};
 (function(){
 var N=function(a,d,c,q,n){return {a:a,d:d,c:c,q:q,n:n,u:''};};

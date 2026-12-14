@@ -468,6 +468,9 @@ table.tb .r{text-align:right}
   .ed{border:0!important;background:none!important;padding:0!important;min-height:0}
   .edtag,.edhint{display:none!important}
 }
+.areawrap.many .tb th,.areawrap.many .tb td{padding-top:1px;padding-bottom:1px;font-size:11.3px;line-height:1.45}
+.uhead{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;padding:6px 10px;border-left:4px solid #13223f;background:#eef1f7;font-size:14px}
+.uhead b{color:#13223f}.uhead span{font-size:12.5px;color:#4a5670}
 </style>
 </head>
 <body>
@@ -759,18 +762,24 @@ function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 /* ---------- 문제은행 (파일 + 선생님이 고친 내용) ---------- */
 function areasOf(items,pref){var out=[];(pref||[]).forEach(function(a){if(items.some(function(x){return x.a===a;})&&out.indexOf(a)<0) out.push(a);});items.forEach(function(x){if(x.a&&out.indexOf(x.a)<0) out.push(x.a);});return out;}
 Object.keys(BASE).forEach(function(g){BASE[g].items.forEach(function(it,i){it.id=it.id||(g+'-'+pad(i+1));});});
-/* 문제 파일 9번째 판: 중1 2학기·중2의 임시 문제가 새 문제로 바뀌었어요.
-   선생님이 고쳐 둔 학년은 고치지 않은 임시 문제만 새 문제로 바꾸고, 고친 내용은 그대로 둬요. */
+/* 문제 파일이 새 판(10)으로 바뀌었어요. 선생님이 고쳐 둔 학년(8·9번째 판)은
+   손대지 않은 문제만 새 문제로 바꾸고, 고친 내용은 그대로 둬요. */
 function migrateBank(){
-  var old=window.BANK_OLD||{},changed=false;
+  var old=window.BANK_OLD||{},repl=window.BANK_REPL||{},changed=false;
   Object.keys(OV).forEach(function(g){
-    var o=OV[g];if(!o||o.rev!==8||REV!==9||!o.items||!BASE[g]) return;
-    if(g==='중1'||g==='중2'){
-      var kept=o.items.filter(function(it){return !(old[it.id]&&old[it.id]===it.q);}),have={};
-      kept.forEach(function(it){have[it.id]=1;});
-      o.items=kept.concat(clone(BASE[g].items.filter(function(it){return !have[it.id]&&(g==='중2'||it.t===2);})));
-    }
-    o.rev=REV;changed=true;
+    var o=OV[g];if(!o||(o.rev!==8&&o.rev!==9)||REV!==10||!o.items||!BASE[g]) return;
+    var base={};BASE[g].items.forEach(function(it){base[it.id]=it;});
+    var have={},next=[];
+    o.items.forEach(function(it){
+      if((old[it.id]||[]).indexOf(it.q)>=0){
+        var n=base[repl[it.id]||it.id];
+        if(n&&!have[n.id]){next.push(clone(n));have[n.id]=1;}
+        return;
+      }
+      next.push(it);have[it.id]=1;
+    });
+    if(o.rev===8&&(g==='중1'||g==='중2')) BASE[g].items.forEach(function(it){if(!have[it.id]&&(g==='중2'||it.t===2)){next.push(clone(it));have[it.id]=1;}});
+    o.items=next;o.rev=REV;changed=true;
   });
   if(changed) jset(OVK,OV);
 }
@@ -819,6 +828,36 @@ function spread(arr,k){
   var out=[];for(var i=0;i<k;i++) out.push(arr[Math.floor((i+0.5)*arr.length/k)]);
   return out;
 }
+/* 한 학기에서 k문제 고르기: 단원마다 한 문제 이상, 하 4 : 중 5 : 상 1 정도 */
+function pickTerm(arr,k){
+  if(k>=arr.length) return arr.slice();
+  var units=[];arr.forEach(function(x){if(units.indexOf(x.a)<0) units.push(x.a);});
+  var slots=k<units.length?spread(units,k):units.slice();
+  var of=function(u){return arr.filter(function(x){return x.a===u;});};
+  while(slots.length<k){
+    var best=null,score=-1;
+    units.forEach(function(u){var s=of(u).length/(1+slots.filter(function(v){return v===u;}).length);if(of(u).length>slots.filter(function(v){return v===u;}).length&&s>score){best=u;score=s;}});
+    if(best===null) break;
+    slots.push(best);
+  }
+  var picked=[],done=[],n3=Math.max(1,Math.round(k*0.12)),n1=Math.round(k*0.4);
+  var take=function(si,d){
+    var c=of(slots[si]).filter(function(x){return picked.indexOf(x)<0;});
+    if(!c.length) return;
+    c.sort(function(a,b){return Math.abs(a.d-d)-Math.abs(b.d-d);});
+    picked.push(c[0]);done[si]=true;
+  };
+  for(var i=slots.length-1;i>=0&&n3>0;i--) if(of(slots[i]).some(function(x){return x.d===3&&picked.indexOf(x)<0;})){take(i,3);n3--;}
+  var turn=0;
+  slots.forEach(function(u,si){
+    if(done[si]) return;
+    var d=(turn%2===0&&n1>0)?1:2;turn++;
+    if(d===1&&!of(u).some(function(x){return x.d===1&&picked.indexOf(x)<0;})){d=2;turn--;}
+    if(d===1) n1--;
+    take(si,d);
+  });
+  return arr.filter(function(x){return picked.indexOf(x)>=0;});
+}
 /* 학년+학기로 이번 시험에 낼 문제를 정해요. 학기를 둘 다 고르면 두 학기에서 골고루 15문제 */
 function planFor(g,terms){
   var b=BANK[g],p1=b.items.filter(function(it){return it.t!==2;}),p2=b.items.filter(function(it){return it.t===2;});
@@ -828,7 +867,7 @@ function planFor(g,terms){
     var q1=Math.ceil(TARGET/2),q2=TARGET-q1;
     if(p1.length<q1){q2+=q1-p1.length;q1=p1.length;}
     if(p2.length<q2){q1+=q2-p2.length;q2=p2.length;}
-    items=spread(p1,Math.min(q1,p1.length)).concat(spread(p2,Math.min(q2,p2.length)));
+    items=pickTerm(p1,Math.min(q1,p1.length)).concat(pickTerm(p2,Math.min(q2,p2.length)));
   }
   var n=items.length;
   return {items:items,n:n,min:TESTMIN,areas:areasOf(items,BASE[g].areas)};
@@ -1720,11 +1759,20 @@ function buildReport(r){
   var A=analyze(r),rows=r.rows,n=A.n;
   var bandName={1:'난이도 하',2:'난이도 중',3:'난이도 상'};
   var cls=(['초1','초2','초3','초4','초5','초6'].indexOf(r.grade)>=0)?'초등부':'중등부';
-  var cap=7,chunks=[],cur=[],used=0;   /* 한 쪽에 7칸. 그림이 있는 문제는 3칸 */
-  rows.forEach(function(x){
-    var fg=figOf(x),wgt=1;
+  /* 부록 순서: 단원(교과 순서)별로 묶고, 그 안에서 하 → 중 → 상 */
+  var order=((BASE[r.grade]||{}).areas||[]).slice();
+  rows.forEach(function(x){if(order.indexOf(x.a)<0) order.push(x.a);});
+  var sorted=rows.slice().sort(function(p,q){return order.indexOf(p.a)-order.indexOf(q.a)||p.d-q.d||p.no-q.no;});
+  var cap=7,chunks=[],cur=[],used=0,unit=null;   /* 한 쪽에 7칸. 그림이 있는 문제는 3칸, 단원 제목은 0.4칸 */
+  sorted.forEach(function(x){
+    var fg=figOf(x),wgt=1,head=x.a!==unit;
     if(fg){var vb=/viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(fg);wgt=1+(vb?250*vb[2]/vb[1]:200)/118;}   /* 그림 높이(250px 너비 기준)만큼 칸을 더 차지 */
-    if(used+wgt>cap&&cur.length){chunks.push(cur);cur=[];used=0;}
+    if(used+wgt+(head?0.4:0)>cap&&cur.length){chunks.push(cur);cur=[];used=0;}
+    if(head){
+      var t=rows.filter(function(y){return y.a===x.a;});
+      cur.push({head:x.a,n:t.length,c:t.filter(function(y){return y.ok;}).length});
+      used+=0.4;unit=x.a;
+    }
     cur.push(x);used+=wgt;
   });
   if(cur.length) chunks.push(cur);
@@ -1738,7 +1786,7 @@ function buildReport(r){
   secH('01','종합 소견','OVERVIEW')+
   '<div class="sum"><div class="kpi"><small>SCORE</small><div class="n">'+A.score+'<span>점</span></div><div class="s">정답 '+A.c+' / '+n+'</div></div><div class="txt"><small>현재 학습 상태</small><h4>'+esc(A.lv.t)+'</h4><p>'+esc(A.lv.p)+'</p></div></div>'+
   secH('02','영역별 성취도','BY AREA')+
-  '<div class="areawrap"><div>'+radar(A.areas)+'</div><table class="tb"><tr><th>영역</th><th class="c">정답/문항</th><th style="width:70px">성취도</th><th class="c">수준</th></tr>'+
+  '<div class="areawrap'+(A.areas.length>9?' many':'')+'"><div>'+radar(A.areas)+'</div><table class="tb"><tr><th>영역</th><th class="c">정답/문항</th><th style="width:70px">성취도</th><th class="c">수준</th></tr>'+
     A.areas.map(function(x){var p=pct(x.c,x.n),l=lvLabel(p);return '<tr><td>'+esc(x.a)+'</td><td class="c">'+x.c+' / '+x.n+'</td><td><span class="bar"><i style="width:'+p+'%;background:'+l[1]+'"></i></span></td><td class="c"><span class="lab" style="color:'+l[1]+'">'+l[0]+'</span></td></tr>';}).join('')+
   '</table></div>'+
   secH('03','난이도별 성취도','BY LEVEL')+
@@ -1782,7 +1830,7 @@ function buildReport(r){
 
   /* 부록 */
   chunks.forEach(function(ch,k){
-    out+=pg(r,4+k,tot,secH('부록','문항 상세 ('+(k+1)+'/'+chunks.length+')','APPENDIX')+ch.map(wqHtml).join(''));
+    out+=pg(r,4+k,tot,secH('부록','문항 상세 ('+(k+1)+'/'+chunks.length+')','APPENDIX')+ch.map(function(x){return x.head!=null?'<div class="uhead"><b>'+esc(x.head)+'</b><span>'+x.n+'문제 중 '+x.c+'개 맞음</span></div>':wqHtml(x);}).join(''));
   });
   return out;
 }
