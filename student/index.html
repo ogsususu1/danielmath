@@ -229,6 +229,17 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
 .ok{width:56px;height:56px;border-radius:50%;background:#2f7d4f;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .pop strong{display:block;font-size:20px}
 </style>
+<style>
+.bar .exit{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 12px;text-decoration:none}
+#outBtn:not([hidden]) ~ .exit{display:none}
+#gearBtn{margin-left:8px;border:0;background:none;font-size:20px;padding:4px 8px;min-height:40px;vertical-align:middle}
+.setpop{text-align:left;max-width:360px}
+.setpop strong{padding-right:40px}
+.setpop .l{margin-top:14px}
+.setpop .ok{margin:10px auto}
+#setDone{text-align:center}
+#setDone strong{padding:0}
+</style>
 </head>
 <body>
 <canvas id="fx"></canvas>
@@ -236,8 +247,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
 <header>
   <div class="bar">
     <div class="mark" id="markBtn" style="cursor:pointer"><b>D</b><span>MATH</span></div>
-    <div class="t" id="headTitle" style="cursor:pointer">다니엘 수학</div>
-    <button type="button" id="outBtn" hidden>로그아웃</button>
+    <div class="t"><span id="headTitle" style="cursor:pointer">다니엘 수학</span><button type="button" id="gearBtn" aria-label="내 정보 설정" hidden>⚙</button></div>
+    <button type="button" id="outBtn" hidden>로그아웃</button><a class="exit" href="../">나가기</a>
   </div>
 </header>
 
@@ -263,7 +274,6 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     <button type="button" class="link" id="bossBtn" hidden style="display:none">원장님용: 칭찬 쓰기 · 교재 쪽수 (미리보기)</button>
   </section>
 
-  <p style="text-align:center"><a href="../">학원 홈페이지로</a></p>
   <section id="bossView" hidden>
     <div class="card">
       <div class="en">TEACHER</div>
@@ -311,7 +321,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       <p class="err" id="pwMsg" hidden></p>
       <div class="nav">
         <button type="button" class="btn line" id="pwBack">돌아가기</button>
-        <button type="button" class="btn" id="pwSave">바꾸기</button>
+        <button type="button" class="btn" id="pwSave">확인</button>
       </div>
     </div>
   </section>
@@ -458,12 +468,40 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
         <div class="mmonths" id="cMonths"></div>
         <table class="subj" id="cSubj"></table>
       </div>
-      <button type="button" class="link" id="myPwBtn">내 비밀번호 바꾸기</button>
+
       <button type="button" class="btn line" id="doneBtn" style="margin-top:8px">로그아웃</button>
     </div>
     <p class="hint" id="autoOut" style="text-align:center;margin-top:8px"></p>
   </section>
 </main>
+
+<div class="cover" id="setCover" hidden>
+  <div class="pop setpop" role="dialog" aria-label="내 정보 설정">
+    <button type="button" class="xbtn" id="setX" aria-label="닫기">✕</button>
+    <div id="setForm">
+      <strong>⚙ 내 정보</strong>
+      <p class="hint">바꿀 칸만 적어 주세요. 비워 두면 그대로예요.</p>
+      <label class="l" for="myTel">본인 휴대폰</label>
+      <p class="hint" id="myTelNow"></p>
+      <input id="myTel" type="tel" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
+      <label class="l" for="myParentTel">대표 보호자 휴대폰</label>
+      <p class="hint" id="myParentNow"></p>
+      <input id="myParentTel" type="tel" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
+      <label class="l" for="myPw">새 비밀번호 4자리</label>
+      <input id="myPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label class="l" for="myPw2">새 비밀번호 한 번 더</label>
+      <input id="myPw2" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <p class="err" id="setErr" role="alert" hidden></p>
+      <button type="button" class="btn" id="setSave">저장</button>
+    </div>
+    <div id="setAsk" hidden>
+      <strong>선생님에게 알리셨나요?</strong>
+      <p class="err" id="askErr" role="alert" hidden></p>
+      <div class="nav"><button type="button" class="btn line" id="askNo">아니오</button><button type="button" class="btn" id="askYes">예</button></div>
+    </div>
+    <div id="setDone" hidden><div class="ok">✓</div><strong>저장했어요</strong></div>
+  </div>
+</div>
 
 <div class="cover" id="saveCover" hidden>
   <div class="pop" role="status">
@@ -684,6 +722,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       $('stepBar').appendChild(el('li', i < at ? 'done' : i === at ? 'now' : '', (i+1) + ' ' + NAMES[v]));
     });
     $('outBtn').hidden = view === 'login' || view === 'boss' || (view === 'pw' && teacher);
+    $('gearBtn').hidden = $('outBtn').hidden || mustChange;
     $('headTitle').textContent = view === 'login' || view === 'boss' || (view === 'pw' && teacher) ? '다니엘 수학' : me + ' 학생';
     if (view === 'date'){
       showNote('teacherNote2', 'teacherText2');
@@ -753,7 +792,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
         $('inBtn').disabled = false; $('inBtn').textContent = btnText;
         me = ''; curPw = ''; $('stPw').value = '';
         var m = String(e && e.message || e);
-        loginFail(/Failed to fetch|NetworkError/i.test(m) ? '인터넷이 연결되어야 들어갈 수 있어요.' : /여러 번/.test(m) ? m : /비밀번호|이름/.test(m) ? '이름이나 비밀번호가 달라요. 다시 눌러 주세요.' : m);
+        loginFail(/Failed to fetch|NetworkError/i.test(m) ? '인터넷이 연결되어야 들어갈 수 있어요.' : /여러 번|번 더 틀리면/.test(m) ? m : /비밀번호|이름/.test(m) ? '이름이나 비밀번호가 달라요. 다시 눌러 주세요.' : m);
       });
       return;
     }
@@ -767,6 +806,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   $('stPw').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
   function leave(){
     me = ''; curPw = ''; editId = null; picked = {}; mustChange = false;
+    $('setCover').hidden = true;
     if (LEDGER){ localStorage.removeItem(KEY); localStorage.removeItem('danielPreviewBookReq'); }
     localStorage.removeItem(KEEPKEY);
     $('stKeep').checked = false;
@@ -787,6 +827,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     $('pwTitle').textContent = isTeacher ? '학생 비밀번호 바꿔 주기' : '내 비밀번호 바꾸기';
     $('pwHint').textContent = isTeacher ? '실제로는 관리자 화면 안에만 둡니다.' : '친구가 알기 쉬운 생일이나 전화번호는 피해 주세요.';
     $('pwWhoBox').hidden = !isTeacher;
+    if (mustChange) $('pwHint').textContent = '처음에 받은 번호와 다른 숫자 4자리로 정해 주세요.';
     $('pwNew').value = $('pwAgain').value = '';
     $('pwMsg').hidden = true;
     go('pw');
@@ -797,26 +838,91 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     $('pwMsg').hidden = false;
   }
   $('teacherBtn').onclick = function(){ openPw(true); };
-  $('myPwBtn').onclick = function(){ openPw(false); };
+  /* ───── 내 정보 설정 ───── */
+  var setData = null;
+  function toast(text){
+    $('spinIcon').hidden = true; $('okIcon').hidden = false;
+    $('saveTitle').textContent = text; $('saveSub').textContent = '';
+    $('saveCover').hidden = false;
+    setTimeout(function(){ $('saveCover').hidden = true; }, 1500);
+  }
+  function setStep(n){ ['setForm','setAsk','setDone'].forEach(function(i){ $(i).hidden = i !== n; }); }
+  function setSay(id, text){ $(id).textContent = text; $(id).hidden = !text; }
+  function phoneOk(v){ return !v || /^01\d{8,9}$/.test(v.replace(/\D/g, '')); }
+  function openSet(){
+    ['myTel','myParentTel','myPw','myPw2'].forEach(function(i){ $(i).value = ''; });
+    $('myTelNow').textContent = $('myParentNow').textContent = '';
+    setSay('setErr', ''); setStep('setForm');
+    $('setCover').hidden = false;
+    if (!LEDGER) return;
+    var who = me;
+    lcall({action:'profile', get:true}).then(function(j){
+      if (who !== me) return;
+      $('myTelNow').textContent = j.tel ? '지금 번호 ' + j.tel : '';
+      $('myParentNow').textContent = j.parentTel ? '지금 번호 ' + j.parentTel : '';
+    }).catch(function(){});
+  }
+  $('gearBtn').onclick = openSet;
+  $('setX').onclick = function(){ $('setCover').hidden = true; };
+  $('setSave').onclick = function(){
+    var tel = $('myTel').value.trim(), ptel = $('myParentTel').value.trim(), a = $('myPw').value, b = $('myPw2').value;
+    var err = !tel && !ptel && !a && !b ? '바꿀 내용을 적어 주세요.'
+      : !phoneOk(tel) || !phoneOk(ptel) ? '휴대폰 번호를 다시 확인해 주세요.'
+      : (a || b) && !/^\d{4}$/.test(a) ? '비밀번호는 숫자 4자리예요.'
+      : a !== b ? '두 비밀번호가 달라요. 다시 넣어 주세요.'
+      : a === '1234' ? '1234는 쓸 수 없어요. 다른 숫자로 정해 주세요.'
+      : a && a === curPw ? '지금 비밀번호와 똑같아요.' : '';
+    setSay('setErr', err);
+    if (err) return;
+    setData = {tel:tel, parentTel:ptel, newpw:a};
+    setSay('askErr', ''); setStep('setAsk');
+  };
+  $('askNo').onclick = function(){ setSay('askErr', '선생님께 먼저 알리지 않으면 저장할 수 없어요.'); };
+  $('askYes').onclick = function(){
+    var data = setData, who = me;
+    function done(){
+      $('askYes').disabled = false; $('askYes').textContent = '예';
+      if (data.newpw){
+        curPw = data.newpw;
+        if (kept()) localStorage.setItem(KEEPKEY, JSON.stringify({who:who, pw:data.newpw}));
+      }
+      setStep('setDone');
+    }
+    if (!LEDGER){
+      if (data.newpw){ var all = pwAll(); all[who] = data.newpw; localStorage.setItem(PWKEY, JSON.stringify(all)); }
+      return done();
+    }
+    $('askYes').disabled = true; $('askYes').textContent = '저장 중…';
+    lcall({action:'profile', told:true, tel:data.tel, parentTel:data.parentTel, newpw:data.newpw}).then(done).catch(function(e){
+      $('askYes').disabled = false; $('askYes').textContent = '예';
+      var m = String(e && e.message || e);
+      setSay('askErr', /번호|비밀번호|숫자|내용|명단/.test(m) ? m : '저장하지 못했어요. 선생님께 말씀해 주세요.');
+    });
+  };
   $('pwBack').onclick = function(){ if (teacher || mustChange) leave(); else go('record'); };
   $('pwSave').onclick = function(){
     var who = teacher ? $('pwWho').value : me;
     var a = $('pwNew').value;
+    $('pwMsg').hidden = true;
     if (!/^\d{4}$/.test(a)) return pwSay('숫자 4자리를 넣어 주세요.');
     if (a !== $('pwAgain').value) return pwSay('두 번호가 달라요. 다시 넣어 주세요.');
     if (LEDGER && !teacher){
-      if (a === '1234' || a === curPw) return pwSay('지금 번호나 1234 말고 다른 숫자로 정해 주세요.');
+      if (a === '1234') return pwSay('1234는 쓸 수 없어요. 다른 숫자로 정해 주세요.');
+      if (a === curPw) return pwSay('지금 번호와 똑같아요. 다른 숫자 4자리로 정해 주세요.');
+      $('pwSave').disabled = true; $('pwSave').textContent = '확인 중…';
+      var pwDone = function(){ $('pwSave').disabled = false; $('pwSave').textContent = '확인'; };
       lcall({action:'setpw', newpw:a}).then(function(){
+        pwDone();
         curPw = a;
         if (mustChange){
           mustChange = false;
           if ($('stKeep').checked) localStorage.setItem(KEEPKEY, JSON.stringify({who:who, pw:a}));
-          return pullMine().then(afterLogin);
+          return pullMine().then(afterLogin).then(function(){ toast('비밀번호를 정했어요'); });
         }
         if (kept()) localStorage.setItem(KEEPKEY, JSON.stringify({who:who, pw:a}));
         $('pwNew').value = $('pwAgain').value = '';
         pwSay('비밀번호를 바꿨어요.', true);
-      }).catch(function(e){ var m = String(e && e.message || e); pwSay(/다른 숫자/.test(m) ? m : '바꾸지 못했어요. 인터넷을 확인해 주세요.'); });
+      }).catch(function(e){ pwDone(); var m = String(e && e.message || e); pwSay(/다른 숫자/.test(m) ? m : '바꾸지 못했어요. 인터넷을 확인해 주세요.'); });
       return;
     }
     var all = pwAll();
@@ -837,6 +943,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   window.addEventListener('popstate', function(){
     try { history.pushState({k:1}, ''); } catch(e){}
     if (!me) return;
+    if ($('setCover').hidden === false){ $('setCover').hidden = true; return; }
     if ($('checkView').hidden === false) go('book');
     else if ($('bookView').hidden === false) bookBackFn();
     else if ($('dateView').hidden === false){ if (editId){ editId = null; go('record'); } }
@@ -1406,7 +1513,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       var left = tot[b] - done;
       if (!left) add(['「' + b + '」 한 권 끝!\n책 한 권을 다 푼 사람이 됐어요.']);
       else if (done / tot[b] >= .8) add(['「' + b + '」 이제 ' + left + '쪽 남았어요.\n끝이 보여요!','마지막 ' + left + '쪽!\n「' + b + '」 완주가 코앞이에요.']);
-      else if (done / tot[b] >= .5) add(['「' + b + '」 반을 넘었어요.\n여기까지 온 힘이면 끝까지 가요.','「' + b + '」 산 중턱 통과!\n남은 길은 내리막 같을 거예요.']);
+      else if (done / tot[b] >= .5) add(['「' + b + '」 벌써 절반 넘게 풀었어요.\n처음 펼쳤을 때 생각하면 많이 왔죠?','「' + b + '」 반 넘었네요!\n남은 것도 지금처럼만 하면 돼요.']);
     });
     return out;
   }

@@ -77,10 +77,10 @@ body:has(#panel:not([hidden])) header .tabs,body:has(#page:not([hidden])) header
 .bar .t{min-width:110px}
 .bar .t .t-in{display:none}
 .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
-.hacts{display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.hacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .bar .hacts a,.bar .hacts button{font:inherit;font-size:14px;line-height:1.6;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 11px;text-decoration:none;cursor:pointer}
 .bar .hacts a.gold{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
-body:has(#panel:not([hidden])) .hacts,body:has(#page:not([hidden])) .hacts{display:flex}
+body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts a.gold,body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts #setBtn{display:none}
 body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
 body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
 </style>
@@ -91,6 +91,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
 .sethead h2{margin:0}
 .setwarn{display:block;width:100%;font:inherit;font-weight:700;font-size:15px;text-align:left;background:#fbf0d4;border:1px solid var(--gold);color:#6b4e0c;border-radius:6px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
 </style>
+<style>.keywarn{float:right;text-align:right;color:var(--red,#b3261e);font-weight:700;font-size:14px;line-height:1.5;margin-left:8px}</style>
 </head>
 <body>
 <header>
@@ -108,11 +109,12 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
   </div>
 
   <div id="panel" hidden>
+    <div id="notices"></div>
     <button type="button" class="setwarn" id="setWarn" hidden>인터넷 장부가 연결되지 않았어요. 여기를 눌러 확인해 주세요 →</button>
     <div class="modal" id="setModal" hidden><div class="setin">
       <div class="sethead"><h2>⚙ 설정</h2><button type="button" class="btn line" id="setClose">닫기</button></div>
     <details class="card" id="ledgerCard" open>
-      <summary><span class="en">ONLINE LEDGER</span><br><h2 id="ledgerHead">☁ 인터넷 장부</h2></summary>
+      <summary><span class="keywarn">학생이 같이 쓰는 기기에는<br>원장님 열쇠를 넣지 마세요.</span><span class="en">ONLINE LEDGER</span><br><h2 id="ledgerHead">☁ 인터넷 장부</h2></summary>
       <p class="hint" id="ledgerState">아직 연결하지 않았어요.</p>
       <label class="l" for="ldUrl">장부 주소</label>
       <input id="ldUrl" type="text" autocomplete="off">
@@ -159,6 +161,10 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
         <div class="two">
           <div><label class="l" for="stParentTel">학부모 연락처</label><input id="stParentTel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></div>
           <div><label class="l" for="stTel">학생 연락처</label><input id="stTel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></div>
+        </div>
+        <div id="pwResetBox" hidden>
+          <button class="btn line" id="pwReset" type="button">비밀번호 초기화</button>
+          <p class="hint" id="pwResetMsg">학생이 비밀번호를 잊었을 때 눌러 주세요. 처음 번호(구글 시트 "설정" 탭의 번호)로 돌아가요.</p>
         </div>
         <p class="err" id="stErr" role="alert"></p>
         <div class="row">
@@ -220,6 +226,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
     editId = null;
     $('formTitle').textContent = '학생 추가하기'; $('stSave').textContent = '등록하기'; $('stErr').textContent = '';
     $('formModal').hidden = true;
+    $('pwResetBox').hidden = true;
   }
   $('addBtn').addEventListener('click', function(){ clearForm(); openForm(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('formModal').hidden) clearForm(); });
@@ -244,7 +251,31 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
     $('stStatus').value = isWait(s) ? s.status : '';
     $('formTitle').textContent = '학생 정보 수정하기'; $('stSave').textContent = '수정 저장'; $('stErr').textContent = '';
     render();
+    $('pwResetBox').hidden = !ledgerOn() || isWait(s);
+    $('pwReset').disabled = false;
+    $('pwResetMsg').textContent = '학생이 비밀번호를 잊었을 때 눌러 주세요. 처음 번호(구글 시트 "설정" 탭의 번호)로 돌아가요.';
     openForm();
+  }
+  $('pwReset').addEventListener('click', function(){
+    var s = students.filter(function(x){ return x.id === editId; })[0];
+    if (!s || !confirm(s.name + ' 학생의 비밀번호를 처음 번호로 되돌릴까요?')) return;
+    $('pwReset').disabled = true; $('pwResetMsg').textContent = '바꾸는 중…';
+    call({action:'resetpw', target:s.name}).then(function(){ $('pwResetMsg').textContent = s.name + ' 학생은 이제 처음 번호로 들어가서 새 비밀번호를 정하면 돼요 ✓'; })
+      .catch(function(e){ $('pwReset').disabled = false; $('pwResetMsg').textContent = '바꾸지 못했어요. ' + (e && e.message || e); });
+  });
+  /* 학생이 설정에서 정보를 바꾸면 위에 알려 줘요 */
+  function pullNotices(){
+    if (!ledgerOn()) return;
+    call({action:'list', collection:'notices'}).then(function(j){
+      var box = $('notices');
+      box.textContent = '';
+      (j.items || []).forEach(function(n){
+        var at = new Date(n.at), line = el('button', 'setwarn', '🔔 ' + n.who + ' 학생이 정보를 바꿨어요: ' + (n.what || []).join(', ') + ' (' + (at.getMonth() + 1) + '/' + at.getDate() + ') · 확인했으면 눌러 지우기');
+        line.type = 'button';
+        line.onclick = function(){ line.disabled = true; call({action:'del', collection:'notices', id:n.id}).then(function(){ box.removeChild(line); }).catch(function(){ line.disabled = false; }); };
+        box.appendChild(line);
+      });
+    }).catch(function(){});
   }
 
   function telLink(label, v){
@@ -396,7 +427,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
   }
   function pushOne(s){
     if (!ledgerOn() || !s) return;
-    call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}).then(function(){ lstate('장부에 저장했어요 ✓'); }).catch(lfail);
+    call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}).then(function(){ $('setWarn').hidden = true; lstate('장부에 저장했어요 ✓'); }).catch(lfail);
   }
   function delOne(id){
     if (!ledgerOn()) return;
@@ -405,6 +436,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
   function pull(){
     if (!ledgerOn()) return Promise.resolve();
     return call({action:'list', collection:'students'}).then(function(j){
+      $('setWarn').hidden = true;
       var items = (j.items || []).filter(function(s){ return s && s.name; });
       if (items.length){
         students = items.map(function(s){ return {id:String(s.id), name:s.name, grade:s.grade || '', time:s.time || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : ''}; });
@@ -428,7 +460,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
     if (!k){ $('ldErr').textContent = '원장님 열쇠를 붙여 넣어 주세요.'; return; }
     try { localStorage.setItem(LURL, u); localStorage.setItem(LKEY, k); } catch(e){}
     lstate('연결 확인 중…');
-    call({action:'ping'}).then(function(){ $('ldKey').value = ''; return pull(); }).catch(function(e){
+    call({action:'ping'}).then(function(){ $('ldKey').value = ''; pullNotices(); return pull(); }).catch(function(e){
       try { localStorage.removeItem(LKEY); } catch(x){}
       $('ldErr').textContent = String(e && e.message || e) + ' 열쇠를 다시 확인해 주세요.';
       lstate('아직 연결하지 않았어요.');
@@ -439,14 +471,14 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
     $('ldErr').textContent = '';
     lstate('올리는 중…');
     Promise.all(students.map(function(s){ return call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}); }))
-      .then(function(){ lstate('학생 ' + students.length + '명을 장부에 올렸어요 ✓'); }).catch(lfail);
+      .then(function(){ $('setWarn').hidden = true; lstate('학생 ' + students.length + '명을 장부에 올렸어요 ✓'); }).catch(lfail);
   });
 
   load();
   fillGrade('');
   $('ldUrl').value = lurl();
   showPanel();
-  function initLedger(){ if (!authed()) return; if (ledgerOn()){ $('setWarn').hidden = true; lstate('장부 확인 중…'); pull(); } else $('setWarn').hidden = false; }
+  function initLedger(){ if (!authed()) return; if (ledgerOn()){ $('setWarn').hidden = true; lstate('장부 확인 중…'); pull(); pullNotices(); } else $('setWarn').hidden = false; }
   initLedger();
 })();
 </script>

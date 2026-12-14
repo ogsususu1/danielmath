@@ -55,10 +55,10 @@ body:has(#panel:not([hidden])) header .tabs,body:has(#page:not([hidden])) header
 .bar .t{min-width:110px}
 .bar .t .t-in{display:none}
 .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
-.hacts{display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.hacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .bar .hacts a,.bar .hacts button{font:inherit;font-size:14px;line-height:1.6;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 11px;text-decoration:none;cursor:pointer}
 .bar .hacts a.gold{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
-body:has(#panel:not([hidden])) .hacts,body:has(#page:not([hidden])) .hacts{display:flex}
+body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts a.gold,body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts #setBtn{display:none}
 body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
 body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
 </style>
