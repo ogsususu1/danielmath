@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 복습 테스트 만들기 (미리보기)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+.demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+textarea,input{font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+textarea{line-height:1.6;resize:vertical}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:11px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.full{display:block;width:100%;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.test{border-top:1px solid var(--line);padding:14px 0}
+.test:first-of-type{border-top:0}
+.test b{font-size:19px}
+.bars{margin-top:10px}
+.bar2{display:grid;grid-template-columns:1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.track{height:10px;background:#eee8da;border-radius:5px;overflow:hidden;margin-top:3px}
+.fill{height:100%;background:var(--navy)}
+.fill.low{background:var(--red)}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+pre.fmt{background:#faf8f3;border:1px solid var(--line);border-radius:4px;padding:12px;font-size:14px;white-space:pre-wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="demo">미리보기 화면입니다. 문제와 기록은 예시입니다. (원장님만 쓰는 화면이에요)</div>
+<header><div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">복습 테스트 만들기</div><a href="관리자.html">관리자 홈</a></div>
+<nav class="tabs"><a href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a class="on" href="복습테스트_만들기.html">📝 복습 테스트</a></nav></header>
+<main>
+  <div class="card lock" id="lock">
+    <h2>원장님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="원장님 비밀번호 4자리">
+    <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
+    <button type="button" class="btn full" id="lockBtn">열기</button>
+  </div>
+
+  <div id="page" hidden>
+    <div class="card">
+      <div class="en">TESTS</div>
+      <h2>우리 학원 복습 테스트</h2>
+      <p class="hint">학생은 <a href="복습테스트_학생.html">학생용 복습 테스트 화면</a>에서 풀어요. 풀면 점수와 약한 단원이 자동으로 모이고, 리포트에 들어가요.</p>
+      <div id="list"></div>
+    </div>
+
+    <div class="card" id="statsCard" hidden>
+      <div class="en">RESULT</div>
+      <h2 id="statTitle"></h2>
+      <div id="stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="en">NEW</div>
+      <h2 id="formTitle">새 테스트 붙여 넣기</h2>
+      <p class="hint">Claude에게 "초3 분수 복습 테스트 10문제 만들어 줘"라고 말하면 아래 모양으로 만들어 드려요. 그대로 붙여 넣고 "저장"을 누르세요.</p>
+      <textarea id="src" rows="12" aria-label="테스트 내용" placeholder="제목: 초3 분수 복습&#10;학년: 초3&#10;단원: 분수&#10;1) 1/2 + 1/4 는? | 1/6 / 2/6 / 3/4 / 3/6 | 3&#10;2) 3/5 의 분모는? | | 5"></textarea>
+      <div class="row">
+        <button type="button" class="btn" id="saveBtn">저장</button>
+        <button type="button" class="btn line" id="cancelBtn" hidden>고치기 취소</button>
+        <button type="button" class="btn line" id="sampleBtn">예시 넣어 보기</button>
+      </div>
+      <p class="err" id="msg" role="alert" hidden></p>
+      <pre class="fmt">제목: 초3 분수 복습
+학년: 초3
+단원: 분수
+1) 문제 | 보기1 / 보기2 / 보기3 / 보기4 | 정답 번호
+2) 문제 | | 정답 글자(주관식)
+3) 문제 | 보기들 | 정답 번호 | 단원(이 문제만 다를 때)</pre>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var TK = 'danielTests', RK = 'danielTestResults';
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function get(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
+  function put(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  var editing = '';
+
+  function parse(text){
+    var lines = text.replace(/\r/g, '').split('\n'), t = {title:'', grade:'', unit:'', qs:[]};
+    for (var i = 0; i < lines.length; i++){
+      var s = lines[i].trim();
+      if (!s) continue;
+      var m = s.match(/^(\d+)\s*[).]\s*(.+)$/);
+      if (m){
+        var p = m[2].split('|').map(function(x){ return x.trim(); });
+        var ch = (p[1] || '').split('/').map(function(x){ return x.trim(); }).filter(Boolean);
+        var q = {q:p[0], choices:ch, a:p[2] || '', unit:p[3] || ''};
+        if (!q.q) return {error:m[1] + '번 문제 내용이 비었어요.'};
+        if (!q.a) return {error:m[1] + '번 문제의 정답이 없어요.'};
+        if (ch.length){
+          var n = parseInt(q.a, 10);
+          if (!(n >= 1 && n <= ch.length)) return {error:m[1] + '번 문제: 정답은 1~' + ch.length + ' 번호로 써 주세요.'};
+          q.a = String(n);
+        }
+        t.qs.push(q);
+        continue;
+      }
+      var kv = s.match(/^(제목|학년|단원)\s*[:：]\s*(.+)$/);
+      if (kv) t[{'제목':'title','학년':'grade','단원':'unit'}[kv[1]]] = kv[2].trim();
+    }
+    if (!t.title) return {error:'첫 줄에 "제목: ..." 을 써 주세요.'};
+    if (!t.qs.length) return {error:'문제가 없어요. "1) 문제 | 보기 | 정답" 모양으로 써 주세요.'};
+    return {t:t};
+  }
+  function toText(t){
+    var o = ['제목: ' + t.title, '학년: ' + t.grade, '단원: ' + t.unit];
+    t.qs.forEach(function(q, i){ o.push((i + 1) + ') ' + q.q + ' | ' + q.choices.join(' / ') + ' | ' + q.a + (q.unit ? ' | ' + q.unit : '')); });
+    return o.join('\n');
+  }
+  function say(m){ $('msg').textContent = m; $('msg').hidden = !m; }
+
+  function pctBar(label, pct, count){
+    var w = el('div', 'bar2'), l = el('div', '');
+    l.appendChild(el('div', '', label));
+    var tr = el('div', 'track'), f = el('div', 'fill' + (pct < 50 ? ' low' : ''));
+    f.style.width = pct + '%';
+    tr.appendChild(f);
+    l.appendChild(tr);
+    w.appendChild(l);
+    w.appendChild(el('b', '', pct + '%'));
+    return w;
+  }
+  function showStats(t){
+    var rs = get(RK, []).filter(function(r){ return r.testId === t.id; });
+    $('statsCard').hidden = false;
+    $('statTitle').textContent = '「' + t.title + '」 결과';
+    var box = $('stats');
+    box.textContent = '';
+    if (!rs.length){ box.appendChild(el('p', 'hint', '아직 푼 학생이 없어요.')); return; }
+    var names = {};
+    rs.forEach(function(r){ names[r.who] = 1; });
+    var avg = Math.round(rs.reduce(function(a, r){ return a + r.score / r.total * 100; }, 0) / rs.length);
+    box.appendChild(el('p', '', '푼 학생 ' + Object.keys(names).length + '명 · 푼 횟수 ' + rs.length + '번 · 평균 ' + avg + '%'));
+    box.appendChild(el('b', '', '문제별로 맞힌 비율'));
+    var qb = el('div', 'bars');
+    t.qs.forEach(function(q, i){
+      var wrong = rs.filter(function(r){ return r.wrong.some(function(w){ return w.n === i + 1; }); }).length;
+      qb.appendChild(pctBar((i + 1) + '번 ' + q.q, Math.round((rs.length - wrong) / rs.length * 100)));
+    });
+    box.appendChild(qb);
+    var u = {};
+    t.qs.forEach(function(q, i){
+      var k = q.unit || t.unit || '기타';
+      u[k] = u[k] || {all:0, ok:0};
+      rs.forEach(function(r){ u[k].all++; if (!r.wrong.some(function(w){ return w.n === i + 1; })) u[k].ok++; });
+    });
+    box.appendChild(el('b', '', '단원별로 맞힌 비율'));
+    var ub = el('div', 'bars');
+    Object.keys(u).forEach(function(k){ ub.appendChild(pctBar(k, Math.round(u[k].ok / u[k].all * 100))); });
+    box.appendChild(ub);
+    $('statsCard').scrollIntoView();
+  }
+
+  function draw(){
+    var tests = get(TK, []), box = $('list'), rs = get(RK, []);
+    box.textContent = '';
+    if (!tests.length) box.appendChild(el('p', 'hint', '아직 없어요. 아래에서 새 테스트를 붙여 넣어 주세요.'));
+    tests.forEach(function(t, i){
+      var w = el('div', 'test');
+      w.appendChild(el('b', '', t.title));
+      var mine = rs.filter(function(r){ return r.testId === t.id; });
+      w.appendChild(el('div', 'hint', [t.grade, t.unit, t.qs.length + '문제', mine.length ? '푼 횟수 ' + mine.length + '번' : '아직 아무도 안 풀었어요'].filter(Boolean).join(' · ')));
+      var row = el('div', 'row');
+      var a = el('button', 'btn line', '결과 보기'); a.type = 'button'; a.id = 'stat' + i; a.onclick = function(){ showStats(t); };
+      var b = el('button', 'btn line', '고치기'); b.type = 'button'; b.id = 'edit' + i;
+      b.onclick = function(){ editing = t.id; $('src').value = toText(t); $('formTitle').textContent = '테스트 고치기'; $('cancelBtn').hidden = false; $('src').scrollIntoView(); };
+      var c = el('button', 'btn line', '지우기'); c.type = 'button'; c.id = 'del' + i;
+      c.onclick = function(){
+        if (!confirm('「' + t.title + '」 테스트를 지울까요? 푼 기록도 함께 지워져요.')) return;
+        put(TK, get(TK, []).filter(function(x){ return x.id !== t.id; }));
+        put(RK, get(RK, []).filter(function(r){ return r.testId !== t.id; }));
+        draw();
+      };
+      row.appendChild(a); row.appendChild(b); row.appendChild(c);
+      w.appendChild(row);
+      box.appendChild(w);
+    });
+  }
+  function reset(){ editing = ''; $('src').value = ''; $('formTitle').textContent = '새 테스트 붙여 넣기'; $('cancelBtn').hidden = true; }
+  $('saveBtn').onclick = function(){
+    var r = parse($('src').value);
+    if (r.error){ say(r.error); return; }
+    say('');
+    var tests = get(TK, []);
+    if (editing){ r.t.id = editing; tests = tests.map(function(x){ return x.id === editing ? r.t : x; }); }
+    else { r.t.id = 't' + Date.now(); tests.push(r.t); }
+    put(TK, tests);
+    reset();
+    draw();
+  };
+  $('cancelBtn').onclick = function(){ reset(); say(''); };
+  $('sampleBtn').onclick = function(){
+    $('src').value = '제목: 초3 분수 복습 (예시)\n학년: 초3\n단원: 분수\n1) 전체를 똑같이 4로 나눈 것 중 1은 어떻게 쓸까요? | 1/4 / 4/1 / 1/2 / 2/4 | 1\n2) 3/5 에서 분모는 얼마일까요? | | 5\n3) 1/2 과 1/4 중 더 큰 것은? | 1/2 / 1/4 | 1 | 분수의 크기\n4) 2/6 + 3/6 = ? | 5/12 / 5/6 / 6/6 / 1/6 | 2 | 분수의 덧셈\n5) 7/8 에서 분자는 얼마일까요? | | 7';
+  };
+
+  function open(){ $('lock').hidden = true; $('page').hidden = false; draw(); }
+  $('lockBtn').onclick = function(){
+    if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
+    sessionStorage.setItem('bossOk', '1'); sessionStorage.setItem('adminOk', '1');
+    open();
+  };
+  $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
+  if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+</body>
+</html>

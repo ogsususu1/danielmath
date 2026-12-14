@@ -471,6 +471,28 @@ table.tb .r{text-align:right}
 </style>
 </head>
 <body>
+<div id="entryLock" style="position:fixed;inset:0;z-index:99999;background:#13223f;display:flex;align-items:center;justify-content:center;padding:24px">
+<form id="entryForm" style="background:#fff;border-radius:4px;padding:28px 24px;max-width:340px;width:100%;text-align:center;box-sizing:border-box">
+<p style="font-size:20px;font-weight:700;color:#13223f;margin:0 0 8px">다니엘 수학 진단 테스트</p>
+<p style="font-size:17px;color:#555;margin:0 0 16px">숫자 4자리 비밀번호를 넣어 주세요.</p>
+<input id="entryPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비밀번호" style="width:100%;box-sizing:border-box;font-size:28px;text-align:center;letter-spacing:.4em;padding:10px;border:1px solid #bbb;border-radius:4px">
+<p id="entryErr" style="color:#c0392b;font-size:16px;min-height:22px;margin:8px 0"></p>
+<button type="submit" style="width:100%;font-size:18px;font-weight:700;padding:14px;border:0;border-radius:4px;background:#b8975a;color:#13223f;cursor:pointer">들어가기</button>
+<p style="margin:16px 0 0"><a href="../" style="color:#13223f;font-size:15px">학원 홈페이지로</a></p>
+</form>
+</div>
+<script>
+(function(){
+  var KEY='diagEntryOk', box=document.getElementById('entryLock');
+  try{ if(sessionStorage.getItem(KEY)==='1') box.style.display='none'; }catch(e){}
+  document.getElementById('entryForm').onsubmit=function(e){
+    e.preventDefault();
+    var p=document.getElementById('entryPin');
+    if(p.value==='1009'){ try{sessionStorage.setItem(KEY,'1');}catch(x){} box.style.display='none'; }
+    else { document.getElementById('entryErr').textContent='비밀번호가 맞지 않아요.'; p.value=''; p.focus(); }
+  };
+})();
+</script>
 
 <!-- ========== 1. 선생님 첫 화면 ========== -->
 <section class="screen on" id="sHome">

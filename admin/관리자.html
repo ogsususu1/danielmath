@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>다니엘 수학 관리자 · 학생 명단</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+label.l{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+input,select{font:inherit;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:12px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.del{border-color:var(--red);color:var(--red);background:#fff}
+.btn.del.sure{background:var(--red);color:#fff}
+.full{display:block;width:100%;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+.ok{color:var(--green);font-weight:700;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{font:inherit;font-size:15px;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.grade{margin-top:18px}
+.grade h3{font-family:'Noto Serif KR',serif;font-size:18px;display:flex;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--navy)}
+.grade h3 small{font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--sub);font-weight:400}
+.st{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.st .info{flex:1;min-width:200px}
+.st .nm{font-weight:700;font-size:18px}
+.st .nm span{font-weight:400;color:var(--sub);font-size:15px;margin-left:6px}
+.st .ds{font-size:14px;color:var(--sub)}
+.st .ds a{color:var(--sub)}
+.st .acts{display:flex;gap:6px}
+.top2{display:flex;align-items:flex-start;gap:10px}
+.top2 .grow{flex:1}
+.add{white-space:nowrap}
+.grade h3.wait{border-bottom-color:var(--gold)}
+.tag{font-size:13px;border:1px solid var(--gold);color:#6b4e0c;background:#fbf6ea;border-radius:3px;padding:0 7px;margin-left:6px;font-weight:400}
+.st{padding:8px 0}
+.st .nm{font-size:17px}
+.modal{position:fixed;inset:0;background:rgba(19,34,63,.55);z-index:20;overflow:auto;padding:20px 14px}
+.modal .card{max-width:560px;margin:0 auto}
+details.card>summary{cursor:pointer;list-style:none}
+details.card>summary h2{margin:0;display:inline}
+details.card>summary::after{content:' ▼';font-size:13px;color:var(--sub)}
+details.card[open]>summary{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">학생 명단</div><a href="../">홈페이지</a><a href="#" id="logout" hidden>나가기</a></div>
+  <nav class="tabs"><a class="on" href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a></nav>
+</header>
+<main>
+  <div class="card lock" id="gate">
+    <h2>원장님 비밀번호</h2>
+    <form id="gateForm" autocomplete="off">
+      <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="비밀번호 4자리" placeholder="숫자 4자리">
+      <p class="err" id="gateErr" role="alert"></p>
+      <button class="btn full" type="submit">열기</button>
+    </form>
+  </div>
+
+  <div id="panel" hidden>
+    <details class="card" id="ledgerCard">
+      <summary><span class="en">ONLINE LEDGER</span><br><h2 id="ledgerHead">☁ 인터넷 장부</h2></summary>
+      <p class="hint" id="ledgerState">아직 연결하지 않았어요.</p>
+      <label class="l" for="ldUrl">장부 주소</label>
+      <input id="ldUrl" type="text" autocomplete="off">
+      <label class="l" for="ldKey">원장님 열쇠 <small>(구글 시트 "설정" 탭의 긴 글자)</small></label>
+      <input id="ldKey" type="password" autocomplete="off">
+      <div class="row">
+        <button class="btn" id="ldConnect" type="button">연결하기</button>
+        <button class="btn line" id="ldUpload" type="button">이 컴퓨터 명단을 장부에 올리기</button>
+      </div>
+      <p class="err" id="ldErr" role="alert"></p>
+    </details>
+
+    <div class="card">
+      <div class="top2"><div class="grow"><div class="en">STUDENTS</div>
+      <h2 id="listTitle">현재 등원 0명 · 대기 0명</h2><div class="hint" id="listSub"></div></div><button type="button" class="btn add" id="addBtn">+ 학생추가</button></div>
+      <div class="chips" id="chips"></div>
+      <div id="groups"></div>
+    </div>
+
+    <div class="modal" id="formModal" hidden><div class="card" id="formCard">
+      <div class="en">NEW</div>
+      <h2 id="formTitle">학생 추가하기</h2>
+      <form id="stForm" autocomplete="off">
+        <label class="l" for="stName">학생 이름 <small>(꼭 써 주세요)</small></label>
+        <input id="stName" type="text" maxlength="20">
+        <div class="two">
+          <div><label class="l" for="stGrade">학년</label><select id="stGrade"></select></div>
+          <div><label class="l" for="stTime">수업 시간</label><input id="stTime" type="text" maxlength="30" placeholder="예) 월수금 5시"></div>
+        </div>
+        <label class="l" for="stStatus">상태</label>
+        <select id="stStatus"><option value="">일반</option><option value="대기">대기</option><option value="대기-가족">대기 (가족 중 재원생 있음)</option></select>
+        <div class="two">
+          <div><label class="l" for="stParentTel">학부모 연락처</label><input id="stParentTel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></div>
+          <div><label class="l" for="stTel">학생 연락처</label><input id="stTel" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></div>
+        </div>
+        <p class="err" id="stErr" role="alert"></p>
+        <div class="row">
+          <button class="btn" id="stSave" type="submit">등록하기</button>
+          <button class="btn line" id="stCancel" type="button">취소</button>
+        </div>
+      </form>
+    </div></div>
+
+    <details class="card">
+      <summary><span class="en">BACKUP</span><br><h2>백업과 불러오기</h2></summary>
+      <p class="hint">학생 명단을 파일로 저장해 두거나, 저장해 둔 파일을 다시 불러오는 곳이에요. 컴퓨터를 바꾸거나 브라우저 기록을 지우기 전에는 꼭 저장해 두세요.</p>
+      <div class="row">
+        <button class="btn line" id="bkSave" type="button">백업 파일로 저장</button>
+        <button class="btn line" id="bkLoad" type="button">백업 파일 불러오기</button>
+        <input id="bkFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="ok" id="bkMsg" role="status"></p>
+      <p class="hint" style="margin-top:8px">학생 정보는 이 컴퓨터의 이 브라우저 안에만 저장돼요. 다른 곳으로 보내지 않아요.</p>
+    </details>
+  </div>
+</main>
+
+<script>
+(function(){
+  var AUTH = 'adminOk', PASS = '1009', STORE = 'danielStudents', BOOKS = 'danielBooks';
+  var GRADES = ['초1','초2','초3','초4','초5','초6','중1','중2','중3','고1','고2','고3','기타'];
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  var memAuth = false;   /* 브라우저가 기억 장소를 막아도 이 화면에서는 열리게 */
+  function authed(){ if (memAuth) return true; try { return sessionStorage.getItem(AUTH) === '1' || sessionStorage.getItem('bossOk') === '1'; } catch(e){ return false; } }
+
+  var students = [], editId = null, pendingDel = null, filter = '';
+  function load(){ try { var s = JSON.parse(localStorage.getItem(STORE) || '[]'); students = Array.isArray(s) ? s : []; } catch(e){ students = []; } }
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(students)); } catch(e){ alert('저장이 안 돼요. 브라우저 설정을 확인해 주세요.'); } }
+
+  function showPanel(){
+    var o = authed();
+    $('gate').hidden = o; $('panel').hidden = !o; $('logout').hidden = !o;
+    if (o) render(); else $('pw').focus();
+  }
+  $('gateForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if ($('pw').value === PASS){ memAuth = true; try { sessionStorage.setItem(AUTH, '1'); sessionStorage.setItem('bossOk', '1'); } catch(x){} $('gateErr').textContent = ''; $('pw').value = ''; showPanel(); initLedger(); }
+    else { $('gateErr').textContent = '비밀번호가 맞지 않아요. 다시 넣어 주세요.'; $('pw').value = ''; $('pw').focus(); }
+  });
+  $('logout').addEventListener('click', function(e){ e.preventDefault(); memAuth = false; try { sessionStorage.removeItem(AUTH); sessionStorage.removeItem('bossOk'); } catch(x){} showPanel(); });
+
+  /* 학년 정렬: 초 → 중 → 고, 숫자 순. 학년이 없으면 맨 뒤 */
+  function rank(g){
+    if (!g) return 999;
+    var m = g.match(/^(초|중|고)\s*(\d)/);
+    if (!m) return 900;
+    return {'초':0, '중':10, '고':20}[m[1]] + (+m[2]);
+  }
+  function gradeOf(s){ return s.grade ? s.grade : '학년 없음'; }
+  function fillGrade(cur){
+    var sel = $('stGrade'), list = GRADES.slice();
+    if (cur && list.indexOf(cur) < 0) list.splice(list.length - 1, 0, cur);
+    sel.textContent = '';
+    var f = el('option', '', '학년 고르기'); f.value = ''; sel.appendChild(f);
+    list.forEach(function(g){ var o = el('option', '', g); o.value = g; sel.appendChild(o); });
+    sel.value = cur || '';
+  }
+
+  function openForm(){ $('formModal').hidden = false; $('stName').focus(); }
+  function clearForm(){
+    ['stName','stTime','stParentTel','stTel'].forEach(function(i){ $(i).value = ''; });
+    fillGrade('');
+    $('stStatus').value = '';
+    editId = null;
+    $('formTitle').textContent = '학생 추가하기'; $('stSave').textContent = '등록하기'; $('stErr').textContent = '';
+    $('formModal').hidden = true;
+  }
+  $('addBtn').addEventListener('click', function(){ clearForm(); openForm(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('formModal').hidden) clearForm(); });
+  $('stForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var nm = $('stName').value.trim();
+    if (!nm){ $('stErr').textContent = '학생 이름을 써 주세요.'; $('stName').focus(); return; }
+    var data = {name:nm, grade:$('stGrade').value, time:$('stTime').value.trim(), parentTel:$('stParentTel').value.trim(), tel:$('stTel').value.trim(), status:$('stStatus').value};
+    var editSaved = null;
+    if (editId){ editSaved = Object.assign({id:editId}, data); students = students.map(function(s){ return s.id === editId ? editSaved : s; }); }
+    else { data.id = String(Date.now()) + Math.floor(Math.random() * 1000); students.push(data); }
+    save(); clearForm(); render();
+    pushOne(editSaved || data);
+  });
+  $('stCancel').addEventListener('click', clearForm);
+
+  function startEdit(id){
+    var s = students.filter(function(x){ return x.id === id; })[0];
+    if (!s) return;
+    editId = id; pendingDel = null;
+    $('stName').value = s.name; fillGrade(s.grade || ''); $('stTime').value = s.time || ''; $('stParentTel').value = s.parentTel || ''; $('stTel').value = s.tel || '';
+    $('stStatus').value = isWait(s) ? s.status : '';
+    $('formTitle').textContent = '학생 정보 수정하기'; $('stSave').textContent = '수정 저장'; $('stErr').textContent = '';
+    render();
+    openForm();
+  }
+
+  function telLink(label, v){
+    var s = el('span', '');
+    s.appendChild(document.createTextNode(label + ' '));
+    var a = el('a', '', v);
+    a.href = 'tel:' + v.replace(/\D/g, '');
+    s.appendChild(a);
+    return s;
+  }
+
+  function row(s, showGrade){
+    var r = el('div', 'st'), info = el('div', 'info'), nm = el('div', 'nm', s.name);
+    if (showGrade && s.grade) nm.appendChild(el('span', 'tag', s.grade));
+    if (s.status === '대기-가족') nm.appendChild(el('span', 'tag', '가족 재원'));
+    if (s.time) nm.appendChild(el('span', '', s.time));
+    info.appendChild(nm);
+    if (s.parentTel || s.tel){
+      var ds = el('div', 'ds');
+      if (s.parentTel) ds.appendChild(telLink('학부모', s.parentTel));
+      if (s.parentTel && s.tel) ds.appendChild(document.createTextNode(' · '));
+      if (s.tel) ds.appendChild(telLink('학생', s.tel));
+      info.appendChild(ds);
+    }
+    r.appendChild(info);
+    var acts = el('div', 'acts');
+    var eb = el('button', 'btn line sm', '수정'); eb.type = 'button'; eb.onclick = function(){ startEdit(s.id); };
+    acts.appendChild(eb);
+    if (pendingDel === s.id){
+      var yes = el('button', 'btn del sure sm', '예, 지울게요'); yes.type = 'button';
+      yes.onclick = function(){ students = students.filter(function(x){ return x.id !== s.id; }); pendingDel = null; save(); render(); delOne(s.id); };
+      var no = el('button', 'btn line sm', '아니요'); no.type = 'button';
+      no.onclick = function(){ pendingDel = null; render(); };
+      acts.appendChild(yes); acts.appendChild(no);
+    } else {
+      var db = el('button', 'btn del sm', '지우기'); db.type = 'button';
+      db.onclick = function(){ pendingDel = s.id; render(); };
+      acts.appendChild(db);
+    }
+    r.appendChild(acts);
+    return r;
+  }
+  function isWait(s){ return s.status === '대기' || s.status === '대기-가족'; }
+  function byName(a, b){ return a.name.localeCompare(b.name, 'ko'); }
+
+  function render(){
+    var regular = students.filter(function(s){ return !isWait(s); });
+    var waiting = students.filter(isWait).sort(function(a, b){ return rank(a.grade) - rank(b.grade) || byName(a, b); });
+    $('listTitle').textContent = '현재 등원 ' + regular.length + '명 · 대기 ' + waiting.length + '명';
+    var fam = waiting.filter(function(s){ return s.status === '대기-가족'; }).length;
+    $('listSub').textContent = fam ? '대기 중 ' + fam + '명은 가족 중 재원생이 있어요.' : '';
+    var groups = {};
+    regular.forEach(function(s){ (groups[gradeOf(s)] = groups[gradeOf(s)] || []).push(s); });
+    var keys = Object.keys(groups).sort(function(a, b){ return rank(a === '학년 없음' ? '' : a) - rank(b === '학년 없음' ? '' : b) || a.localeCompare(b, 'ko'); });
+    if (filter && filter !== '대기' && keys.indexOf(filter) < 0) filter = '';
+    if (filter === '대기' && !waiting.length) filter = '';
+
+    /* 학년 칩 */
+    var chips = $('chips');
+    chips.textContent = '';
+    if (keys.length + (waiting.length ? 1 : 0) > 1){
+      var all = el('button', 'chip' + (!filter ? ' on' : ''), '전체 ' + regular.length);
+      all.type = 'button';
+      all.onclick = function(){ filter = ''; render(); };
+      chips.appendChild(all);
+      keys.forEach(function(k){
+        var c = el('button', 'chip' + (filter === k ? ' on' : ''), k + ' ' + groups[k].length);
+        c.type = 'button';
+        c.onclick = function(){ filter = k; render(); };
+        chips.appendChild(c);
+      });
+      if (waiting.length){
+        var w = el('button', 'chip' + (filter === '대기' ? ' on' : ''), '대기 ' + waiting.length);
+        w.type = 'button';
+        w.onclick = function(){ filter = '대기'; render(); };
+        chips.appendChild(w);
+      }
+    }
+
+    var box = $('groups');
+    box.textContent = '';
+    if (!students.length){ box.appendChild(el('p', 'hint', '아직 등록한 학생이 없어요. 오른쪽 위 "+ 학생추가"를 눌러 주세요.')); return; }
+    keys.forEach(function(k){
+      if (filter && filter !== k) return;
+      var g = el('div', 'grade'), h = el('h3', '', k);
+      h.appendChild(el('small', '', groups[k].length + '명'));
+      g.appendChild(h);
+      groups[k].sort(byName).forEach(function(s){ g.appendChild(row(s, false)); });
+      box.appendChild(g);
+    });
+    /* 대기 학생은 일반 학생 맨 밑에 */
+    if (waiting.length && (!filter || filter === '대기')){
+      var wg = el('div', 'grade'), wh = el('h3', 'wait', '대기');
+      wh.appendChild(el('small', '', waiting.length + '명'));
+      wg.appendChild(wh);
+      waiting.forEach(function(s){ wg.appendChild(row(s, true)); });
+      box.appendChild(wg);
+    }
+  }
+  /* 백업 (예전 교재 목록도 함께 보관해서 잃어버리지 않게) */
+  function rawBooks(){ try { var b = JSON.parse(localStorage.getItem(BOOKS) || '[]'); return Array.isArray(b) ? b : []; } catch(e){ return []; } }
+  $('bkSave').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify({students:students, books:rawBooks()}, null, 2)], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '학생명단_백업.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    $('bkMsg').textContent = '학생명단_백업.json 으로 저장했어요. (다운로드 폴더를 확인해 보세요)';
+  });
+  $('bkLoad').addEventListener('click', function(){ $('bkFile').click(); });
+  $('bkFile').addEventListener('change', function(){
+    var f = this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var raw = JSON.parse(r.result), arr = raw;
+        if (raw && !Array.isArray(raw) && Array.isArray(raw.students)){
+          arr = raw.students;
+          if (Array.isArray(raw.books)) localStorage.setItem(BOOKS, JSON.stringify(raw.books.filter(function(b){ return b && b.id && b.name; })));
+        }
+        if (!Array.isArray(arr)) throw 0;
+        arr = arr.filter(function(s){ return s && typeof s.name === 'string' && s.name; }).map(function(s, i){
+          return {id:String(s.id || Date.now() + '-' + i), name:s.name, grade:s.grade || '', time:s.time || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : ''};
+        });
+        students = arr; save(); clearForm(); render();
+        $('bkMsg').textContent = '학생 ' + arr.length + '명을 불러왔어요.' + (ledgerOn() ? ' (장부에는 위 "이 컴퓨터 명단을 장부에 올리기"를 눌러야 올라가요)' : '');
+      } catch(e){ $('bkMsg').textContent = '이 파일은 불러올 수 없어요. 학생명단_백업.json 파일을 골라 주세요.'; }
+    };
+    r.readAsText(f);
+    this.value = '';
+  });
+
+  /* ───── 인터넷 장부 (구글 시트) ───── */
+  var LURL = 'danielLedgerUrl', LKEY = 'danielLedgerKey';
+  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
+  function lget(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+  function ledgerOn(){ return !!lget(LKEY); }
+  function lurl(){ return lget(LURL) || DEFAULT_URL; }
+  function call(body){
+    body.key = lget(LKEY);
+    return fetch(lurl(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || '장부 오류'); return j; });
+  }
+  function lstate(text, bad){ $('ledgerState').textContent = text; $('ledgerState').className = bad ? 'err' : 'hint'; $('ledgerHead').textContent = (ledgerOn() && !bad ? '☁ 인터넷 장부 · 연결됨' : '☁ 인터넷 장부'); }
+  function lfail(e){
+    var m = String(e && e.message || e);
+    lstate('장부에 저장하지 못했어요 (' + (/Failed to fetch|NetworkError/i.test(m) ? '인터넷을 확인해 주세요' : m) + '). 이 컴퓨터에는 저장됐어요. 나중에 "이 컴퓨터 명단을 장부에 올리기"를 눌러 주세요.', true);
+    $('ledgerCard').open = true;
+  }
+  function pushOne(s){
+    if (!ledgerOn() || !s) return;
+    call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}).then(function(){ lstate('장부에 저장했어요 ✓'); }).catch(lfail);
+  }
+  function delOne(id){
+    if (!ledgerOn()) return;
+    call({action:'del', collection:'students', id:id}).then(function(){ lstate('장부에서 지웠어요 ✓'); }).catch(lfail);
+  }
+  function pull(){
+    if (!ledgerOn()) return Promise.resolve();
+    return call({action:'list', collection:'students'}).then(function(j){
+      var items = (j.items || []).filter(function(s){ return s && s.name; });
+      if (items.length){
+        students = items.map(function(s){ return {id:String(s.id), name:s.name, grade:s.grade || '', time:s.time || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : ''}; });
+        save(); render();
+        lstate('장부에서 학생 ' + students.length + '명을 가져왔어요 ✓');
+      } else if (students.length){
+        lstate('장부가 비어 있어요. 아래 "이 컴퓨터 명단을 장부에 올리기"를 누르면 현재 명단 ' + students.length + '명이 올라가요.');
+        $('ledgerCard').open = true;
+      } else lstate('연결됐어요. 장부에 학생이 아직 없어요.');
+    }).catch(function(e){ lstate('장부를 읽지 못했어요: ' + (e && e.message || e), true); $('ledgerCard').open = true; });
+  }
+  $('ldConnect').addEventListener('click', function(){
+    var u = $('ldUrl').value.trim(), k = $('ldKey').value.trim();
+    $('ldErr').textContent = '';
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){ $('ldErr').textContent = '장부 주소가 올바르지 않아요.'; return; }
+    if (!k){ $('ldErr').textContent = '원장님 열쇠를 붙여 넣어 주세요.'; return; }
+    try { localStorage.setItem(LURL, u); localStorage.setItem(LKEY, k); } catch(e){}
+    lstate('연결 확인 중…');
+    call({action:'ping'}).then(function(){ $('ldKey').value = ''; return pull(); }).catch(function(e){
+      try { localStorage.removeItem(LKEY); } catch(x){}
+      $('ldErr').textContent = String(e && e.message || e) + ' 열쇠를 다시 확인해 주세요.';
+      lstate('아직 연결하지 않았어요.');
+    });
+  });
+  $('ldUpload').addEventListener('click', function(){
+    if (!ledgerOn()){ $('ldErr').textContent = '먼저 열쇠를 넣고 "연결하기"를 눌러 주세요.'; return; }
+    $('ldErr').textContent = '';
+    lstate('올리는 중…');
+    Promise.all(students.map(function(s){ return call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}); }))
+      .then(function(){ lstate('학생 ' + students.length + '명을 장부에 올렸어요 ✓'); }).catch(lfail);
+  });
+
+  load();
+  fillGrade('');
+  $('ldUrl').value = lurl();
+  showPanel();
+  function initLedger(){ if (!authed()) return; if (ledgerOn()){ lstate('장부 확인 중…'); pull(); } else $('ledgerCard').open = true; }
+  initLedger();
+})();
+</script>
+</body>
+</html>

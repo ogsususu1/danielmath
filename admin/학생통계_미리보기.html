@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 학생 통계 (미리보기)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+.demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+input{font:inherit;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:11px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.full{display:block;width:100%;margin-top:10px}
+.st{border-top:1px solid var(--line);padding:16px 0}
+.st:first-of-type{border-top:0}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head b{font-size:19px}
+.badge{font-size:14px;font-weight:700;border-radius:3px;padding:2px 9px;border:1px solid var(--line);background:#f0ece1}
+.badge.slow{background:#fdf0ef;border-color:var(--red);color:var(--red)}
+.badge.fast{background:#eaf5ee;border-color:var(--green);color:var(--green)}
+.badge.same{background:#eef1f7;border-color:#9aa6bf;color:#3b4a6b}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fact{background:#faf8f3;border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:center}
+.fact b{display:block;font-family:'Noto Serif KR',serif;font-size:22px;line-height:1.3}
+.fact span{font-size:13px;color:var(--sub)}
+.line1{font-size:16px;margin-top:4px}
+.set{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.setbox{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:4px;background:#faf8f3}
+.gear{font-size:16px;line-height:1;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;color:var(--sub)}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px}
+.tabs{flex-wrap:wrap}.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+.set input{width:90px}
+.set .btn{padding:9px 12px;font-size:15px}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+.note{font-size:14px;color:var(--sub);margin-top:6px}
+@media(max-width:520px){.facts{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+var LG = (function(){
+  var U = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec', K = '';
+  try { K = localStorage.getItem('danielLedgerKey') || ''; U = localStorage.getItem('danielLedgerUrl') || U; } catch(e){}
+  function fail(e){
+    var m = String(e && e.message || e);
+    var b = document.getElementById('lgFail');
+    if (!b){ b = document.createElement('div'); b.id = 'lgFail'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#a8322a;color:#fff;padding:12px 14px;border-radius:6px;font:700 15px/1.5 sans-serif'; (document.body || document.documentElement).appendChild(b); }
+    b.textContent = '장부에 저장하지 못했어요 (' + (/Failed to fetch|NetworkError/i.test(m) ? '인터넷을 확인해 주세요' : m) + ')';
+  }
+  function call(b){
+    b.key = K;
+    return fetch(U, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || '장부 오류'); return j; });
+  }
+  function diff(c, oldL, newL){
+    if (!K) return;
+    var om = {}, nm = {};
+    (oldL || []).forEach(function(x){ om[x.id] = JSON.stringify(x); });
+    (newL || []).forEach(function(x){ nm[x.id] = 1; if (om[x.id] !== JSON.stringify(x)) call({action:'put', collection:c, item:x}).catch(fail); });
+    (oldL || []).forEach(function(x){ if (!nm[x.id]) call({action:'del', collection:c, id:x.id}).catch(fail); });
+  }
+  function autoPull(map){
+    if (!K) return;
+    Promise.all(Object.keys(map).map(function(c){ return call({action:'list', collection:c}).then(function(j){ return [c, j.items || []]; }); })).then(function(rs){
+      var ch = false;
+      rs.forEach(function(r){ var s = JSON.stringify(r[1]); if (localStorage.getItem(map[r[0]]) !== s){ localStorage.setItem(map[r[0]], s); ch = true; } });
+      if (ch) location.reload();
+    }).catch(fail);
+  }
+  return {on:!!K, call:call, diff:diff, autoPull:autoPull};
+})();LG.autoPull({records:'danielPreviewRecords', reqs:'danielPreviewBookReq'});
+</script>
+</head>
+<body>
+<div class="demo">미리보기 화면입니다. 이름과 기록은 예시입니다. (원장님만 쓰는 화면이에요)</div>
+<header><div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">학생 통계</div><a href="관리자.html">관리자 홈</a></div><nav class="tabs"><a href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트</a><a href="교재주문_미리보기.html">📚 책 주문</a><a class="on" href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a></nav></header>
+<main>
+  <div class="card lock" id="lock">
+    <h2>원장님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="원장님 비밀번호 4자리">
+    <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
+    <button type="button" class="btn full" id="lockBtn">열기</button>
+  </div>
+
+  <div id="page" hidden>
+    <div class="card">
+      <div class="en">PACE</div>
+      <h2>책 한 권을 며칠에 끝내나요?</h2>
+      <p class="hint">기준은 다른 학생들이 같은 책을 끝낸 평균 날수예요. 학생 이름 옆 ⚙ 를 누르면 그 학생만의 기준(날수, 판단 비율)을 정할 수 있어요. 순위는 매기지 않고, 학생 본인에게는 보이지 않아요.</p>
+      <div id="list"></div>
+    </div>
+    <button type="button" class="btn line full" id="demoBtn">예시 기록 넣어 보기 (연습용)</button>
+    <button type="button" class="btn line full" id="clearBtn">예시 기록 지우기 (연습용)</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  var BOOKS = ['예시 교재 A (개념)','예시 교재 B (유형)','예시 교재 C (연산)'];
+  var RK = 'danielPreviewRecords', TK = 'danielPreviewTotals', PK = 'danielPreviewPace';
+  var DEF = {'예시 교재 A (개념)':120, '예시 교재 B (유형)':160, '예시 교재 C (연산)':80};
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function get(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
+  function put(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function day(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12).getTime(); }
+  function span(a, b){ return Math.round((day(b) - day(a)) / 86400000) + 1; }
+  function today(){ return iso(new Date()); }
+  function totals(){ var t = get(TK, {}), o = {}; Object.keys(DEF).forEach(function(b){ o[b] = t[b] > 0 ? t[b] : DEF[b]; }); return o; }
+  function avg(a){ return a.reduce(function(x, y){ return x + y; }, 0) / a.length; }
+
+  /* 학생·책별로 시작일, 끝낸 날, 쪽수를 계산 */
+  function analyze(){
+    var tot = totals(), by = {};
+    get(RK, []).forEach(function(r){
+      if (!r.who || !r.book || !r.date) return;
+      var s = by[r.who] = by[r.who] || {};
+      var b = s[r.book] = s[r.book] || {start:r.date, last:r.date, max:0, end:'', total:tot[r.book] || 0};
+      if (r.date < b.start) b.start = r.date;
+      if (r.date > b.last) b.last = r.date;
+      (b.rng = b.rng || []).push([r.from, r.to]);
+      if (r.done) b.end = !b.end || r.date > b.end ? r.date : b.end;
+    });
+    /* 쪽수를 왔다 갔다 해도 같은 쪽은 한 번만 세요 */
+    Object.keys(by).forEach(function(n){ Object.keys(by[n]).forEach(function(k){
+      var b = by[n][k], seen = {};
+      b.rng.forEach(function(g){ for (var i = g[0]; i <= (b.total ? Math.min(g[1], b.total) : g[1]); i++) seen[i] = 1; });
+      b.max = Object.keys(seen).length;
+    }); });
+    return by;
+  }
+  function finishedDays(b){ return b.end ? span(b.start, b.end) : 0; }
+
+  /* 다른 학생들의 기준: 같은 책을 끝낸 날수 평균 → 없으면 하루 평균 쪽수로 계산 */
+  function expected(by, who, book, override){
+    if (override[who] > 0) return {days:override[who], mine:true};
+    var d = [], pace = [];
+    Object.keys(by).forEach(function(n){
+      if (n === who) return;
+      Object.keys(by[n]).forEach(function(k){
+        var b = by[n][k];
+        if (k === book && b.end) d.push(finishedDays(b));
+        var days = b.end ? finishedDays(b) : span(b.start, b.last);
+        if (days > 0 && b.max > 0) pace.push(b.max / days);
+      });
+    });
+    if (d.length) return {days:Math.round(avg(d)), mine:false, n:d.length};
+    if (pace.length){ var tot = totals()[book] || 0; return tot ? {days:Math.round(tot / avg(pace)), mine:false, guess:true} : null; }
+    return null;
+  }
+  function verdict(ratio, tol){ var x = tol / 100; return ratio > 1 + x ? 'slow' : ratio < 1 - x ? 'fast' : 'same'; }
+  var WORD = {slow:'평소보다 오래 걸려요', fast:'평소보다 빨라요', same:'비슷하게 가요'};
+  var TOL = 20;
+  function setOf(o, n){ var v = o[n]; if (typeof v === 'number') v = {days:v}; return v || {}; }
+
+  function draw(){
+    var by = analyze(), over = get(PK, {}), names = Object.keys(by).sort(function(a, b){ return a.localeCompare(b, 'ko'); });
+    var box = $('list');
+    box.textContent = '';
+    if (!names.length){ box.appendChild(el('p', 'hint', '아직 기록이 없어요. 아래 "예시 기록 넣어 보기"를 눌러 보세요.')); return; }
+    names.forEach(function(n, idx){
+      var books = by[n], keys = Object.keys(books), my = setOf(over, n);
+      var done = keys.filter(function(k){ return books[k].end; });
+      var cur = keys.filter(function(k){ return !books[k].end; }).sort(function(a, b){ return books[b].last < books[a].last ? -1 : 1; })[0];
+      var w = el('div', 'st'), head = el('div', 'head');
+      head.appendChild(el('b', '', n));
+      var tol = my.tol > 0 ? my.tol : TOL, ex = null, days = 0, pct = 0, predict = 0;
+      if (cur){
+        var b = books[cur];
+        days = span(b.start, today());
+        pct = b.total ? Math.min(100, Math.round(b.max / b.total * 100)) : 0;
+        ex = expected(by, n, cur, {[n]: my.days});
+        if (ex && pct > 0){ predict = Math.round(days * 100 / pct); var v = verdict(predict / ex.days, tol); head.appendChild(el('span', 'badge ' + v, WORD[v])); }
+        else if (pct === 0) head.appendChild(el('span', 'badge', '막 시작했어요'));
+      }
+      var gear = el('button', 'gear', '⚙');
+      gear.type = 'button';
+      gear.id = 'gear' + idx;
+      gear.title = '이 학생 기준 정하기';
+      gear.setAttribute('aria-label', n + ' 기준 정하기');
+      head.appendChild(gear);
+      w.appendChild(head);
+
+      if (cur){
+        w.appendChild(el('div', 'line1', '「' + cur + '」 ' + days + '일째 · ' + pct + '%' + (predict ? ' · 이 속도면 한 권에 약 ' + predict + '일' : '')));
+        if (ex) w.appendChild(el('div', 'hint', (ex.mine ? '정해 둔 기준 ' : ex.guess ? '다른 학생 하루 진도로 계산한 기준 ' : '다른 학생 평균 ') + '약 ' + ex.days + '일'));
+        else w.appendChild(el('div', 'hint', '비교할 다른 학생 기록이 아직 없어요.'));
+      } else w.appendChild(el('div', 'line1', '지금 푸는 책이 없어요.'));
+      if (done.length){
+        var avgd = Math.round(avg(done.map(function(k){ return finishedDays(books[k]); })));
+        w.appendChild(el('div', 'hint', '끝낸 책 ' + done.length + '권 · 한 권 평균 ' + avgd + '일 (' + done.map(function(k){ return '「' + k.replace(/\s*\(.*\)\s*$/, '') + '」 ' + finishedDays(books[k]) + '일'; }).join(', ') + ')'));
+      }
+
+      var set = el('div', 'setbox');
+      set.hidden = true;
+      var r1 = el('div', 'set'), i1 = el('input'), i2 = el('input');
+      i1.id = 'base' + idx; i1.inputMode = 'numeric'; i1.maxLength = 3; i1.placeholder = '평균';
+      i1.value = my.days || '';
+      i1.setAttribute('aria-label', n + ' 책 한 권 기준 날수');
+      r1.appendChild(el('span', '', '책 한 권에')); r1.appendChild(i1); r1.appendChild(el('span', '', '일 (비우면 다른 학생 평균)'));
+      var r2 = el('div', 'set');
+      i2.id = 'tol' + idx; i2.inputMode = 'numeric'; i2.maxLength = 3; i2.placeholder = String(TOL);
+      i2.value = my.tol || '';
+      i2.setAttribute('aria-label', n + ' 판단 비율');
+      r2.appendChild(el('span', '', '기준보다')); r2.appendChild(i2); r2.appendChild(el('span', '', '% 넘게 다르면 표시 (비우면 ' + TOL + '%)'));
+      var sv = el('button', 'btn', '저장');
+      sv.type = 'button'; sv.id = 'baseSave' + idx;
+      sv.onclick = function(){
+        var o = get(PK, {}), d = parseInt(i1.value.replace(/\D/g, ''), 10) || 0, tl = parseInt(i2.value.replace(/\D/g, ''), 10) || 0;
+        if (d > 0 || tl > 0) o[n] = {days:d, tol:tl}; else delete o[n];
+        put(PK, o);
+        draw();
+      };
+      set.appendChild(r1); set.appendChild(r2); set.appendChild(sv);
+      set.appendChild(el('div', 'note', '원래 천천히 하는 학생이면 날수를 길게 적어 주세요.'));
+      w.appendChild(set);
+      gear.onclick = function(){ set.hidden = !set.hidden; };
+      if (my.days || my.tol) head.appendChild(el('span', 'hint', '(내가 정한 기준)'));
+      box.appendChild(w);
+    });
+  }
+  function rec(who, book, startAgo, endAgo, from, to, done){
+    /* startAgo~endAgo: 오늘로부터 며칠 전 (3번에 나눠 적은 기록) */
+    var now = new Date(), out = [], steps = 3;
+    for (var i = 0; i < steps; i++){
+      var ago = Math.round(startAgo - (startAgo - endAgo) * i / (steps - 1));
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago);
+      var a = Math.round(from + (to - from) * i / steps) + (i ? 1 : 0), b = Math.round(from + (to - from) * (i + 1) / steps);
+      out.push({id:'demo-st-' + who + book + i, who:who, date:iso(d), book:book, from:a, to:b, done:!!(done && i === steps - 1)});
+    }
+    return out;
+  }
+  $('demoBtn').onclick = function(){
+    var A = BOOKS[0], B = BOOKS[1];
+    var keep = get(RK, []).filter(function(r){ return String(r.id).indexOf('demo-st-') !== 0; });
+    var add = [].concat(
+      rec('강예시', A, 60, 41, 1, 120, true), rec('강예시', B, 40, 12, 1, 160, true),
+      rec('김예시', A, 55, 36, 1, 120, true), rec('김예시', B, 30, 10, 1, 100, false),
+      rec('나연습', A, 70, 40, 1, 120, true), rec('나연습', B, 38, 2, 1, 50, false),
+      rec('박연습', A, 40, 28, 1, 120, true), rec('박연습', B, 20, 5, 1, 150, false),
+      rec('이예시', A, 45, 25, 1, 120, true)
+    );
+    put(RK, keep.concat(add));
+    draw();
+  };
+  $('clearBtn').onclick = function(){
+    put(RK, get(RK, []).filter(function(r){ return String(r.id).indexOf('demo-st-') !== 0; }));
+    put(PK, {});
+    draw();
+  };
+
+  function open(){ $('lock').hidden = true; $('page').hidden = false; draw(); }
+  $('lockBtn').onclick = function(){
+    if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
+    sessionStorage.setItem('bossOk', '1'); sessionStorage.setItem('adminOk', '1');
+    open();
+  };
+  $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
+  if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+</body>
+</html>

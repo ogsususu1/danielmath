@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 학습 리포트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+label.l{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+select,input,textarea{font:inherit;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+textarea{line-height:1.6;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:12px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.full{display:block;width:100%;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row .btn{flex:1;min-width:140px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:16px}
+.chk input{width:22px;height:22px;padding:0;flex:none;accent-color:var(--navy)}
+.abs{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.abs input[type=text]{padding:8px}
+.abs input[type=checkbox]{width:22px;height:22px;padding:0}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+.ok{color:var(--green);font-weight:700;margin-top:8px}
+/* 리포트 카드 (이 부분이 사진으로 저장돼요) */
+.paper{width:600px;max-width:100%;margin:0 auto;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.rp-head{background:var(--navy);color:#fff;padding:26px 28px}
+.rp-head .brand{font-size:12px;letter-spacing:.3em;color:var(--gold);font-weight:700}
+.rp-head h1{font-family:'Noto Serif KR',serif;font-size:27px;line-height:1.4;margin:4px 0 8px}
+.rp-head .who{font-size:19px;font-weight:500}
+.rp-head .per{font-size:14px;color:#c8d0e0}
+.rp-body{padding:8px 28px 22px}
+.sec{padding:16px 0;border-top:1px solid #e7e1d3}
+.sec:first-child{border-top:0}
+.sec .en{display:block;margin-bottom:2px}
+.sec h3{font-family:'Noto Serif KR',serif;font-size:19px;line-height:1.5;margin-bottom:6px}
+.sec p,.sec li{font-size:17px;line-height:1.8}
+.sec ul{list-style:none}
+.sec li{padding:2px 0}
+.bignum{font-family:'Noto Serif KR',serif;font-size:34px;font-weight:900;color:var(--navy);line-height:1.2}
+.pill{display:inline-block;font-size:14px;border:1px solid var(--gold);color:#6b4e0c;background:#fbf6ea;border-radius:3px;padding:0 8px;margin-left:6px}
+.rp-foot{background:#faf8f3;border-top:1px solid var(--line);padding:14px 28px;font-size:14px;color:var(--sub);text-align:center}
+.edit-note{max-width:600px;margin:0 auto 8px}
+@media print{
+  body{background:#fff}
+  header,.tabs,.noprint,.card{display:none !important}
+  main{padding:0}
+  .paper{border:0;width:100%}
+}
+</style>
+<script>
+var LG = (function(){
+  var U = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec', K = '';
+  try { K = localStorage.getItem('danielLedgerKey') || ''; U = localStorage.getItem('danielLedgerUrl') || U; } catch(e){}
+  function fail(e){
+    var m = String(e && e.message || e);
+    var b = document.getElementById('lgFail');
+    if (!b){ b = document.createElement('div'); b.id = 'lgFail'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#a8322a;color:#fff;padding:12px 14px;border-radius:6px;font:700 15px/1.5 sans-serif'; (document.body || document.documentElement).appendChild(b); }
+    b.textContent = '장부에 저장하지 못했어요 (' + (/Failed to fetch|NetworkError/i.test(m) ? '인터넷을 확인해 주세요' : m) + ')';
+  }
+  function call(b){
+    b.key = K;
+    return fetch(U, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || '장부 오류'); return j; });
+  }
+  function diff(c, oldL, newL){
+    if (!K) return;
+    var om = {}, nm = {};
+    (oldL || []).forEach(function(x){ om[x.id] = JSON.stringify(x); });
+    (newL || []).forEach(function(x){ nm[x.id] = 1; if (om[x.id] !== JSON.stringify(x)) call({action:'put', collection:c, item:x}).catch(fail); });
+    (oldL || []).forEach(function(x){ if (!nm[x.id]) call({action:'del', collection:c, id:x.id}).catch(fail); });
+  }
+  function autoPull(map){
+    if (!K) return;
+    Promise.all(Object.keys(map).map(function(c){ return call({action:'list', collection:c}).then(function(j){ return [c, j.items || []]; }); })).then(function(rs){
+      var ch = false;
+      rs.forEach(function(r){ var s = JSON.stringify(r[1]); if (localStorage.getItem(map[r[0]]) !== s){ localStorage.setItem(map[r[0]], s); ch = true; } });
+      if (ch) location.reload();
+    }).catch(fail);
+  }
+  return {on:!!K, call:call, diff:diff, autoPull:autoPull};
+})();LG.autoPull({records:'danielPreviewRecords', reqs:'danielPreviewBookReq'});
+</script>
+</head>
+<body>
+<header class="noprint"><div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">학습 리포트</div><a href="관리자.html">관리자 홈</a></div>
+<nav class="tabs"><a href="관리자.html">학생 명단</a><a class="on" href="리포트.html">📄 리포트</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a></nav></header>
+<main>
+  <div class="card lock noprint" id="lock">
+    <h2>원장님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="원장님 비밀번호 4자리">
+    <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
+    <button type="button" class="btn full" id="lockBtn">열기</button>
+  </div>
+
+  <div id="page" hidden>
+    <div class="card noprint">
+      <div class="en">STEP 1</div>
+      <h2>누구의 리포트인가요?</h2>
+      <select id="who" aria-label="학생 고르기"></select>
+      <div class="two">
+        <div><label class="l" for="from">언제부터</label><input id="from" type="date"></div>
+        <div><label class="l" for="to">언제까지</label><input id="to" type="date"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn line" id="pMonth">이번 달</button>
+        <button type="button" class="btn line" id="pLast">지난 달</button>
+        <button type="button" class="btn line" id="pWeek">최근 7일</button>
+      </div>
+      <div id="attBox" style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:4px;background:#faf8f3">
+        <b>출결을 리포트에 넣을까요?</b>
+        <label class="chk"><input type="checkbox" id="incAtt" checked> 출석 일수 넣기</label>
+        <label class="chk"><input type="checkbox" id="incAbs" checked> 결석 넣기 <small>(확실하지 않으면 끄세요)</small></label>
+        <div id="absList"></div>
+        <div class="two" style="margin-top:10px"><input id="addDate" type="date" aria-label="결석 날짜"><input id="addWhy" type="text" maxlength="30" placeholder="사유 (몰라도 돼요)" aria-label="결석 사유"></div>
+        <button type="button" class="btn line full" id="addAbs">+ 결석 날짜 직접 추가</button>
+      </div>
+      <label class="l" for="note">선생님 한마디 <small>(안 쓰셔도 돼요)</small></label>
+      <textarea id="note" rows="3" placeholder="쓰고 싶을 때만 적어 주세요."></textarea>
+      <p class="hint" style="margin-top:8px">출결, 푼 교재, 끝낸 책, 복습 테스트 결과는 기록에서 자동으로 채워져요.</p>
+    </div>
+
+    <div class="card noprint" style="padding:14px 18px">
+      <div class="hint edit-note">아래 리포트에서 <b>글자를 눌러 바로 고칠 수</b> 있어요. 고친 뒤 사진으로 저장하세요.</div>
+    </div>
+
+    <div class="paper" id="paper">
+      <div class="rp-head">
+        <div class="brand">DANIEL MATH</div>
+        <h1>학습 리포트</h1>
+        <div class="who" id="rpWho"></div>
+        <div class="per" id="rpPer"></div>
+      </div>
+      <div class="rp-body" id="rpBody" contenteditable="true" spellcheck="false"></div>
+      <div class="rp-foot">다니엘 수학 · 문의 010-6386-1852</div>
+    </div>
+
+    <div class="card noprint" style="margin-top:16px">
+      <div class="en">STEP 2</div>
+      <h2>학부모님께 보내기</h2>
+      <div class="row">
+        <button type="button" class="btn" id="share">📱 카톡·문자로 보내기 (휴대폰)</button>
+        <button type="button" class="btn line" id="jpg">🖼 사진(JPG)으로 저장</button>
+        <button type="button" class="btn line" id="pdf">📄 PDF로 저장</button>
+      </div>
+      <p class="hint" id="tel" style="margin-top:10px"></p>
+      <p class="ok" id="okMsg" role="status" hidden></p>
+      <p class="err" id="errMsg" role="alert" hidden></p>
+      <p class="hint" style="margin-top:8px">휴대폰에서는 위 버튼으로 카톡이나 문자 앱을 골라 사진이 바로 첨부돼요. 노트북에서는 사진으로 저장한 뒤 카톡 PC판에 끌어다 놓으세요.</p>
+    </div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+(function(){
+  var BQ = 'danielPreviewBookReq', AB = 'danielAbsence', RK = 'danielPreviewRecords', AK = 'danielPreviewAttend', TK = 'danielTestResults', SK = 'danielStudents', TOT = 'danielPreviewTotals';
+  var DEF = {'예시 교재 A (개념)':120, '예시 교재 B (유형)':160, '예시 교재 C (연산)':80};
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function get(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
+  function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dd(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12).getTime(); }
+  function span(a, b){ return Math.round((dd(b) - dd(a)) / 86400000) + 1; }
+  function nice(s){ var p = s.split('-'); return +p[1] + '월 ' + +p[2] + '일'; }
+  function totals(){ var t = get(TOT, {}), o = {}; Object.keys(DEF).forEach(function(b){ o[b] = t[b] > 0 ? t[b] : DEF[b]; }); return o; }
+  function plain(b){ return b.replace(/\s*\(.*\)\s*$/, ''); }
+
+  /* 학생 목록 */
+  function students(){
+    var m = {};
+    get(SK, []).forEach(function(s){ if (s.name) m[s.name] = {grade:s.grade || '', tel:s.parentTel || ''}; });
+    get(RK, []).forEach(function(r){ if (r.who && !m[r.who]) m[r.who] = {grade:'', tel:''}; });
+    get(TK, []).forEach(function(r){ if (r.who && !m[r.who]) m[r.who] = {grade:'', tel:''}; });
+    return m;
+  }
+  function fillWho(){
+    var m = students(), sel = $('who'), keep = sel.value;
+    sel.textContent = '';
+    var f = el('option', '', '여기를 눌러 학생 고르기');
+    f.value = '';
+    sel.appendChild(f);
+    Object.keys(m).sort(function(a, b){ return a.localeCompare(b, 'ko'); }).forEach(function(n){ var o = el('option', '', n + (m[n].grade ? ' (' + m[n].grade + ')' : '')); o.value = n; sel.appendChild(o); });
+    sel.value = keep;
+  }
+
+  function put(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  /* 결석: 출결 기록의 결석 + 직접 추가한 날. 사유와 '넣지 않기'는 원장님이 정해요 */
+  function absences(n, from, to){
+    var att = get(AK, {}), saved = (get(AB, {})[n]) || [], out = {};
+    Object.keys(att).forEach(function(d){ if (d >= from && d <= to && att[d][n] && att[d][n].absent) out[d] = {date:d, reason:'', skip:false}; });
+    saved.forEach(function(x){
+      if (x.date < from || x.date > to) return;
+      var o = out[x.date] = out[x.date] || {date:x.date, reason:'', skip:false, manual:true};
+      o.reason = x.reason || ''; o.skip = !!x.skip;
+    });
+    return Object.keys(out).sort().map(function(d){ return out[d]; });
+  }
+  function saveAbs(n, item){
+    var all = get(AB, {}), l = (all[n] || []).filter(function(x){ return x.date !== item.date; });
+    l.push({date:item.date, reason:item.reason, skip:item.skip});
+    all[n] = l;
+    put(AB, all);
+  }
+  function drawAbs(n, from, to){
+    var box = $('absList');
+    box.textContent = '';
+    if (!n || !from || !to) return;
+    var l = absences(n, from, to);
+    if (!l.length){ box.appendChild(el('p', 'hint', '이 기간에 결석한 날이 없어요.')); return; }
+    box.appendChild(el('p', 'hint', '결석한 날 (사유는 아는 경우에만 적어요. 체크를 끄면 리포트에서 빠져요)'));
+    l.forEach(function(x, i){
+      var r = el('div', 'abs'), cb = el('input'), ty = el('input');
+      cb.type = 'checkbox'; cb.checked = !x.skip; cb.id = 'absOn' + i;
+      cb.setAttribute('aria-label', nice(x.date) + ' 결석 넣기');
+      ty.type = 'text'; ty.maxLength = 30; ty.value = x.reason; ty.id = 'absWhy' + i;
+      ty.placeholder = '사유 (몰라도 돼요)';
+      ty.setAttribute('aria-label', nice(x.date) + ' 결석 사유');
+      var save = function(){ x.skip = !cb.checked; x.reason = ty.value.trim(); saveAbs(n, x); build(); };
+      cb.onchange = save; ty.onchange = save;
+      r.appendChild(el('b', '', nice(x.date)));
+      r.appendChild(ty);
+      r.appendChild(cb);
+      box.appendChild(r);
+    });
+  }
+
+  function sec(en, title){
+    var s = el('div', 'sec');
+    s.appendChild(el('span', 'en', en));
+    s.appendChild(el('h3', '', title));
+    return s;
+  }
+
+  function build(){
+    var n = $('who').value, from = $('from').value, to = $('to').value, body = $('rpBody');
+    body.textContent = '';
+    $('absList').textContent = '';
+    $('okMsg').hidden = true;
+    $('errMsg').hidden = true;
+    var m = students();
+    $('rpWho').textContent = n ? n + (m[n] && m[n].grade ? ' (' + m[n].grade + ')' : '') : '학생을 골라 주세요';
+    $('rpPer').textContent = from && to ? nice(from) + ' ~ ' + nice(to) : '';
+    $('tel').textContent = n && m[n] && m[n].tel ? '학부모 연락처: ' + m[n].tel : '';
+    if (!n || !from || !to) return;
+
+    var all = get(RK, []).filter(function(r){ return r.who === n; });
+    var inP = all.filter(function(r){ return r.date >= from && r.date <= to; });
+    var tot = totals(), anything = false;
+
+    /* 출결 */
+    var att = get(AK, {}), days = 0;
+    Object.keys(att).forEach(function(d){ if (d >= from && d <= to && att[d][n] && att[d][n].inAt) days++; });
+    var abs = $('incAbs').checked ? absences(n, from, to).filter(function(x){ return !x.skip; }) : [];
+    var showDays = $('incAtt').checked && days > 0;
+    drawAbs(n, from, to);
+    if (showDays || abs.length){
+      anything = true;
+      var s1 = sec('ATTENDANCE', '출결');
+      if (showDays){
+        s1.appendChild(el('div', 'bignum', days + '일'));
+        s1.appendChild(el('p', '', '이 기간에 ' + days + '일 왔어요.'));
+      }
+      if (abs.length){
+        var pa = el('p', '', '결석 ' + abs.length + '일');
+        pa.style.fontWeight = '700';
+        pa.style.marginTop = '8px';
+        s1.appendChild(pa);
+        var ula = el('ul', '');
+        abs.forEach(function(x){ ula.appendChild(el('li', '', nice(x.date) + (x.reason ? ' · ' + x.reason : ''))); });
+        s1.appendChild(ula);
+      }
+      body.appendChild(s1);
+    }
+    /* 푼 교재 */
+    var byBook = {};
+    inP.forEach(function(r){
+      var b = byBook[r.book] = byBook[r.book] || {pages:0, days:{}, seen:{}};
+      for (var pg = r.from; pg <= r.to; pg++) b.seen[pg] = 1;
+      b.pages = Object.keys(b.seen).length;
+      b.days[r.date] = 1;
+    });
+    var bks = Object.keys(byBook);
+    if (bks.length){
+      anything = true;
+      var s2 = sec('BOOKS', '푼 교재');
+      var ul = el('ul', '');
+      bks.forEach(function(k){
+        var b = byBook[k];
+        ul.appendChild(el('li', '', '「' + plain(k) + '」 ' + b.pages + '쪽 (' + Object.keys(b.days).length + '일 공부)'));
+      });
+      s2.appendChild(ul);
+      body.appendChild(s2);
+    }
+
+    /* 끝낸 책 · 새로 시작한 책 */
+    var fin = [], news = [];
+    Object.keys(byBook).forEach(function(k){
+      var mine = all.filter(function(r){ return r.book === k; });
+      var start = mine.reduce(function(a, r){ return r.date < a ? r.date : a; }, mine[0].date);
+      var endRec = mine.filter(function(r){ return !!r.done; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0];
+      if (endRec && endRec.date >= from && endRec.date <= to) fin.push({book:k, days:span(start, endRec.date)});
+      if (start >= from && start <= to) news.push(k);
+    });
+    if (fin.length){
+      anything = true;
+      var s3 = sec('FINISHED', '끝낸 책');
+      var ul3 = el('ul', '');
+      var rq = get(BQ, []);
+      fin.forEach(function(x){
+        var q = rq.filter(function(y){ return y.who === n && y.book === x.book && y.next; })[0];
+        ul3.appendChild(el('li', '', '🎉 「' + plain(x.book) + '」 완주 (' + x.days + '일 걸렸어요)' + (q ? ' → 다음 책 「' + plain(q.next) + '」' : '')));
+      });
+      s3.appendChild(ul3);
+      body.appendChild(s3);
+    }
+    if (news.length){
+      anything = true;
+      var s4 = sec('NEW', '새로 시작한 책');
+      var ul4 = el('ul', '');
+      news.forEach(function(k){ ul4.appendChild(el('li', '', '「' + plain(k) + '」')); });
+      s4.appendChild(ul4);
+      body.appendChild(s4);
+    }
+
+    /* 복습 테스트 */
+    var tests = get(TK, []).filter(function(r){ return r.who === n && r.date >= from && r.date <= to; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    if (tests.length){
+      anything = true;
+      var s5 = sec('REVIEW TEST', '복습 테스트');
+      var ul5 = el('ul', '');
+      tests.forEach(function(r){ ul5.appendChild(el('li', '', nice(r.date) + ' 「' + r.title.replace(/\s*\(예시\)/, '') + '」 ' + r.score + '/' + r.total + '개 맞혔어요')); });
+      s5.appendChild(ul5);
+      var wu = {};
+      tests.forEach(function(r){ r.wrong.forEach(function(w){ wu[w.unit] = (wu[w.unit] || 0) + 1; }); });
+      var wk = Object.keys(wu).sort(function(a, b){ return wu[b] - wu[a]; });
+      if (wk.length){
+        var p = el('p', '', '다시 한 번 보면 좋은 단원: ');
+        p.appendChild(document.createTextNode(wk.map(function(k){ return k + ' (' + wu[k] + '문제)'; }).join(', ')));
+        p.style.marginTop = '6px';
+        s5.appendChild(p);
+      } else s5.appendChild(el('p', '', '틀린 문제가 없었어요.'));
+      body.appendChild(s5);
+    }
+
+    if (!anything) body.appendChild(el('div', 'sec', '이 기간에는 기록이 없어요. 기간을 바꿔 보세요.'));
+
+    var note = $('note').value.trim();
+    if (note){
+      var s6 = sec('TEACHER', '선생님 한마디');
+      var np = el('p', '', note);
+      np.style.whiteSpace = 'pre-wrap';
+      s6.appendChild(np);
+      body.appendChild(s6);
+    }
+  }
+
+  function period(a, b){ $('from').value = iso(a); $('to').value = iso(b); build(); }
+  $('pMonth').onclick = function(){ var n = new Date(); period(new Date(n.getFullYear(), n.getMonth(), 1), n); };
+  $('pLast').onclick = function(){ var n = new Date(); period(new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 0)); };
+  $('pWeek').onclick = function(){ var n = new Date(); period(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6), n); };
+  ['who', 'from', 'to'].forEach(function(i){ $(i).onchange = build; });
+  $('note').onchange = build;
+  $('incAtt').onchange = build;
+  $('incAbs').onchange = build;
+  $('addAbs').onclick = function(){
+    var n = $('who').value, d = $('addDate').value;
+    if (!n || !d) { fail('학생과 날짜를 먼저 골라 주세요.'); return; }
+    saveAbs(n, {date:d, reason:$('addWhy').value.trim(), skip:false});
+    if (d < $('from').value) $('from').value = d;
+    if (d > $('to').value) $('to').value = d;
+    $('addDate').value = ''; $('addWhy').value = '';
+    build();
+  };
+
+  function fail(m){ $('errMsg').textContent = m; $('errMsg').hidden = false; $('okMsg').hidden = true; }
+  function good(m){ $('okMsg').textContent = m; $('okMsg').hidden = false; $('errMsg').hidden = true; }
+  function toBlob(cb){
+    if (!$('who').value){ fail('먼저 학생을 골라 주세요.'); return; }
+    if (typeof html2canvas !== 'function'){ fail('사진 만드는 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    html2canvas($('paper'), {scale:2, backgroundColor:'#ffffff', useCORS:true}).then(function(c){
+      c.toBlob(function(b){ cb(b); }, 'image/jpeg', 0.92);
+    }, function(){ fail('사진을 만들지 못했어요. 다시 눌러 주세요.'); });
+  }
+  function fname(){ return '다니엘수학_리포트_' + $('who').value + '_' + $('to').value + '.jpg'; }
+  $('jpg').onclick = function(){
+    toBlob(function(b){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = fname();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      good('사진이 저장됐어요. 카톡이나 문자에 첨부해서 보내세요.');
+    });
+  };
+  $('share').onclick = function(){
+    toBlob(function(b){
+      var f = new File([b], fname(), {type:'image/jpeg'});
+      if (navigator.canShare && navigator.canShare({files:[f]})){
+        navigator.share({files:[f], title:'다니엘 수학 학습 리포트'}).then(function(){ good('보냈어요.'); }, function(){});
+      } else fail('이 컴퓨터에서는 바로 보내기가 안 돼요. "사진(JPG)으로 저장"을 누른 뒤 카톡에 끌어다 놓거나, 휴대폰에서 이 화면을 열어 주세요.');
+    });
+  };
+  $('pdf').onclick = function(){
+    if (!$('who').value){ fail('먼저 학생을 골라 주세요.'); return; }
+    window.print();
+  };
+
+  function open(){ $('lock').hidden = true; $('page').hidden = false; fillWho(); $('pMonth').click(); }
+  $('lockBtn').onclick = function(){
+    if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
+    sessionStorage.setItem('bossOk', '1'); sessionStorage.setItem('adminOk', '1');
+    open();
+  };
+  $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
+  if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+</body>
+</html>
