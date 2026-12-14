@@ -691,7 +691,7 @@ var TESTMIN=25;  /* 모든 시험은 25분 */
 var SCREENS=['sHome','sIntro','sPrac','sTest','sDone','sList','sEdit','sReport','sGrade'];
 var CHEERS=['틀려도 괜찮아요 💛','다 못 풀어도 괜찮아요 🌱','천천히 생각해 봐요 🐢','모르면 건너뛰어도 돼요 ⏭️','지금 내 실력을 알아보는 거예요 🔍','잘하고 있어요! 👍','숨 한 번 크게 쉬어 볼까요? 😮‍💨','생각한 만큼만 써도 충분해요 ✏️'];
 var $=function(id){return document.getElementById(id);};
-var selGrade=null,S=null,qEnter=0,tickT=null,afterPin=null,cfCb=null,toastT=null,said={};
+var selGrade=null,S=null,qEnter=0,tickT=null,afterPin=null,cfCb=null,cfNoCb=null,toastT=null,said={};
 var REV=window.BANK_REV||1;
 var BASE=JSON.parse(JSON.stringify(window.BANK||{}));
 var BANK={},OV={};
@@ -717,7 +717,7 @@ function authed(){try{return sessionStorage.getItem(AUTH)==='1';}catch(e){return
 function rng(seed){var t=seed>>>0;return function(){t+=0x6D2B79F5;var r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
 function askPin(cb){afterPin=cb;$('pinMsg').textContent='숫자 4자리 비밀번호를 넣어 주세요.';$('pinIn').value='';$('pinErr').textContent='';$('mPin').classList.add('on');setTimeout(function(){$('pinIn').focus();},50);}
 function needPin(cb){if(authed()) cb(); else askPin(cb);}
-function confirmBox(t,p,yes,cb,noLabel){$('cfT').textContent=t;$('cfP').textContent=p;$('cfYes').textContent=yes||'네';$('cfNo').textContent=noLabel||'아니요';cfCb=cb;$('mConfirm').classList.add('on');}
+function confirmBox(t,p,yes,cb,noLabel,noCb){cfNoCb=noCb||null;$('cfT').textContent=t;$('cfP').textContent=p;$('cfYes').textContent=yes||'네';$('cfNo').textContent=noLabel||'아니요';cfCb=cb;$('mConfirm').classList.add('on');}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on');},3500);}
 
 /* ---------- 문제은행 (파일 + 선생님이 고친 내용) ---------- */
@@ -1744,7 +1744,7 @@ var GW=null;
 function openGrade(){
   var id=window.__rep.id,r=findRes(id);if(!r) return;
   var v=withBank(r);
-  GW={id:id,from:window.__rep.from,rows:v.rows.map(function(x){return {no:x.no,q:x.q,a:x.a,given:x.given,correct:x.correct,ok:x.ok,skip:x.skip};})};
+  GW={id:id,from:window.__rep.from,rows:v.rows.map(function(x){return {no:x.no,qid:x.qid,q:x.q,a:x.a,orig:x.correct,given:x.given,correct:x.correct,ok:x.ok,skip:x.skip};})};
   $('gWho').textContent=r.name+' · '+gtxt(r)+' · '+dstr(r.ts);
   $('gBody').innerHTML=GW.rows.map(function(x,i){
     return '<div class="gr" data-i="'+i+'"><b class="gno">'+x.no+'번</b><div class="gq">'+fmt(x.q)+'</div>'+
@@ -1776,15 +1776,43 @@ function initGrade(){
     x.ok=m==='o';x.skip=m==='s';markGrade(i);
   });
   $('btnGradeSave').onclick=function(){
-    var a=loadRes();
-    a.forEach(function(r){
-      if(String(r.id)!==String(GW.id)) return;
-      GW.rows.forEach(function(x,i){var y=r.rows[i];y.given=String(x.given).trim();y.correct=String(x.correct).trim();y.ok=x.ok;y.skip=x.skip;});
-      r.ver=Date.now();
-    });
-    if(!saveRes(a)) return;
-    sendLater(GW.id);openReport(GW.id,GW.from);
+    var changed=GW.rows.filter(function(x){return String(x.correct).trim()!==String(x.orig).trim();});
+    if(!changed.length){saveGrade();return;}
+    if(changed.some(function(x){return !String(x.correct).trim();})){alert('정답 칸이 비어 있어요. 정답을 써 주세요.');return;}
+    confirmBox('새로운 답을 저장하시겠습니까?',
+      changed.map(function(x){return x.no+'번 정답 '+x.orig+' → '+String(x.correct).trim();}).join(', ')+'. [예] 문제의 정답을 바꿔서 다음 시험부터 새 답으로 채점해요. [아니요] 이번 분석지에만 적용해요.',
+      '예',function(){
+        var bad=changed.filter(function(x){return !splitAns(x.correct).every(cardable);});
+        if(bad.length){alert(bad.map(function(x){return x.no+'번';}).join(', ')+' 정답은 학생이 카드로 만들 수 없어요. (숫자, . / − π, 단위만 쓸 수 있어요)');return;}
+        var done=false,go=function(){if(!done){done=true;saveAnswers(changed);saveGrade();}};
+        if(!lsGet(LKEY)){go();return;}
+        syncBank().then(go,go);setTimeout(go,4000);   /* 다른 노트북에서 고친 문제를 먼저 받고 바꿔요 */
+      },'아니요',saveGrade);
   };
+}
+function saveGrade(){
+  var a=loadRes();
+  a.forEach(function(r){
+    if(String(r.id)!==String(GW.id)) return;
+    GW.rows.forEach(function(x,i){var y=r.rows[i];y.given=String(x.given).trim();y.correct=String(x.correct).trim();y.ok=x.ok;y.skip=x.skip;});
+    r.ver=Date.now();
+  });
+  if(!saveRes(a)) return;
+  sendLater(GW.id);openReport(GW.id,GW.from);
+}
+/* 고친 정답을 문제에도 저장해요 */
+function saveAnswers(changed){
+  var r=findRes(GW.id);if(!r) return;
+  var g=r.grade,ov=jget(OVK,{})||{},items=clone((ov[g]||BANK[g]).items),miss=[];
+  changed.forEach(function(x){
+    var it=items.filter(function(y){return y.id===x.qid&&y.q===x.q;})[0];
+    if(!it){miss.push(x.no+'번');return;}
+    delete it.o;it.n=splitAns(x.correct).map(function(v){return v.trim();}).filter(function(v){return v;});it.u='';
+  });
+  ov[g]={rev:ov[g]?ov[g].rev:REV,min:TESTMIN,items:items};
+  if(!jset(OVK,ov)){alert('문제의 정답을 저장하지 못했어요.');return;}
+  OV=ov;applyBank();bankChanged(g);
+  if(miss.length) alert(miss.join(', ')+'은 문제가 바뀌었거나 빠져서 문제의 정답은 바꾸지 못했어요. 이번 분석지에는 적용했어요.');
 }
 /* ---------- 분석지를 이미지(PNG)로 저장 ---------- */
 var imgBusy=false;
@@ -1953,7 +1981,7 @@ function init(){
   $('pinIn').addEventListener('keydown',function(e){if(e.key==='Enter') $('pinOk').click();});
   $('pinCancel').onclick=function(){$('mPin').classList.remove('on');afterPin=null;};
   $('cfYes').onclick=function(){$('mConfirm').classList.remove('on');var cb=cfCb;cfCb=null;if(cb) cb();};
-  $('cfNo').onclick=function(){$('mConfirm').classList.remove('on');cfCb=null;};
+  $('cfNo').onclick=function(){$('mConfirm').classList.remove('on');cfCb=null;var cb=cfNoCb;cfNoCb=null;if(cb) cb();};
 }
 init();
 /* 학생관리 페이지에서 '분석지 보기'를 누르면 #report=번호 로 열려요 */
