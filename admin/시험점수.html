@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 시험 점수</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+.demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+label.l{display:block;font-weight:700;margin:12px 0 4px;font-size:15px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:26px;height:26px;padding:0;flex:none;accent-color:var(--navy)}
+textarea{resize:vertical;line-height:1.6}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:11px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.btn[disabled],.btn.off{opacity:.4;pointer-events:none}
+.full{display:block;width:100%;margin-top:10px}
+.alert{border-radius:6px;padding:14px 16px;margin-bottom:12px;border:2px solid var(--gold);background:#fbf6ea}
+.alert.red{border-color:var(--red);background:#fdf0ef}
+.alert b{display:block;font-size:19px}
+.talk{background:#fee500;border-radius:6px;padding:12px 14px;margin-top:8px;font-size:15px;color:#222}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.row .info{flex:1;min-width:200px}
+.row select{width:auto;min-width:180px}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:3px;padding:1px 8px;margin-left:6px;border:1px solid var(--gold);background:#fbf0d4;color:#6b4e0c}
+.badge.best{background:var(--green);border-color:var(--green);color:#fff}
+.sumline{font-size:19px;font-weight:700;color:var(--navy);margin:8px 0 4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.order{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.cover{width:80px;height:110px;flex:none;border:1px solid var(--line);border-radius:3px;background:#f0ece1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);text-align:center;padding:4px;white-space:pre-line}
+.order .body{flex:1;min-width:0}
+.order h3{font-size:19px;line-height:1.4}
+.order .who{color:var(--sub);font-size:15px;margin:2px 0 8px}
+.stores{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.4}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.total{text-align:right;font-weight:700;font-size:20px;margin-top:10px}
+.msg{border-top:1px solid var(--line);padding:12px 0}
+.msg b{display:block;margin-bottom:4px}
+.ok{color:var(--green);font-weight:700;margin-left:8px}
+.catrow{border-top:1px solid var(--line);padding:14px 0}
+.srow{display:grid;grid-template-columns:90px 1fr 2fr;gap:8px;align-items:center;margin-top:8px}
+.srow b{font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumb{width:60px;height:80px;border:1px solid var(--line);background:#f0ece1 center/cover no-repeat;border-radius:3px;flex:none}
+.finds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.finds a{flex:1;min-width:110px;font-size:14px;padding:9px 6px}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px}
+.tabs{flex-wrap:wrap}.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+details.card>summary{cursor:pointer;list-style:none}
+details.card>summary h2{margin:0;display:inline}
+details.card>summary::after{content:' ▼';font-size:13px;color:var(--sub)}
+details.card[open]>summary{margin-bottom:10px}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+@media(max-width:560px){.srow{grid-template-columns:1fr}}
+</style>
+<style>
+/* 선생님 화면 위쪽: 비밀번호를 넣기 전에는 '다니엘 수학'만 보임 */
+.bar{flex-wrap:wrap}
+.bar .t{min-width:110px}
+.bar .t .t-in{display:none}
+.bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
+.hacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.bar .hacts a,.bar .hacts button{font:inherit;font-size:14px;line-height:1.6;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 11px;text-decoration:none;cursor:pointer}
+.bar .hacts a.gold{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
+body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts a.gold,body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts #setBtn{display:none}
+body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
+body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
+</style>
+<style>
+.filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.filt select{width:auto;min-width:160px}
+.sc{border-top:1px solid var(--line);padding:14px 0}
+.sc h3{font-size:19px;line-height:1.4}
+.sc .sub{color:var(--sub);font-size:15px}
+.shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.shot{width:150px}
+.shot img{display:block;width:150px;height:200px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#f0ece1;cursor:zoom-in}
+.shot .btn{margin-top:6px;width:100%;padding:8px 6px;font-size:14px}
+.big{position:fixed;inset:0;background:rgba(19,34,63,.8);z-index:40;overflow:auto;padding:16px;text-align:center}
+.big img{max-width:100%;height:auto;background:#fff}
+.big .x{position:sticky;top:0;float:right;font:inherit;font-weight:700;border:0;border-radius:4px;background:#fff;padding:8px 14px;cursor:pointer}
+.dellink{font:inherit;font-size:14px;color:var(--red);background:none;border:0;text-decoration:underline;cursor:pointer;margin-left:10px}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">시험 점수</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">학생 명단</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a class="on" href="시험점수.html">🏫 시험 점수</a></nav></header>
+<main>
+  <div class="card lock" id="lock">
+    <h2>선생님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="선생님 비밀번호 4자리">
+    <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
+    <button type="button" class="btn full" id="lockBtn">열기</button>
+  </div>
+
+  <div id="page" hidden>
+    <div class="card">
+      <div class="en">SCORES</div>
+      <h2 id="scHead">학생들이 올린 시험 점수</h2>
+      <p class="hint">사진을 누르면 크게 보이고, <b>내려받기</b>를 누르면 올린 원본 화질 그대로 저장돼요.</p>
+      <div class="filt"><select id="scWho" aria-label="학생 고르기"><option value="">모든 학생</option></select></div>
+      <p class="err" id="scErr" hidden></p>
+      <div id="scBody"><p class="hint">불러오는 중…</p></div>
+    </div>
+  </div>
+</main>
+<div class="big" id="big" hidden><button type="button" class="x" id="bigX">닫기 ✕</button><img id="bigImg" alt=""></div>
+
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  var DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
+  function lget(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+  function call(b){
+    b.key = lget('danielLedgerKey');
+    return fetch(lget('danielLedgerUrl') || DEFAULT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(b)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || '장부 오류'); return j; });
+  }
+  var items = [], urls = {};
+  function say(t){ $('scErr').textContent = t; $('scErr').hidden = !t; }
+  function blobOf(j){
+    var bin = atob(j.data), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], {type:j.mime});
+  }
+  function fileName(x, n, mime){
+    var ext = /png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : 'jpg';
+    return (x.who + '_' + x.school + '_' + x.kind + '_' + x.date + '_' + (n + 1) + '.' + ext).replace(/[\\\/:*?"<>|\s]+/g, '_');
+  }
+  function draw(){
+    var who = $('scWho').value, box = $('scBody');
+    var list = items.filter(function(x){ return !who || x.who === who; });
+    box.textContent = '';
+    $('scHead').textContent = '학생들이 올린 시험 점수 ' + list.length + '건';
+    if (!list.length) return box.appendChild(el('p', 'hint', '아직 올라온 점수가 없어요.'));
+    list.forEach(function(x){
+      var c = el('div', 'sc');
+      c.appendChild(el('h3', '', x.who + ' · ' + (x.grade || '')));
+      var sub = el('div', 'sub', (x.school || '') + ' · ' + (x.kind || '') + ' · 시험 ' + x.date + ' · 올린 날 ' + String(x.at || '').slice(0, 10));
+      var del = el('button', 'dellink', '지우기'); del.type = 'button';
+      del.onclick = function(){
+        if (!confirm(x.who + ' 학생의 이 기록을 지울까요? (사진 파일은 구글 드라이브에 남아요)')) return;
+        call({action:'del', collection:'exams', id:x.id}).then(function(){ items = items.filter(function(y){ return y.id !== x.id; }); draw(); }).catch(function(e){ say('지우지 못했어요. ' + e.message); });
+      };
+      sub.appendChild(del);
+      c.appendChild(sub);
+      var shots = el('div', 'shots');
+      (x.files || []).forEach(function(id, n){
+        var s = el('div', 'shot'), im = el('img'), dl = el('button', 'btn line', '⬇ 내려받기');
+        im.alt = '사진 ' + (n + 1); dl.type = 'button'; dl.disabled = true;
+        s.appendChild(im); s.appendChild(dl); shots.appendChild(s);
+        var got = urls[id];
+        (got ? Promise.resolve(got) : call({action:'image', fileId:id}).then(function(j){ var b = blobOf(j); return (urls[id] = {url:URL.createObjectURL(b), mime:j.mime}); }))
+          .then(function(g){
+            im.src = g.url; dl.disabled = false;
+            im.onclick = function(){ $('bigImg').src = g.url; $('big').hidden = false; };
+            dl.onclick = function(){ var a = document.createElement('a'); a.href = g.url; a.download = fileName(x, n, g.mime); document.body.appendChild(a); a.click(); a.remove(); };
+          }).catch(function(){ s.appendChild(el('div', 'hint', '사진을 불러오지 못했어요')); });
+      });
+      c.appendChild(shots);
+      box.appendChild(c);
+    });
+  }
+  function load(){
+    if (!lget('danielLedgerKey')){ $('scBody').textContent = ''; say('인터넷 장부가 연결되어 있지 않아요. "학생 명단" 화면의 ⚙ 설정에서 연결해 주세요.'); return; }
+    say('');
+    call({action:'list', collection:'exams'}).then(function(j){
+      items = (j.items || []).filter(function(x){ return x && x.files; }).sort(function(a, b){ return String(b.date).localeCompare(String(a.date)) || String(b.at).localeCompare(String(a.at)); });
+      var names = {}; items.forEach(function(x){ names[x.who] = 1; });
+      var sel = $('scWho'); while (sel.options.length > 1) sel.remove(1);
+      Object.keys(names).sort(function(a, b){ return a.localeCompare(b, 'ko'); }).forEach(function(n){ var o = el('option', '', n); o.value = n; sel.appendChild(o); });
+      draw();
+    }).catch(function(e){ $('scBody').textContent = ''; say('불러오지 못했어요. ' + (e && e.message || e)); });
+  }
+  $('scWho').onchange = draw;
+  $('bigX').onclick = function(){ $('big').hidden = true; };
+  $('big').onclick = function(e){ if (e.target === $('big')) $('big').hidden = true; };
+  function open(){ $('lock').hidden = true; $('page').hidden = false; load(); }
+  $('lockBtn').onclick = function(){
+    if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
+    sessionStorage.setItem('bossOk', '1'); sessionStorage.setItem('adminOk', '1');
+    open();
+  };
+  $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
+  if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+</body>
+</html>

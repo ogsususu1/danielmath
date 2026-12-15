@@ -746,7 +746,7 @@ table.tb .r{text-align:right}
 var PIN='1009', AUTH='adminOk', RES='danielDiagResults', SES='danielDiagSession', STU='danielStudents', OVK='danielDiagBank', SYNC='danielDiagSync';
 var GR=[['초1','초등 1학년'],['초2','초등 2학년'],['초3','초등 3학년'],['초4','초등 4학년'],['초5','초등 5학년'],['초6','초등 6학년'],['중1','중학교 1학년'],['중2','중학교 2학년'],['중3','중학교 3학년']];
 var ACADEMY={name:'다니엘 수학',addr:'서울 강북구 한천로123길 39 2층',tel:'0507-1394-1852'};
-var TESTMIN=25;  /* 모든 시험은 25분 */
+var TESTMIN=30;  /* 모든 시험은 30분 */
 var SCREENS=['sHome','sIntro','sPrac','sTest','sDone','sList','sEdit','sReport','sGrade'];
 var CHEERS=['틀려도 괜찮아요 💛','다 못 풀어도 괜찮아요 🌱','천천히 생각해 봐요 🐢','모르면 건너뛰어도 돼요 ⏭️','지금 내 실력을 알아보는 거예요 🔍','잘하고 있어요! 👍','숨 한 번 크게 쉬어 볼까요? 😮‍💨','생각한 만큼만 써도 충분해요 ✏️'];
 var $=function(id){return document.getElementById(id);};
@@ -1581,13 +1581,13 @@ function renderEdit(){
   $('eTabs').innerHTML=t;
   var o=OV[EG],h='';
   if(o&&o.rev!==REV) h+='<div class="ebanner"><b>문제 파일이 새로 바뀌었어요.</b> 선생님이 고친 내용 대신 새 파일 내용을 쓸까요? (직접 고친 내용은 사라져요)<br><button class="btn sm" id="eNewFile" style="margin-top:8px">새 파일 내용으로 바꾸기</button></div>';
-  h+='<div class="epdfrow"><span class="hint2">지금 고른 '+EG+' · '+(ET==='all'?'전체':ET+'학기')+' 문제</span><button class="btn sm gold" id="ePdf" type="button">PDF 생성</button></div><div class="etool"><label>시험 시간 <b>25분</b></label><span class="estat" id="estat"></span><span class="estat" id="eSync"></span><span style="flex:1"></span>'+
+  h+='<div class="epdfrow"><span class="hint2">지금 고른 '+EG+' · '+(ET==='all'?'전체':ET+'학기')+' 문제</span><button class="btn sm gold" id="ePdf" type="button">PDF 생성</button></div><div class="etool"><label>시험 시간 <b>30분</b></label><span class="estat" id="estat"></span><span class="estat" id="eSync"></span><span style="flex:1"></span>'+
     '<button class="btn sm" id="eAdd">+ 문제 추가</button><button class="btn ghost sm" id="eOpenAll">모두 펼치기</button><button class="btn ghost sm" id="eCloseAll">모두 접기</button>'+
     (o?'<button class="btn ghost sm" id="eRevert">파일 기준으로 되돌리기</button>':'')+'</div>'+
     '<div class="eterms">'+[[1,'1학기'],[2,'2학기'],['all','전체']].map(function(x){
       var c=x[0]==='all'?W.items.length:W.items.filter(function(it){return tOf(it)===x[0];}).length;
       return '<button class="etab'+(ET===x[0]?' sel':'')+'" data-term="'+x[0]+'" type="button">'+x[1]+' <small>'+c+'개</small></button>';}).join('')+'</div>'+
-    '<div class="hint2">시험 시간은 모든 시험이 25분이에요 · 단답형은 정답을 쉼표로 여러 개 쓸 수 있어요 (예: 1/2, 0.5)</div>'+
+    '<div class="hint2">시험 시간은 모든 시험이 30분이에요 · 단답형은 정답을 쉼표로 여러 개 쓸 수 있어요 (예: 1/2, 0.5)</div>'+
     '<datalist id="dlAreas">'+areasOf(wClean(),BASE[EG].areas).map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>';
   var shown=0;
   W.items.forEach(function(it,i){if(ET!=='all'&&tOf(it)!==ET) return;shown++;h+=eqHtml(it,i);});
@@ -1663,7 +1663,7 @@ function edPdf(){
   var list=W.items.filter(function(it){return ET==='all'||tOf(it)===ET;});
   if(!list.length){alert('이 학기에는 아직 문제가 없어요.');return;}
   var term=ET==='all'?'전체':ET+'학기';
-  var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 25분</span></div>';
+  var h='<div class="bp-top"><b>다니엘 수학 진단 테스트 · '+esc(EG)+' · '+term+'</b><span>'+list.length+'문제 · 30분</span></div>';
   list.forEach(function(it,i){
     h+='<div class="bp-q"><div class="bp-h"><b>'+(i+1)+'</b><span>난이도 '+['','하','중','상'][it.d]+(ET==='all'?' · '+tOf(it)+'학기':'')+(it.a?' · 영역: '+esc(it.a):'')+(it.c?' · 세부개념: '+esc(it.c):'')+'</span></div><div class="bp-t">'+fmt(it.q)+'</div>'+(it.fig?'<div class="qfig">'+it.fig+'</div>':'')+'<div class="bp-a">정답 <b>'+esc(ansText(it))+'</b></div></div>';
   });
@@ -2106,7 +2106,7 @@ function init(){
   $('btnRepBack').onclick=function(){var f=window.__rep&&window.__rep.from;if(f==='sList') openList();else{show('sHome');showResume();}};
   $('btnPdf').onclick=function(){saveFile('pdf');};
   $('btnImg').onclick=function(){saveFile('png');};
-  $('btnEdReset').onclick=function(){confirmBox('고친 문장을 원래대로 돌릴까요?','강점·보완 영역·학습 지도 방향이 자동 문장으로 돌아가요.','돌리기',function(){
+  $('btnEdReset').onclick=function(){confirmBox('정말 처음으로 돌릴까요?','지금까지 노란칸에 고쳐 쓴 글이 전부 지워지고 처음 자동 문장으로 돌아가요. 되돌릴 수 없어요.','네, 전부 돌리기',function(){
     var id=window.__rep.id,a=loadRes();a.forEach(function(x){if(String(x.id)===String(id)) x.edits={};});saveRes(a);sendLater(id);openReport(id,window.__rep.from);
   });};
   $('btnPrint').onclick=function(){
