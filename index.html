@@ -681,6 +681,22 @@ section{scroll-margin-top:40px;overflow:hidden}
 @media(min-width:720px){.gal2{column-count:3;column-gap:14px}.gal2 figure{margin-bottom:14px}.gal2 figcaption{font-size:16px;left:18px;bottom:16px}}
 @media(min-width:1024px){.gal2{column-gap:16px}.gal2 figure{margin-bottom:16px}}
 </style>
+<style>
+/* 일상 갤러리: 4x2 딱 맞춘 격자 */
+.gal2{column-count:auto;columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gal2 figure{margin:0;aspect-ratio:1/1;break-inside:auto}
+.gal2 img{width:100%;height:100%;object-fit:cover}
+.gal2 figure::after{height:38%;background:linear-gradient(180deg,rgba(13,24,46,0),rgba(13,24,46,.6))}
+.gal2 figcaption{font-size:12.5px;font-weight:500;left:10px;right:10px;bottom:9px}
+@media(min-width:720px){.gal2{grid-template-columns:repeat(4,minmax(0,1fr));column-count:auto;gap:12px}.gal2 figure{margin:0}.gal2 figcaption{font-size:13.5px;left:12px;bottom:11px}}
+@media(min-width:1024px){.gal2{gap:16px}.gal2 figure{margin:0}.gal2 figcaption{font-size:14px;left:14px;bottom:13px}}
+@media(min-width:720px){.gal2 figure{aspect-ratio:4/3}}
+/* 예약 버튼: 움직임 없이 은은한 금색 */
+.book .btn.primary{background:linear-gradient(160deg,#d2b57d 0%,#bf9f63 55%,#ad8c50 100%);background-size:auto;animation:none!important;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);color:#13223f}
+.book .btn.primary::after{display:none}
+.book .btn .go{animation:none!important}
+@media(hover:hover){.book .btn.primary:hover{transform:none}}
+</style>
 </head>
 <body>
 
