@@ -486,16 +486,19 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     <div id="panel4" hidden>
       <div class="card">
         <div class="en">SCORE</div>
-        <h2>학교 시험 점수 기록</h2>
-        <p class="hint">시험 점수가 나온 성적표나 시험지를 사진으로 찍어 올려 주세요. 선생님이 확인해요.</p>
+        <h2>시험 점수 · 상장 기록</h2>
+        <p class="hint">시험 점수가 나온 성적표, 시험지, 수행평가 결과, 상장을 사진으로 찍어 올려 주세요. 선생님이 확인해요.</p>
         <label class="l" for="scGrade">학년</label>
         <select id="scGrade"><option value="">고르세요</option></select>
         <label class="l" for="scSchool">학교</label>
         <input id="scSchool" type="text" maxlength="30" autocomplete="off" placeholder="예) 다니엘초등학교">
-        <label class="l">시험</label>
-        <div class="subjrow" id="scKind"><button type="button" class="sjbtn" data-k="중간고사">중간고사</button><button type="button" class="sjbtn" data-k="기말고사">기말고사</button></div>
-        <label class="l" for="scDate">시험 본 날짜</label>
+        <label class="l">종류</label>
+        <div class="subjrow" id="scKind"><button type="button" class="sjbtn" data-k="중간고사">중간고사</button><button type="button" class="sjbtn" data-k="기말고사">기말고사</button><button type="button" class="sjbtn" data-k="수행평가">수행평가</button><button type="button" class="sjbtn" data-k="상장">상장</button><button type="button" class="sjbtn" data-k="기타">직접 쓰기</button></div>
+        <input id="scOther" type="text" maxlength="20" autocomplete="off" placeholder="예) 단원평가, 경시대회" hidden>
+        <label class="l" for="scDate">날짜 <small style="font-weight:400;color:var(--sub)">(시험 본 날 · 상장 받은 날)</small></label>
         <input id="scDate" type="date">
+        <label class="l" for="scScore">점수 <small style="font-weight:400;color:var(--sub)">(있으면 써 주세요)</small></label>
+        <input id="scScore" type="number" inputmode="numeric" min="0" max="100" placeholder="예) 92">
         <label class="l" for="scFile">사진 <small style="font-weight:400;color:var(--sub)">(여러 장 가능 · 화질 그대로 올라가요)</small></label>
         <input id="scFile" type="file" accept="image/*" multiple>
         <div class="scthumbs" id="scThumbs"></div>
@@ -895,7 +898,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   }
   $('scKind').onclick = function(e){
     var b = e.target.closest('button'); if (!b) return;
-    scKind = b.getAttribute('data-k');
+    scKind = b.getAttribute('data-k'); $('scOther').hidden = scKind !== '기타';
+    if (scKind === '기타') $('scOther').focus();
     [].forEach.call($('scKind').children, function(x){ x.classList.toggle('on', x === b); });
   };
   $('scFile').onchange = function(){
@@ -939,8 +943,10 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   $('scSave').onclick = function(){
     if (scBusy) return;
     var grade = $('scGrade').value, school = $('scSchool').value.trim(), date = $('scDate').value, files = [].slice.call($('scFile').files, 0, SC_FILES);
-    var err = !grade ? '학년을 골라 주세요.' : !school ? '학교를 써 주세요.' : !scKind ? '중간고사인지 기말고사인지 골라 주세요.'
-      : !date ? '시험 본 날짜를 골라 주세요.' : date > today() ? '아직 오지 않은 날짜예요.' : !files.length ? '사진을 올려 주세요.' : '';
+    var err = !grade ? '학년을 골라 주세요.' : !school ? '학교를 써 주세요.' : !scKind ? '종류를 골라 주세요.' : scKind === '기타' && !$('scOther').value.trim() ? '종류를 직접 써 주세요.'
+      : !date ? '날짜를 골라 주세요.' : date > today() ? '아직 오지 않은 날짜예요.' : !files.length ? '사진을 올려 주세요.' : '';
+    var score = $('scScore').value.trim();
+    if (!err && score !== '' && !(+score >= 0 && +score <= 100)) err = '점수는 0부터 100 사이로 써 주세요.';
     scSay('scErr', err);
     if (err) return;
     if (!LEDGER){ scSay('scErr', '인터넷이 연결되어야 올릴 수 있어요.'); return; }
@@ -952,10 +958,10 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       prepPhoto(files[i]).then(function(p){ return lcall({action:'upload', data:p.data, mime:p.mime}); }).then(function(j){ ids.push(j.fileId); next(i + 1); }).catch(fail);
     })(0);
     function finish(){
-      var item = {id:'sc-' + Date.now() + '-' + Math.floor(Math.random() * 1e6), who:who, grade:grade, school:school, kind:scKind, date:date, files:ids, at:new Date().toISOString()};
+      var item = {id:'sc-' + Date.now() + '-' + Math.floor(Math.random() * 1e6), who:who, grade:grade, school:school, kind:(scKind === '기타' ? $('scOther').value.trim() : scKind), date:date, score:(score === '' ? '' : +score), files:ids, at:new Date().toISOString()};
       lcall({action:'put', collection:'exams', item:item}).then(function(){
         scBusy = false; $('scSave').disabled = false; scSay('scStat', '');
-        $('scFile').value = ''; $('scThumbs').textContent = ''; $('scSchool').value = '';
+        $('scFile').value = ''; $('scThumbs').textContent = ''; $('scSchool').value = ''; $('scOther').value = ''; $('scScore').value = '';
         toast('점수를 올렸어요'); scList();
       }).catch(fail);
     }
@@ -976,7 +982,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       if (!items.length) return box.appendChild(el('p', 'hint', '아직 올린 점수가 없어요.'));
       items.forEach(function(x){
         var r = el('div', 'scrow');
-        r.appendChild(el('b', '', x.school + ' · ' + x.kind));
+        r.appendChild(el('b', '', [x.school, x.kind].filter(Boolean).join(' · ') + (x.score !== undefined && x.score !== '' ? ' · ' + x.score + '점' : '')));
         r.appendChild(el('div', 'sub', x.grade + ' · ' + dayText(x.date) + ' · 사진 ' + x.files.length + '장'));
         var a = el('div', 'acts');
         x.files.forEach(function(id, n){

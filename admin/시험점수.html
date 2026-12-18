@@ -156,7 +156,7 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
     list.forEach(function(x){
       var c = el('div', 'sc');
       c.appendChild(el('h3', '', x.who + ' · ' + (x.grade || '')));
-      var sub = el('div', 'sub', (x.school || '') + ' · ' + (x.kind || '') + ' · 시험 ' + x.date + ' · 올린 날 ' + String(x.at || '').slice(0, 10));
+      var sub = el('div', 'sub', (x.school || '') + ' · ' + (x.kind || '') + ' · ' + x.date + ' · 올린 날 ' + String(x.at || '').slice(0, 10));
       var del = el('button', 'dellink', '지우기'); del.type = 'button';
       del.onclick = function(){
         if (!confirm(x.who + ' 학생의 이 기록을 지울까요? (사진 파일은 구글 드라이브에 남아요)')) return;
