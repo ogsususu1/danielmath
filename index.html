@@ -743,9 +743,8 @@ footer.foot .in{padding:0 24px}
   <nav class="top-tabs" aria-label="메뉴"><a href="https://danielmath.kr/student/">학생 로그인</a><a href="https://danielmath.kr/admin/">선생님 로그인</a></nav>
   <div class="wrap">
     <h1 class="headline"><span>성적향상 90%</span><span class="gold">수유 1등 수학학원</span></h1>
-    <p class="lead">3분이면 그 이유를 알 수 있습니다.</p>
     <div class="btns">
-      <a class="btn primary" href="https://m.place.naver.com/place/2038730529/ticket?entry=pll&amp;bk_query=%EB%8B%A4%EB%8B%88%EC%97%98%EC%88%98%ED%95%99" target="_blank" rel="noopener">1분만에 상담예약</a>
+      <a class="btn primary to-video" href="#intro">5분만 보시면 그 이유를 알 수 있어요<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <p class="meta">수학 / 초등학생과 중학생</p>
     <div class="stats">
@@ -989,6 +988,38 @@ footer.foot{text-align:left;padding:40px 0 30px}
 }
 /* 큰 화면(세로가 긴 화면)은 가운데 정렬 */
 @media(min-height:900px){.hero{justify-content:center}}
+</style>
+<style>html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}.hero h1.headline{margin-bottom:clamp(18px,3svh,34px)}.hero .btns .btn.to-video{white-space:nowrap;font-size:min(18px,4.2vw);padding-left:14px;padding-right:14px}.hero .btns .btn.to-video{color:#13223f}.to-video .chev{width:1.15em;height:1.15em;margin-left:6px;vertical-align:-.22em;animation:chev 1.6s ease-in-out infinite}@keyframes chev{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}@media(prefers-reduced-motion:reduce){.to-video .chev{animation:none}}</style>
+<style>
+/* 아래 고정 버튼은 살짝 작게, 모서리는 모두 둥글게 */
+.fixed{padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.fixed a{max-width:420px;padding:12px 16px;font-size:16px;border-radius:14px}
+.btn,.hero .btn.primary,.book .btn.primary{border-radius:14px}
+.top-tabs a,.hero .tag,.admin-link{border-radius:10px}
+.hero .stat,.slider .review,.intro-video .vid,.photo,.dir-photo,.for .photo.score{border-radius:14px}
+.pf,.bc,.rc,.wc,.face,.ff,.fb,.shots figure,.gal img,.gal2 figure{border-radius:14px}
+.bc,.rc,.shots figure{overflow:hidden}
+.pf .pv,.pf .pv.pair img,.rc .rm.pr img{border-radius:8px}
+.bubble{border-radius:18px}
+.bubble.q{border-bottom-left-radius:4px}
+.bubble.a{border-bottom-right-radius:4px}
+.arr{border-radius:50%}
+@media(max-width:719px){
+  .hero{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .hero .stats{border:1px solid rgba(217,189,133,.45);border-radius:14px}
+  .hero .stat{border-radius:0}
+}
+</style>
+<style>
+/* 첫 화면은 여유 있게, 숫자 칸은 하나씩 둥근 카드로 */
+@media(min-width:720px){.hero .btns .btn.to-video{padding-left:34px;padding-right:34px}}
+.hero h1.headline{margin-bottom:clamp(24px,6.5svh,60px)}
+.hero .meta{margin-top:clamp(14px,3.4svh,32px)}
+.hero .stats{margin-top:clamp(20px,5.2svh,52px)}
+@media(max-width:719px){
+  .hero .stats{gap:8px;border:0;border-radius:0}
+  .hero .stat,.hero .stat+.stat{border:1px solid rgba(217,189,133,.3);border-radius:14px;background:rgba(255,255,255,.06)}
+}
 </style>
 
 <div class="floats">
