@@ -1041,6 +1041,13 @@ footer.foot{text-align:left;padding:40px 0 30px}
 .hero .btns .btn.to-video,.fixed a{box-sizing:border-box;flex:none;width:min(320px,calc(100vw - 48px));max-width:none;margin-left:auto;margin-right:auto}
 @media(min-width:720px){.hero .btns .btn.to-video,.fixed a{width:420px}}
 </style>
+<style>
+/* 영상 버튼을 누르면 제목과 영상 전체가 한 화면에 보이게 */
+#intro{scroll-margin-top:0;padding-top:76px}
+#intro h2{margin-bottom:16px}
+#intro .vid{margin-top:0;width:100%;max-width:min(1000px,max(280px,calc((100vh - 270px) * 16 / 9)))}
+@supports(height:100svh){#intro .vid{max-width:min(1000px,max(280px,calc((100svh - 270px) * 16 / 9)))}}
+</style>
 
 <div class="floats">
   <a class="kakao" href="http://pf.kakao.com/_CtreX/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널로 상담하기">
