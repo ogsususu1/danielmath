@@ -852,6 +852,25 @@ h2{font-size:min(7vw,31px)}
 body .result .lead{font-size:min(5.2vw,21px)}
 }
 </style>
+<script>
+/* 새로고침하면 항상 맨 위에서 시작. 화면 안 이동 버튼은 주소 끝에 표시(#)를 남기지 않는다 */
+(function(){
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  if(n.type==='reload'){
+    if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+    document.addEventListener('DOMContentLoaded',function(){window.scrollTo({top:0,behavior:'instant'})});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var el=document.getElementById(a.getAttribute('href').slice(1));
+    if(!el) return;
+    e.preventDefault();
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+</script>
 </head>
 <body>
 
