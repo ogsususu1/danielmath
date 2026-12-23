@@ -843,6 +843,15 @@ footer.foot{text-align:left;padding:40px 0 30px}
 .eyebrow{font-size:17px;letter-spacing:.24em;font-weight:700}
 @media(min-width:720px){.eyebrow{font-size:19px}}
 </style>
+<style>
+/* 휴대폰 제목 비율을 아이패드처럼: 금색 글씨는 작게, 제목은 크게 */
+@media(max-width:719px){
+h2{font-size:min(7vw,31px)}
+.book .btn.primary{font-size:min(17px,4.5vw);white-space:nowrap;padding-left:12px;padding-right:12px}
+.eyebrow{font-size:clamp(13px,3.7vw,15px);letter-spacing:.24em}
+body .result .lead{font-size:min(5.2vw,21px)}
+}
+</style>
 </head>
 <body>
 
