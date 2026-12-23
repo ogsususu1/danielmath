@@ -871,6 +871,11 @@ body .result .lead{font-size:min(5.2vw,21px)}
   });
 })();
 </script>
+<style>
+/* 아래 버튼 여백 사방 같게 (글씨 크기는 그대로) */
+body .fixed a{display:block;width:-webkit-fit-content;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;line-height:1;white-space:nowrap;padding:13px 12px 14px}
+@media(min-width:720px){body .fixed a{padding:17px 17px 19px}}
+</style>
 </head>
 <body>
 
