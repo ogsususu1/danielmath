@@ -507,7 +507,7 @@ section{scroll-margin-top:40px;overflow:hidden}
 .wc .wi{aspect-ratio:16/9;overflow:hidden;background:#eceae3}
 .wc .wi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}
 .wc .wb{padding:22px 22px 26px}
-.wc .n{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:15px;letter-spacing:.2em;color:#9a7637;margin-bottom:6px}
+.wc .n{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:20px;letter-spacing:.2em;color:#9a7637;margin-bottom:6px}
 .wc h3{font-size:22px;line-height:1.4;color:var(--blue-deep);margin-bottom:8px}
 .wc p{font-size:16px;line-height:1.7;color:var(--sub)!important;font-weight:400!important}
 @media(hover:hover){.wc:hover img{transform:scale(1.05)}}
@@ -832,6 +832,16 @@ footer.foot{text-align:left;padding:40px 0 30px}
 /* 영상 제목의 시작 위치를 영상 왼쪽 끝에 맞춤 */
 #intro .wrap>.eyebrow,#intro .wrap>h2{width:100%;max-width:min(1000px,max(280px,calc((100vh - 270px) * 16 / 9)));margin-left:auto;margin-right:auto}
 @supports(height:100svh){#intro .wrap>.eyebrow,#intro .wrap>h2{max-width:min(1000px,max(280px,calc((100svh - 270px) * 16 / 9)))}}
+</style>
+<style>
+/* 휴대폰 제목 줄바꿈, 사진 위치 정리 */
+@media(max-width:719px){h2{font-size:min(6.8vw,28px);text-wrap:balance}.dir-photo{display:block;margin-left:auto;margin-right:auto}}
+@media(min-width:720px) and (max-width:1023px){.visit .photo{max-width:none;width:100%;aspect-ratio:16/10}}
+</style>
+<style>
+/* 제목 위 금색 작은 제목을 조금 크게 */
+.eyebrow{font-size:17px;letter-spacing:.24em;font-weight:700}
+@media(min-width:720px){.eyebrow{font-size:19px}}
 </style>
 </head>
 <body>
