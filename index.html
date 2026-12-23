@@ -828,6 +828,11 @@ footer.foot{text-align:left;padding:40px 0 30px}
 #intro .vid{margin-top:0;width:100%;max-width:min(1000px,max(280px,calc((100vh - 270px) * 16 / 9)))}
 @supports(height:100svh){#intro .vid{max-width:min(1000px,max(280px,calc((100svh - 270px) * 16 / 9)))}}
 </style>
+<style>
+/* 영상 제목의 시작 위치를 영상 왼쪽 끝에 맞춤 */
+#intro .wrap>.eyebrow,#intro .wrap>h2{width:100%;max-width:min(1000px,max(280px,calc((100vh - 270px) * 16 / 9)));margin-left:auto;margin-right:auto}
+@supports(height:100svh){#intro .wrap>.eyebrow,#intro .wrap>h2{max-width:min(1000px,max(280px,calc((100svh - 270px) * 16 / 9)))}}
+</style>
 </head>
 <body>
 
