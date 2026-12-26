@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 홈페이지 통계</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+[hidden]{display:none !important}
+.demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;line-height:1.1;flex:none}
+.mark b{font-size:18px;color:var(--gold)}
+.mark span{font-size:8px;letter-spacing:.14em}
+.bar .t{flex:1;font-family:'Noto Serif KR',serif;font-weight:700;font-size:19px}
+.bar a{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:5px 10px;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+h2{font-family:'Noto Serif KR',serif;font-size:21px;line-height:1.5;margin-bottom:6px}
+.en{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.hint{color:var(--sub);font-size:15px}
+input{font:inherit;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:16px;padding:11px 16px;border:1px solid var(--navy);border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:#fff;color:var(--navy)}
+.full{display:block;width:100%;margin-top:10px}
+.st{border-top:1px solid var(--line);padding:16px 0}
+.st:first-of-type{border-top:0}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head b{font-size:19px}
+.badge{font-size:14px;font-weight:700;border-radius:3px;padding:2px 9px;border:1px solid var(--line);background:#f0ece1}
+.badge.slow{background:#fdf0ef;border-color:var(--red);color:var(--red)}
+.badge.fast{background:#eaf5ee;border-color:var(--green);color:var(--green)}
+.badge.same{background:#eef1f7;border-color:#9aa6bf;color:#3b4a6b}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fact{background:#faf8f3;border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:center}
+.fact b{display:block;font-family:'Noto Serif KR',serif;font-size:22px;line-height:1.3}
+.fact span{font-size:13px;color:var(--sub)}
+.line1{font-size:16px;margin-top:4px}
+.set{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.setbox{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:4px;background:#faf8f3}
+.gear{font-size:16px;line-height:1;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;color:var(--sub)}
+.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:6px}
+.tabs{flex-wrap:wrap}.tabs a{flex:1;min-width:30%;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:8px 4px;font-size:14px;text-decoration:none}
+.tabs a.on{background:#fff;color:var(--navy);font-weight:700}
+.set input{width:90px}
+.set .btn{padding:9px 12px;font-size:15px}
+.lock{max-width:360px;margin:50px auto}
+.err{color:var(--red);font-weight:700;margin-top:8px}
+.note{font-size:14px;color:var(--sub);margin-top:6px}
+@media(max-width:520px){.facts{grid-template-columns:1fr 1fr}}
+.period{display:flex;gap:6px;margin-bottom:14px}
+.period button{flex:1;font:inherit;font-weight:700;padding:10px 4px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--navy);cursor:pointer}
+.period button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 8px;text-align:center}
+.kpi b{display:block;font-family:'Noto Serif KR',serif;font-size:24px;line-height:1.35;color:var(--navy)}
+.kpi span{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.row{display:grid;grid-template-columns:8.5em 1fr 6.5em;gap:10px;align-items:center;margin-top:8px;font-size:15px}
+.row .bar2{height:14px;background:#efebe0;border-radius:4px;overflow:hidden}
+.row .bar2 i{display:block;height:100%;background:var(--navy);border-radius:0 4px 4px 0}
+.row.top .bar2 i{background:var(--gold)}
+.row.top span:first-child{font-weight:700}
+.row em{font-style:normal;text-align:right;color:var(--sub);white-space:nowrap}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:7em 1fr 5.5em;font-size:14px}}
+.bar .t .t-in{display:none}
+.hacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.bar .hacts a,.bar .hacts button{font:inherit;font-size:14px;line-height:1.6;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:6px 11px;text-decoration:none;cursor:pointer}
+.bar .hacts a.gold{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
+body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts a.gold,body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts #setBtn{display:none}
+body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
+body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
+.cmp{display:grid;grid-template-columns:1fr auto 8.5em;gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+.cmp em{font-style:normal;text-align:right;color:var(--sub);font-size:14px}
+.link{border-top:1px solid var(--line);padding:12px 0}
+.link b{display:block}
+.link code{display:block;font-size:14px;color:var(--sub);word-break:break-all;margin:2px 0 8px}
+.link .btn{font-size:14px;padding:8px 12px}
+.qr img{display:block;max-width:100%;height:auto;margin-top:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">홈페이지 통계</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a class="on" href="홈페이지통계.html">🌐 홈페이지 통계</a></nav></header>
+<main>
+  <div class="card lock" id="lock">
+    <h2>선생님 비밀번호</h2>
+    <input id="bossPw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="선생님 비밀번호 4자리">
+    <p class="err" id="lockErr" hidden>비밀번호가 달라요.</p>
+    <button type="button" class="btn full" id="lockBtn">열기</button>
+  </div>
+  <div id="page" hidden>
+    <div class="period" id="period"><button type="button" data-d="1">오늘</button><button type="button" data-d="7" class="on">7일</button><button type="button" data-d="30">30일</button><button type="button" data-d="3650">전체</button></div>
+    <p class="hint" id="msg">불러오는 중이에요…</p>
+    <div id="out"></div>
+    <div class="card"><div class="en">LINKS</div><h2>홍보물용 주소와 QR</h2>
+      <p class="hint">전단지·현수막·문자·명함에는 아래 주소나 QR을 써 주세요. 그래야 어느 홍보물을 보고 왔는지 따로 셀 수 있어요.</p>
+      <div id="links"></div>
+    </div>    <p class="note">이름·전화번호는 모으지 않고 숫자만 셉니다. 선생님 화면을 열어 본 기기의 방문은 세지 않아요. "방문한 사람"은 기기 기준이라 휴대폰과 컴퓨터로 보면 2명이 돼요.</p>
+  </div>
+</main>
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  var U = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec', K = '';
+  try { K = localStorage.getItem('danielLedgerKey') || ''; U = localStorage.getItem('danielLedgerUrl') || U; } catch(e){}
+  var SEC = {hero:'첫 화면', intro:'소개 영상', result:'성적 향상 사례', faq:'자주 묻는 질문', why:'재등록 이유', 'class':'수업 안내', director:'원장님 소개', review:'후기', gallery:'일상 사진', book:'상담 예약 안내', visit:'오시는 길'};
+  var CLK = {videoBtn:"'5분만 보시면' 버튼", bookBottom:'아래 1:1 상담예약', bookSection:'네이버 예약 신청', tel:'전화번호', map:'길 찾기', kakao:'카카오톡 채널', talk:'네이버 톡톡', blog:'블로그 글', more:'후기 더 보기'};
+  var DEV = {mobile:'휴대폰', tablet:'태블릿', pc:'컴퓨터'};
+  var FROM = {direct:'주소 직접·문자·카톡 링크', naver:'네이버 검색', place:'네이버 지도·플레이스', blog:'네이버 블로그', google:'구글', daum:'다음', instagram:'인스타그램', kakao:'카카오톡', flyer:'전단지', banner:'현수막', sms:'홍보 문자', card:'명함', other:'그 밖'};
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function time(s){ s = Math.round(s); if (s < 60) return s + '초'; if (s < 3600) return Math.floor(s / 60) + '분 ' + (s % 60) + '초'; return Math.floor(s / 3600) + '시간 ' + Math.round(s % 3600 / 60) + '분'; }
+  function pct(a, b){ return b ? Math.round(a / b * 100) + '%' : '0%'; }
+  function card(en, title, hint, inner){ return '<div class="card"><div class="en">' + en + '</div><h2>' + title + '</h2>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + inner + '</div>'; }
+  function bars(list, fmt, mark){
+    var max = Math.max.apply(null, list.map(function(x){ return x[1]; }).concat([1]));
+    return list.map(function(x){ return '<div class="row' + (mark && x[1] === max && x[1] > 0 ? ' top' : '') + '"><span>' + esc(x[0]) + '</span><span class="bar2"><i style="display:block;width:' + (x[1] / max * 100) + '%"></i></span><em>' + fmt(x[1]) + '</em></div>'; }).join('');
+  }
+  function booked_(v){ var c = v.clk || {}; return !!(c.bookBottom || c.bookSection); }
+  function sum(list){
+    var p = {}, t = 0, vp = 0, b = 0;
+    list.forEach(function(v){ p[v.vid] = 1; t += v.sec; if (v.vp) vp++; if (booked_(v)) b++; });
+    return {n:list.length, people:Object.keys(p).length, avg:list.length ? t / list.length : 0, vp:vp, book:b};
+  }
+  function change(now, before, fmt){
+    var d = Math.round(now - before);
+    return d === 0 ? '변화 없음' : (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d));
+  }
+  function render(all){
+    var start = new Date(); if (days === 1) start.setHours(0, 0, 0, 0); else start = new Date(start.getTime() - days * 86400000);
+    var before = new Date(start.getTime() - days * 86400000);
+    var items = all.filter(function(v){ return days >= 3650 || new Date(v.at) >= start; });
+    var prev = all.filter(function(v){ var d = new Date(v.at); return d >= before && d < start; });
+    var n = items.length, out = $('out');
+    $('msg').textContent = n ? '' : '아직 기록이 없어요.';
+    if (!n){ out.innerHTML = ''; return; }
+    var people = {}, back = 0, total = 0, played = 0, watched = 0, booked = 0, called = 0, secs = {}, clk = {}, dev = {}, from = {}, hour = [0,0,0,0,0,0], byDay = {}, sc = [0,0,0,0], vq = [0,0,0,0];
+    items.forEach(function(v){
+      people[v.vid] = people[v.vid] || v.nu;
+      total += v.sec;
+      if (v.vp){ played++; watched += v.vs; [25,50,75,90].forEach(function(q, i){ if (v.vmax >= q) vq[i]++; }); }
+      var c = v.clk || {};
+      if (c.bookBottom || c.bookSection) booked++;
+      if (c.tel) called++;
+      Object.keys(v.secs || {}).forEach(function(k){ secs[k] = (secs[k] || 0) + v.secs[k]; });
+      Object.keys(c).forEach(function(k){ clk[k] = (clk[k] || 0) + 1; });
+      dev[v.dev] = (dev[v.dev] || 0) + 1;
+      from[v.from] = (from[v.from] || 0) + 1;
+      var d = new Date(v.at);
+      hour[Math.floor(d.getHours() / 4)]++;
+      var key = (d.getMonth() + 1) + '/' + d.getDate() + ' (' + '일월화수목금토'.charAt(d.getDay()) + ')';
+      byDay[key] = (byDay[key] || 0) + 1;
+      [25,50,75,95].forEach(function(q, i){ if (v.scroll >= q) sc[i]++; });
+    });
+    var ids = Object.keys(people), fresh = ids.filter(function(k){ return people[k]; }).length;
+    var kpi = [[n + '회', '방문 수'], [ids.length + '명', '방문한 사람 (처음 ' + fresh + ' · 다시 ' + (ids.length - fresh) + ')'], [time(total / n), '한 번에 머문 시간'],
+      [time(total), '모두 합친 머문 시간'], [played + '회', '영상 재생 (' + pct(played, n) + ')'], [played ? time(watched / played) : '0초', '영상 평균 본 시간'],
+      [booked + '회', '상담예약 누름 (' + pct(booked, n) + ')'], [called + '회', '전화번호 누름'], [pct(n - items.filter(function(v){ return v.sec >= 10 || v.vp || Object.keys(v.clk || {}).length; }).length, n), '10초 안에 나감']];
+    var h = '<div class="kpis">' + kpi.map(function(k){ return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+    var sl = Object.keys(SEC).map(function(k){ return [SEC[k], secs[k] || 0]; }).sort(function(a, b){ return b[1] - a[1]; });
+    if (days < 3650){
+      var a = sum(items), z = sum(prev), label = days === 1 ? '어제' : '그 앞 ' + days + '일';
+      var cnt = function(x){ return x + '회'; };
+      var rows = [['방문', a.n + '회', change(a.n, z.n, cnt)], ['방문한 사람', a.people + '명', change(a.people, z.people, function(x){ return x + '명'; })],
+        ['머문 시간', time(a.avg), change(a.avg, z.avg, time)], ['영상 재생', a.vp + '회', change(a.vp, z.vp, cnt)], ['상담예약 누름', a.book + '회', change(a.book, z.book, cnt)]];
+      h += card('COMPARE', label + '과 비교하면', z.n ? '' : label + ' 기록이 아직 없어요.', z.n ? rows.map(function(r){ return '<div class="cmp"><span>' + r[0] + '</span><b>' + r[1] + '</b><em>' + r[2] + '</em></div>'; }).join('') : '');
+    }
+    var src = Object.keys(FROM).map(function(k){ var l = items.filter(function(v){ return v.from === k; }); return [FROM[k], l.length, l.filter(booked_).length]; })
+      .filter(function(x){ return x[1]; }).sort(function(a, b){ return b[2] - a[2] || b[1] - a[1]; });
+    h += card('BOOKING', '어디서 온 분이 예약을 누르나요?', '들어온 곳마다 상담예약을 누른 비율이에요. 방문이 적으면 참고만 해 주세요.',
+      bars(src.map(function(x){ return [x[0], x[1] ? x[2] / x[1] * 100 : 0, x[1], x[2]]; }), function(v){ return Math.round(v) + '%'; }, true)
+        .replace(/<em>([^<]*)<\/em>/g, (function(){ var i = 0; return function(m, p){ var x = src[i++]; return '<em>' + p + ' (' + x[2] + '/' + x[1] + ')</em>'; }; })()));
+    var yes = items.filter(function(v){ return v.vp; }), no = items.filter(function(v){ return !v.vp; });
+    h += card('VIDEO EFFECT', '영상을 본 분이 더 예약을 누르나요?', '상담예약을 누른 비율이에요.',
+      bars([['영상 본 방문', yes.length ? yes.filter(booked_).length / yes.length * 100 : 0], ['안 본 방문', no.length ? no.filter(booked_).length / no.length * 100 : 0]], function(x){ return Math.round(x) + '%'; }, true)
+      + '<p class="note">본 방문 ' + yes.length + '회 중 ' + yes.filter(booked_).length + '회, 안 본 방문 ' + no.length + '회 중 ' + no.filter(booked_).length + '회가 눌렀어요.</p>');
+    h += card('STAY', '어디를 가장 오래 봤나요?', '모든 방문의 머문 시간을 더했어요. 금색이 가장 오래 본 곳이에요.', bars(sl, time, true));
+    h += card('CLICK', '무엇을 눌렀나요?', '누른 방문 수예요.', bars(Object.keys(CLK).map(function(k){ return [CLK[k], clk[k] || 0]; }), function(x){ return x + '회'; }, true));
+    h += card('VIDEO', '영상을 어디까지 봤나요?', '재생한 ' + played + '회 가운데', bars([['1/4 이상', vq[0]], ['절반 이상', vq[1]], ['3/4 이상', vq[2]], ['거의 끝까지', vq[3]]], function(x){ return x + '회'; }));
+    h += card('SCROLL', '어디까지 내려 봤나요?', '', bars([['1/4까지', sc[0]], ['절반까지', sc[1]], ['3/4까지', sc[2]], ['맨 아래까지', sc[3]]], function(x){ return pct(x, n); }));
+    h += card('DEVICE', '무엇으로 들어왔나요?', '', bars(Object.keys(DEV).map(function(k){ return [DEV[k], dev[k] || 0]; }), function(x){ return x + '회 · ' + pct(x, n); }, true));
+    h += card('FROM', '어디에서 들어왔나요?', '', bars(Object.keys(FROM).map(function(k){ return [FROM[k], from[k] || 0]; }).filter(function(x){ return x[1]; }).sort(function(a, b){ return b[1] - a[1]; }), function(x){ return x + '회'; }, true));
+    h += card('TIME', '몇 시에 많이 보나요?', '', bars(['0~4시','4~8시','8~12시','12~16시','16~20시','20~24시'].map(function(l, i){ return [l, hour[i]]; }), function(x){ return x + '회'; }, true));
+    h += card('DAILY', '날짜별 방문', '최근 14일까지', bars(Object.keys(byDay).slice(-14).map(function(k){ return [k, byDay[k]]; }), function(x){ return x + '회'; }));
+    out.innerHTML = h;
+  }
+  [['flyer','전단지'], ['banner','현수막'], ['sms','홍보 문자'], ['card','명함']].forEach(function(x){
+    var url = 'https://danielmath.kr/?ad=' + x[0], box = document.createElement('div');
+    box.className = 'link';
+    box.innerHTML = '<b>' + x[1] + '</b><code>' + url + '</code><button type="button" class="btn line">주소 복사</button> <button type="button" class="btn line">QR 보기</button><div class="qr"></div>';
+    var btn = box.querySelectorAll('button');
+    btn[0].onclick = function(){ navigator.clipboard.writeText(url).then(function(){ btn[0].textContent = '복사했어요'; }); };
+    btn[1].onclick = function(){
+      var q = box.querySelector('.qr');
+      if (q.innerHTML){ q.innerHTML = ''; return; }
+      if (!window.qrcode){ q.textContent = '인터넷을 확인해 주세요.'; return; }
+      var c = qrcode(0, 'M'); c.addData(url); c.make(); q.innerHTML = c.createImgTag(8, 16) + '<p class="note">그림을 길게 누르거나 오른쪽 클릭해서 저장하세요.</p>';
+    };
+    $('links').appendChild(box);
+  });
+  var days = 7, seq = 0;
+  function load(){
+    if (!K){ $('msg').textContent = '원장님 열쇠가 필요해요. "학생 조회" 화면의 ⚙ 설정에서 열쇠를 넣은 뒤 다시 열어 주세요.'; return; }
+    var me = ++seq; $('msg').textContent = '불러오는 중이에요…'; $('out').innerHTML = '';
+    fetch(U, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'stats', days:days, key:K})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (me !== seq) return; if (!j.ok) throw new Error(j.error || '장부 오류'); render(j.items); })
+      .catch(function(e){ if (me !== seq) return; $('msg').textContent = '불러오지 못했어요. ' + (/fetch|Network/i.test(e.message) ? '인터넷을 확인해 주세요.' : e.message); });
+  }
+  [].forEach.call($('period').children, function(b){ b.onclick = function(){ days = +b.dataset.d; [].forEach.call($('period').children, function(x){ x.classList.toggle('on', x === b); }); load(); }; });
+  function open(){ $('lock').hidden = true; $('page').hidden = false; try { localStorage.setItem('dmNoStat', '1'); } catch(e){} load(); }
+  $('lockBtn').onclick = function(){
+    if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
+    sessionStorage.setItem('bossOk', '1'); sessionStorage.setItem('adminOk', '1'); open();
+  };
+  $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
+  if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+</body>
+</html>
