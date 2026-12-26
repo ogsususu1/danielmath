@@ -876,6 +876,15 @@ body .result .lead{font-size:min(5.2vw,21px)}
 body .fixed a{display:block;width:-webkit-fit-content;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;line-height:1;white-space:nowrap;padding:13px 12px 14px}
 @media(min-width:720px){body .fixed a{padding:17px 17px 19px}}
 </style>
+<style>
+/* 아래 버튼: 반짝임은 1분에 한 번, 좌우 조금 넓게 / 예약 버튼 위아래 여백 줄임 */
+.fixed a::after{animation:shine-min 60s linear infinite}
+@keyframes shine-min{0%{left:-60%}3%,100%{left:130%}}
+body .fixed a{padding-left:34px;padding-right:34px}
+@media(min-width:720px){body .fixed a{padding-left:52px;padding-right:52px}}
+body .book .btn.primary{padding-top:12px;padding-bottom:12px}
+@media(prefers-reduced-motion:reduce){.fixed a::after{animation:none;display:none}}
+</style>
 </head>
 <body>
 
@@ -1231,6 +1240,77 @@ body .fixed a{display:block;width:-webkit-fit-content;width:fit-content;max-widt
     c.addEventListener('click',t);
     c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
   });
+})();
+</script>
+<script>
+/* 방문 통계 */
+/* 이름·전화번호 없이 숫자만 셉니다. 선생님이 쓰는 기기는 세지 않아요. */
+(function(){
+  var U='https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
+  if(!/(^|\.)danielmath\.kr$/.test(location.hostname) || navigator.webdriver) return;
+  try{ if(localStorage.getItem('danielLedgerKey')||localStorage.getItem('dmNoStat')) return; }catch(e){}
+  function rid(){ var s=''; while(s.length<16) s+=Math.random().toString(36).slice(2); return s.slice(0,16); }
+  var vid='', nu=1;
+  try{ vid=localStorage.getItem('dmVid')||''; if(vid) nu=0; else { vid=rid(); localStorage.setItem('dmVid',vid); } }catch(e){ vid=rid(); }
+  var ua=navigator.userAgent;
+  var dev=(/iPad|Tablet/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||(/Android/.test(ua)&&!/Mobile/.test(ua))||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)>=600&&/Android|Mobi/.test(ua)))?'tablet':(/Mobi|iPhone|Android/.test(ua)?'mobile':'pc');
+  var r=document.referrer, h=''; try{ h=r?new URL(r).hostname:''; }catch(e){}
+  var from=/blog\.naver/.test(h)?'blog':/place\.naver|map\.naver/.test(h)?'place':/naver/.test(h)?'naver':/google/.test(h)?'google':/daum/.test(h)?'daum':/instagram/.test(h)?'instagram':(/kakao/.test(h)||/KAKAOTALK/i.test(ua))?'kakao':(!h||/danielmath\.kr$/.test(h))?'direct':'other';
+  var ad=(/[?&]ad=(flyer|banner|sms|card)(&|$)/.exec(location.search)||[])[1];
+  if(ad) from=ad;
+  var v={id:rid(), vid:vid, nu:nu, dev:dev, from:from, sec:0, secs:{}, clk:{}, vp:0, vs:0, vmax:0, scroll:0};
+  var seen={}, lastAct=Date.now(), sent='', count=0;
+  function send(){
+    var body=JSON.stringify({action:'track', v:v});
+    if(body===sent || count>40) return; sent=body; count++;
+    try{ fetch(U,{method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body}); }catch(e){}
+  }
+  function scrolled(){
+    var m=document.documentElement.scrollHeight-innerHeight;
+    var p=m>0?Math.min(100,Math.round(scrollY/m*100)):100;
+    if(p>v.scroll) v.scroll=p;
+  }
+  function touch(){ lastAct=Date.now(); }
+  ['scroll','touchstart','mousemove','keydown','click'].forEach(function(n){ addEventListener(n,touch,{passive:true}); });
+  addEventListener('scroll',scrolled,{passive:true});
+  var video=document.querySelector('#intro video');
+  if(video){
+    video.addEventListener('playing',function(){ v.vp=1; });
+    video.addEventListener('timeupdate',function(){
+      if(video.paused||!video.duration) return;
+      seen[Math.floor(video.currentTime)]=1;
+      v.vs=Object.keys(seen).length;
+      var p=Math.min(100,Math.round(video.currentTime/video.duration*100));
+      if(p>v.vmax) v.vmax=p;
+    });
+  }
+  var IDS=['intro','result','faq','why','class','director','review','gallery','book','visit'];
+  setInterval(function(){
+    var playing=video&&!video.paused;
+    if(document.visibilityState!=='visible' || (!playing && Date.now()-lastAct>120000)) return;
+    v.sec++;
+    var mid=innerHeight/2, name='hero';
+    IDS.forEach(function(id){ var el=document.getElementById(id); if(el && el.getBoundingClientRect().top<=mid) name=id; });
+    v.secs[name]=(v.secs[name]||0)+1;
+    if(v.sec===10 || v.sec%60===0) send();
+  },1000);
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a,button'); if(!a) return;
+    var href=a.getAttribute('href')||'', k='';
+    if(a.classList.contains('to-video')) k='videoBtn';
+    else if(a.closest('.fixed')) k='bookBottom';
+    else if(a.closest('.book')) k='bookSection';
+    else if(/^tel:/.test(href)) k='tel';
+    else if(/map\.naver|naver\.me|place\.naver/.test(href)) k='map';
+    else if(/kakao/.test(href)) k='kakao';
+    else if(/talk\.naver/.test(href)) k='talk';
+    else if(/blog\.naver/.test(href)) k='blog';
+    else if(a.classList.contains('more-reviews')) k='more';
+    if(k){ v.clk[k]=(v.clk[k]||0)+1; send(); }
+  },true);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') send(); });
+  addEventListener('pagehide',send);
+  addEventListener('load',function(){ scrolled(); send(); });
 })();
 </script>
 </body>
