@@ -238,8 +238,8 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         <details class="card"><summary>그만둘 때 돌려줄 금액</summary>
           <p class="hint">한 달 단위 수강료 기준이에요. 교재비는 따로 정산해 주세요.</p>
           <div class="form">
-          <label>이번 달에 낸 수강료(원)<input id="rfPaid" type="number" min="0" inputmode="numeric"></label>
-          <label>이번 달 전체 수업 횟수<input id="rfAll" type="number" min="1" inputmode="numeric"></label>
+          <label><span class="tm">이번 달</span>에 낸 수강료(원)<input id="rfPaid" type="number" min="0" inputmode="numeric"></label>
+          <label><span class="tm">이번 달</span> 전체 수업 횟수<input id="rfAll" type="number" min="1" inputmode="numeric"></label>
           <label>이미 지난 수업 횟수<input id="rfDone" type="number" min="0" inputmode="numeric"></label>
           </div>
           <p class="result" id="rfOut"></p>
@@ -386,6 +386,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   function infoOf(s){ return st[s.id] || {id:'st-' + s.id, type:'st', sid:s.id, who:s.name, fees:[], discs:[], start:'', end:''}; }
   function monthOf(s){ return months['m-' + ym + '-' + s.id] || {id:'m-' + ym + '-' + s.id, type:'month', ym:ym, sid:s.id, who:s.name, books:0, paid:false}; }
   function ownAmt(s){ var m = monthOf(s), i = infoOf(s); return m.amount !== undefined ? m.amount : i.amount; }
+  function thisM(){ return '이번 달(' + (+ym.slice(5)) + '월)'; }
   /* 이번 달 청구액. 달 중간에 들어오거나 나가면 날짜 수만큼만 */
   function bill(s){
     var i = infoOf(s), m = monthOf(s);
@@ -583,6 +584,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   function draw(){
     var bar = view === 'vBook';
     $('monthBar').hidden = bar;
+    [].forEach.call(document.querySelectorAll('.tm'), function(e){ e.textContent = thisM(); });
     $('ymText').textContent = ym.slice(0, 4) + '년 ' + (+ym.slice(5)) + '월';
     [['vIn', 'secIn'], ['vOut', 'secOut'], ['vFlow', 'secFlow'], ['vBook', 'secBook']].forEach(function(k){ $(k[0]).classList.toggle('on', view === k[0]); $(k[1]).hidden = view !== k[0]; });
     drawIn(); drawOut(); drawFlow(); drawBook();
@@ -658,7 +660,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
           fl.appendChild(fc); fl.appendChild(el('span', '', '중간에 와도 한 달 금액 다 받기')); box.appendChild(fl);
         }
       });
-      var own = ownAmt(s), al = el('label', 'sub', '이번 달 수강료(원) — 표와 다를 때만 적어요'), ai = el('input'); ai.type = 'number'; ai.min = 0; ai.inputMode = 'numeric'; ai.value = own === undefined ? '' : own;
+      var own = ownAmt(s), al = el('label', 'sub', thisM() + ' 수강료(원) — 표와 다를 때만 적어요'), ai = el('input'); ai.type = 'number'; ai.min = 0; ai.inputMode = 'numeric'; ai.value = own === undefined ? '' : own;
       var kl = el('label', 'chk'), kc = el('input'); kc.type = 'checkbox'; kc.checked = i.amount !== undefined && m.amount === undefined;
       function setOwn(){
         var v = ai.value === '' ? undefined : Math.max(0, Math.round(+ai.value || 0));
@@ -669,7 +671,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       }
       ai.onchange = setOwn; kc.onchange = function(){ if (ai.value !== '') setOwn(); };
       al.appendChild(ai); box.appendChild(al); kl.appendChild(kc); kl.appendChild(el('span', '', '다음 달부터도 이 금액으로')); box.appendChild(kl);
-      box.appendChild(el('h3', '', '이번 달 추가로 받는 돈 (다른 과목·특강)'));
+      box.appendChild(el('h3', '', thisM() + ' 추가로 받는 돈 (다른 과목·특강)'));
       (m.extras || []).forEach(function(x, n){
         var r = el('div', 'line'); r.appendChild(el('span', '', x.name + ' · ' + won(x.amt)));
         r.appendChild(btn('gear', '빼기', function(){ m.extras.splice(n, 1); keepMonth(); }));
@@ -685,7 +687,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         m.extras = (m.extras || []).concat([{name:nm, amt:v}]); keepMonth();
       }));
       box.appendChild(xs);
-      box.appendChild(el('h3', '', '이벤트 할인 (이번 달만)'));
+      box.appendChild(el('h3', '', '이벤트 할인 — ' + thisM() + '만'));
       (m.events || []).forEach(function(x, n){
         var r = el('div', 'line'); r.appendChild(el('span', '', x.name + ' · −' + won(x.amt)));
         r.appendChild(btn('gear', '빼기', function(){ m.events.splice(n, 1); keepMonth(); }));
@@ -702,7 +704,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       }));
       box.appendChild(es);
       if (+m.books){
-        var old = el('div', 'line'); old.appendChild(el('span', '', '이번 달에 더해 둔 교재비 · ' + won(+m.books)));
+        var old = el('div', 'line'); old.appendChild(el('span', '', thisM() + '에 더해 둔 교재비 · ' + won(+m.books)));
         old.appendChild(btn('gear', '빼기', function(){ m.books = 0; keepMonth(); }));
         box.appendChild(old);
       }
@@ -791,7 +793,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   };
   $('exCopy').onclick = function(){
     var from = expsIn(prevYm());
-    if (!confirm('지난달에 적은 ' + from.length + '건을 이번 달로 가져올까요? 금액과 증빙은 가져온 뒤 맞는지 보고, 안 쓴 것은 지워 주세요.')) return;
+    if (!confirm('지난달에 적은 ' + from.length + '건을 ' + thisM() + '로 가져올까요? 금액과 증빙은 가져온 뒤 맞는지 보고, 안 쓴 것은 지워 주세요.')) return;
     var last = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
     from.forEach(function(x, n){ var y = JSON.parse(JSON.stringify(x)); y.id = 'exp-' + Date.now() + '-' + n; y.date = ym + '-' + p2(Math.min(last, +x.date.slice(8))); addExp(y); });
     draw();
