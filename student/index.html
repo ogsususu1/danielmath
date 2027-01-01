@@ -228,6 +228,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
 @keyframes turn{to{transform:rotate(360deg)}}
 .ok{width:56px;height:56px;border-radius:50%;background:#2f7d4f;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .pop strong{display:block;font-size:20px}
+#examAsk{display:block;width:100%;font:inherit;font-weight:700;font-size:18px;line-height:1.6;text-align:left;background:#fbeeec;color:#13223f;border:1px solid #a8322a;border-left:6px solid #a8322a;border-radius:6px;padding:14px 16px;margin-bottom:14px;cursor:pointer}
+#examAsk[hidden]{display:none}
 </style>
 <style>
 .bar .exit{color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 12px;text-decoration:none}
@@ -250,6 +252,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
 .scrow button.del{color:var(--red)}
 .imgpop{max-width:560px;max-height:calc(100dvh - 48px);overflow:auto;padding:36px 12px 12px}
 .imgpop img{display:block;max-width:100%;height:auto;margin:0 auto}
+#examAsk{display:block;width:100%;font:inherit;font-weight:700;font-size:18px;line-height:1.6;text-align:left;background:#fbeeec;color:#13223f;border:1px solid #a8322a;border-left:6px solid #a8322a;border-radius:6px;padding:14px 16px;margin-bottom:14px;cursor:pointer}
+#examAsk[hidden]{display:none}
 </style>
 <script id="loadingJs">
 /* 인터넷 장부를 읽거나 쓰는 동안 위에 "불러오는 중"을 보여 줘요 */
@@ -458,6 +462,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       <button type="button" id="tab4">점수 기록</button>
     </div>
 
+    <button type="button" id="examAsk" hidden></button>
+
     <div id="panel1">
       <div class="card">
         <div class="en">MY BOOKS</div>
@@ -632,6 +638,8 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
 .addpop .one{width:140px;margin:0 auto 10px}
 .addpop input{width:100%;box-sizing:border-box}
 #bookList .nextrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+#examAsk{display:block;width:100%;font:inherit;font-weight:700;font-size:18px;line-height:1.6;text-align:left;background:#fbeeec;color:#13223f;border:1px solid #a8322a;border-left:6px solid #a8322a;border-radius:6px;padding:14px 16px;margin-bottom:14px;cursor:pointer}
+#examAsk[hidden]{display:none}
 </style>
 <script>/* 다니엘 수학 책장: 학생 화면과 선생님 화면이 같이 써요.
    책 목록(이름·쪽수·표지 번호)은 예스24에서 확인한 값이에요. (교재정보 폴더) */
@@ -1014,7 +1022,20 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     $('stPw').value = '';
     editId = null; picked = {}; curTab = 1;
     go('record');
+    examAsk();
   }
+  function examAsk(){
+    var box = $('examAsk'), who = me;
+    box.hidden = true;
+    if (!LEDGER || !who) return;
+    lcall({action:'examNotice'}).then(function(j){
+      if (who !== me || !j.list || !j.list.length) return;
+      var x = j.list[0];
+      box.textContent = '📢 ' + x.school + ' ' + x.name + '가 끝났어요. 성적표를 올려 주세요! (눌러서 올리기)';
+      box.hidden = false;
+    }).catch(function(){});
+  }
+  $('examAsk').onclick = function(){ $('tab4').click(); $('scFile').scrollIntoView({block:'center'}); };
   function enter(){
     var who = $('stWho').value.trim();
     if (!who) return loginFail('이름을 먼저 써 주세요.');
@@ -1056,7 +1077,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   $('inBtn').onclick = enter;
   $('stPw').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
   function leave(){
-    me = ''; curPw = ''; editId = null; picked = {}; mustChange = false;
+    me = ''; curPw = ''; editId = null; picked = {}; mustChange = false; $('examAsk').hidden = true;
     $('setCover').hidden = true; $('imgCover').hidden = true;
     if (LEDGER){ localStorage.removeItem(KEY); localStorage.removeItem('danielPreviewBookReq'); localStorage.removeItem('danielPreviewMyBooks'); }
     $('addCover').hidden = true; $('shelfBox').hidden = true; shelfUi = {};
@@ -1164,7 +1185,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       lcall({action:'put', collection:'exams', item:item}).then(function(){
         scBusy = false; $('scSave').disabled = false; scSay('scStat', '');
         $('scFile').value = ''; $('scThumbs').textContent = ''; $('scSchool').value = ''; $('scOther').value = ''; $('scScore').value = '';
-        toast('점수를 올렸어요'); scList();
+        toast('점수를 올렸어요'); scList(); examAsk();
       }).catch(fail);
     }
     function fail(e){

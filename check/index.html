@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다니엘 수학 · 출석</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f4ef;color:#13223f;line-height:1.7;font-size:18px}
+header{background:#13223f;color:#fff;text-align:center;padding:22px 16px}
+header h1{font-family:'Noto Serif KR',serif;font-size:28px}
+header p{color:#e3c68a;font-size:18px}
+#clock{font-family:'Noto Serif KR',serif;font-size:54px;font-weight:700;line-height:1.3;color:#fff}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.card{background:#fff;border:1px solid #ddd8cc;border-radius:6px;padding:22px 18px}
+label{display:block;font-weight:700;margin-bottom:6px}
+label + input{margin-bottom:16px}
+input{width:100%;font:inherit;font-size:24px;padding:14px;border:1px solid #13223f;border-radius:4px;text-align:center;color:inherit}
+button{font:inherit;font-weight:700;border-radius:6px;cursor:pointer;border:1px solid #13223f;width:100%;touch-action:manipulation}
+.big{font-size:28px;padding:26px 10px;margin-top:8px;background:#13223f;color:#fff}
+button:disabled{opacity:.5}
+.err{color:#a8322a;font-weight:700;text-align:center;margin-top:12px;min-height:30px}
+.cover{position:fixed;inset:0;background:rgba(19,34,63,.75);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.cover[hidden]{display:none}
+.pop{background:#fff;border-radius:8px;padding:34px 22px;width:100%;max-width:420px;text-align:center}
+.pop strong{display:block;font-family:'Noto Serif KR',serif;font-size:30px;line-height:1.5}
+.pop p{font-size:21px;margin:10px 0 20px}
+.pop button{font-size:21px;padding:14px;background:#13223f;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>다니엘 수학</h1>
+  <p id="day"></p>
+  <div id="clock"></div>
+</header>
+<main>
+  <form class="card" id="f" autocomplete="off">
+    <label for="who">이름</label>
+    <input id="who" type="text" maxlength="12">
+    <label for="pw">비밀번호 4자리</label>
+    <input id="pw" type="password" inputmode="numeric" maxlength="4">
+    <button type="submit" class="big" id="inBtn">👋 왔어요</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</main>
+<div class="cover" id="cover" hidden><div class="pop" role="status"><strong id="popT"></strong><p id="popP"></p><button type="button" id="popOk">확인</button></div></div>
+<script>
+(function(){
+  var LURL = 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
+  var timer = null, busy = false;
+  function $(id){ return document.getElementById(id); }
+  function two(n){ return ('0' + n).slice(-2); }
+  function tick(){
+    var d = new Date();
+    $('clock').textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    $('day').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')';
+  }
+  tick(); setInterval(tick, 5000);
+  function reset(){ clearTimeout(timer); $('cover').hidden = true; $('who').value = ''; $('pw').value = ''; $('err').textContent = ''; }
+  $('popOk').onclick = reset;
+  function show(title, text){
+    $('popT').textContent = title; $('popP').textContent = text; $('cover').hidden = false;
+    clearTimeout(timer); timer = setTimeout(reset, 6000);
+  }
+  function lock(on){ busy = on; $('inBtn').disabled = on; $('inBtn').textContent = on ? '저장하는 중…' : '👋 왔어요'; }
+  function press(){
+    if (busy) return;
+    var who = $('who').value.trim(), pw = $('pw').value;
+    if (!who){ $('err').textContent = '이름을 써 주세요.'; return; }
+    if (!/^\d{4}$/.test(pw)){ $('err').textContent = '비밀번호 4자리를 눌러 주세요.'; return; }
+    $('err').textContent = ''; lock(true);
+    fetch(LURL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'checkin', type:'in', who:who, pw:pw})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j.ok) throw new Error(j.error);
+        show(j.already ? '이미 눌렀어요' : '어서 와요, ' + who + '!', j.time + ' 도착');
+      })
+      .catch(function(e){
+        var m = String(e && e.message || e);
+        $('err').textContent = /Failed to fetch|NetworkError|Load failed/i.test(m) ? '인터넷이 안 돼요. 선생님께 말씀해 주세요.' : m;
+        $('pw').value = '';
+      })
+      .then(function(){ lock(false); });
+  }
+  $('f').onsubmit = function(e){ e.preventDefault(); press(); };
+})();
+</script>
+</body>
+</html>
