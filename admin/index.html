@@ -207,6 +207,13 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       </div>
       <p class="err" id="ldErr" role="alert"></p>
     </details>
+    <details class="card" id="upCard">
+      <summary><span class="en">NEW YEAR</span><br><h2>🎓 한 학년 올리기</h2></summary>
+      <p class="hint">올리지 않을 학생은 눌러서 ✓ 를 빼 주세요.</p>
+      <div id="upList"></div>
+      <div class="line-row"><button type="button" class="btn" id="upGo">학년 올리기</button></div>
+      <p class="hint" id="upMsg" role="status"></p>
+    </details>
     <details class="card">
       <summary><span class="en">IPAD</span><br><h2>📱 학원 아이패드</h2></summary>
       <p class="hint">아이패드 한 대에 한 번만 연결하면 돼요.</p>
@@ -326,6 +333,12 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 .attrow.late .who span{color:#a8322a;font-weight:700}
 .attbtns{display:flex;gap:6px;flex:none}
 .attbtns .btn{font-size:15px;padding:8px 12px;text-decoration:none;white-space:nowrap}
+.attform{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.attform select,.attform input{font:inherit;font-size:16px;padding:9px;border:1px solid #ddd8cc;border-radius:4px;background:#fff;color:inherit;min-width:0}
+.attform select{flex:1 1 100%}.attform input{flex:1}
+.attform .btn{font-size:15px;padding:8px 12px}
+.uprow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ddd8cc;white-space:pre-wrap;cursor:pointer}
+.uprow input{width:22px;height:22px;flex:none;margin:0}
 .atthead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .atthead .btn{flex:none;font-size:14px;padding:7px 11px}
 .attfoot{display:flex;justify-content:flex-end;gap:18px;border-top:1px solid #ddd8cc;padding-top:10px}
@@ -513,6 +526,9 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     if (!m) return 900;
     return {'초':0, '중':10, '고':20}[m[1]] + (+m[2]);
   }
+  function levelOf(g){ return {'초':'초등학생', '중':'중학생', '고':'고등학생'}[String(g).charAt(0)] && rank(g) < 900 ? {'초':'초등학생', '중':'중학생', '고':'고등학생'}[g.charAt(0)] : '그 밖'; }
+  /* 새 학년: 초6 → 중1, 중3 → 고1. 고3·기타·학년 없음은 그대로 */
+  function nextGrade(g){ var i = GRADES.indexOf(g); return i >= 0 && g !== '고3' && g !== '기타' ? GRADES[i + 1] : ''; }
   function gradeOf(s){ return s.grade ? s.grade : '학년 없음'; }
   function fillGrade(cur){
     var sel = $('stGrade'), list = GRADES.slice();
@@ -642,7 +658,16 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       f.addEventListener('toggle', function(){ openGroups[key] = f.open; });
       box.appendChild(f);
     }
-    keys.forEach(function(k){ fold(k, groups[k].sort(byName), false); });
+    var lastLevel = '';
+    keys.forEach(function(k){
+      var level = levelOf(k);
+      if (level !== lastLevel){
+        lastLevel = level;
+        var n = keys.filter(function(x){ return levelOf(x) === level; }).reduce(function(a, x){ return a + groups[x].length; }, 0);
+        var head = el('div', 'grade'), h3 = el('h3', '', level); h3.appendChild(el('small', '', n + '명')); head.appendChild(h3); box.appendChild(head);
+      }
+      fold(k, groups[k].sort(byName), false);
+    });
     var left = regular.filter(function(s){ return !consulted(s); }).sort(byName), lbox = $('csLeft');
     $('csCard').hidden = $('exCard').hidden = !students.length;
     $('csSum').textContent = '상담한 학생 ' + (regular.length - left.length) + '명 · 아직 ' + left.length + '명 (상담한 학생은 이름 옆에 ✓)';
@@ -771,9 +796,29 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     cs.appendChild(tx); cs.appendChild(row); cs.appendChild(list);
     drawConsults(list);
 
+    var ab = card('결석 기록', 'ABSENCE'), abBody = el('div'); ab.appendChild(abBody);
+    drawAbsences(s, abBody);
     var ac = card('활동', 'ACTIVITY'); var acBody = el('div'); acBody.id = 'acBody'; ac.appendChild(acBody);
     loadRecords(s, scBody, acBody);
     window.scrollTo(0, 0);
+  }
+  function drawAbsences(s, box){
+    if (!ledgerOn()){ box.appendChild(el('p', 'hint', '인터넷 장부를 연결하면 보여요.')); return; }
+    box.appendChild(el('p', 'hint', '불러오는 중…'));
+    call({action:'list', collection:'attend', who:s.name}).then(function(j){
+      if (openId !== s.id) return;
+      var list = (j.items || []).filter(function(r){ return r && r.who === s.name && r.absent; }).sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+      box.textContent = '';
+      if (!list.length) return box.appendChild(el('p', 'hint', '아직 결석 기록이 없어요.'));
+      var month = today().slice(0, 7), n = list.filter(function(r){ return r.absent && r.date.slice(0, 7) === month; }).length;
+      box.appendChild(el('p', '', '이번 달 결석 ' + n + '번'));
+      list.slice(0, 30).forEach(function(r){
+        var line = el('div', 'rec');
+        line.appendChild(el('div', 'sub', r.date));
+        line.appendChild(el('div', '', '결석' + (r.reason ? ' · ' + r.reason : '') + (r.note ? ' · ' + r.note : '')));
+        box.appendChild(line);
+      });
+    }).catch(function(){ box.textContent = ''; box.appendChild(el('p', 'err', '불러오지 못했어요.')); });
   }
   function drawConsults(list){
     var arr = (cur().consults || []).slice().sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
@@ -841,15 +886,35 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       if (!/알 수 없는/.test(m)){ $('attCard').hidden = false; $('attSum').textContent = '출결을 불러오지 못했어요. ' + m; }
     }).then(function(){ attBusy = false; });
   }
+  /* 결석 이유 고르기. '상으로 쉼'은 결석으로 치지 않아요 */
+  function absForm(row, x){
+    var old = $('attList').querySelector('.attform'); if (old) old.remove();
+    var f = el('div', 'attform'), sel = el('select'), note = el('input');
+    [['병결', '아파서 못 옴 (병결)'], ['가족 일', '가족 일'], ['학교 행사', '학교 행사'], ['기타', '기타'], ['안 오는 날', '안 오는 날 (출결에 안 들어가요)']].forEach(function(o){ var e = el('option', '', o[1]); e.value = o[0]; sel.appendChild(e); });
+    sel.setAttribute('aria-label', x.name + ' 학생이 안 오는 이유');
+    sel.value = x.excused ? '안 오는 날' : x.reason || '병결';
+    note.type = 'text'; note.maxLength = 60; note.value = x.note || ''; note.setAttribute('aria-label', '자세한 이유');
+    function hint(){ note.placeholder = sel.value === '안 오는 날' ? '예) 100점 상 (안 써도 돼요)' : '자세한 이유 (안 써도 돼요)'; }
+    sel.onchange = hint; hint();
+    f.appendChild(sel); f.appendChild(note);
+    f.appendChild(btn('btn sm', '저장', function(){
+      attendance({action:'attendSet', target:x.name, set:sel.value === '안 오는 날' ? 'excused' : 'absent', reason:sel.value, note:note.value});
+    }));
+    f.appendChild(btn('btn line sm', '닫기', function(){ f.remove(); }));
+    row.parentNode.insertBefore(f, row.nextSibling);
+    sel.focus();
+  }
   function drawAttend(j){
     if (!j || !j.list) return;
     $('attCard').hidden = false;
     var box = $('attList');
     box.textContent = '';
+    function count(k, label){ var n = j.list.filter(function(x){ return x[k] && !x.inAt; }).length; return n ? ' · ' + label + ' ' + n + '명' : ''; }
+    var total = j.list.filter(function(x){ return !x.excused; }).length;   // '안 오는 날'은 출결에 안 넣어요
     var came = j.list.filter(function(x){ return x.inAt; }).length, late = j.list.filter(function(x){ return x.late; }).length;
     $('attSum').textContent = j.off ? '오늘은 쉬는 날이에요. 지각 알림이 가지 않아요.'
-      : !j.list.length ? "오늘 올 학생이 없어요. 학생 정보에서 '오는 요일'을 눌러 주면 여기에 나와요."
-      : '왔어요 ' + came + ' / ' + j.list.length + '명' + (late ? ' · 늦음 ' + late + '명' : '') + (j.linked ? '' : ' · 텔레그램 연결 전');
+      : !total ? "오늘 올 학생이 없어요. 학생 정보에서 '오는 요일'을 눌러 주면 여기에 나와요."
+      : '왔어요 ' + came + ' / ' + total + '명' + (late ? ' · 늦음 ' + late + '명' : '') + count('absent', '결석') + (j.linked ? '' : ' · 텔레그램 연결 전');
     $('attOff').textContent = j.off ? '쉬는 날 취소' : '오늘은 쉬는 날';
     $('attOff').onclick = function(){
       if (confirm(j.off ? '쉬는 날을 취소할까요?' : '학원 전체를 오늘 쉬는 날로 할까요? 모든 학생의 지각 알림이 꺼져요.')) attendance({action:'attendSet', set:j.off ? 'on' : 'off'});
@@ -858,11 +923,11 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     j.list.slice().sort(function(a, b){ return (b.late ? 1 : 0) - (a.late ? 1 : 0); }).forEach(function(x){
       var row = el('div', 'attrow' + (x.late ? ' late' : '')), who = el('div', 'who'), acts = el('div', 'attbtns');
       who.appendChild(el('b', '', x.name));
-      who.appendChild(el('span', '', x.absent ? '결석' : x.outAt ? (x.inAt || '-') + ' 와서 ' + x.outAt + ' 하원' : x.inAt ? x.inAt + ' 도착'
+      who.appendChild(el('span', '', x.absent ? '결석' + (x.reason ? ' · ' + x.reason : '') + (x.note ? ' (' + x.note + ')' : '') : x.excused ? '안 오는 날' + (x.note ? ' · ' + x.note : '') : x.outAt ? (x.inAt || '-') + ' 와서 ' + x.outAt + ' 하원' : x.inAt ? x.inAt + ' 도착'
         : x.adapting ? '적응 기간' + (x.from ? ' (' + md(x.from) + '부터 알림)' : '') : (x.late ? '늦어요' : '아직') + (x.exp ? ' · ' + x.exp + '쯤' : '')));
       row.appendChild(who);
       function set(v){ return function(){ attendance({action:'attendSet', target:x.name, set:v}); }; }
-      if (!x.inAt && !x.absent){
+      if (!x.inAt && !x.absent && !x.excused){
         var num = String(x.tel || x.parentTel || '').replace(/\D/g, '');
         if (x.late && num){
           var sms = el('a', 'btn sm', x.tel ? '문자' : '학부모 문자');
@@ -870,14 +935,17 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
           acts.appendChild(sms);
         }
         acts.appendChild(btn('btn line sm', '왔어요', set('came')));
-        acts.appendChild(btn('btn line sm', '결석', set('absent')));
-      } else if (x.absent || !x.outAt) acts.appendChild(btn('btn line sm', '취소', function(){ if (confirm(x.name + ' 학생의 오늘 출결 표시를 지울까요?')) set('clear')(); }));
+        acts.appendChild(btn('btn line sm', '결석·안 옴', function(){ absForm(row, x); }));
+      } else if (x.absent || x.excused){
+        acts.appendChild(btn('btn line sm', '고치기', function(){ absForm(row, x); }));
+        acts.appendChild(btn('btn line sm', '취소', function(){ if (confirm(x.name + ' 학생의 오늘 표시를 지울까요?')) set('clear')(); }));
+      } else if (!x.outAt) acts.appendChild(btn('btn line sm', '취소', function(){ if (confirm(x.name + ' 학생의 오늘 출결 표시를 지울까요?')) set('clear')(); }));
       row.appendChild(acts);
       box.appendChild(row);
     });
   }
   $('attReload').onclick = function(){ attendance(); };
-  setInterval(function(){ if (authed() && !document.hidden && !$('findView').hidden) attendance(); }, 120000);
+  setInterval(function(){ if (authed() && !document.hidden && !$('findView').hidden && !$('attList').querySelector('.attform')) attendance(); }, 120000);   // 이유를 적는 중에는 새로 고치지 않아요
   $('findView').appendChild($('csCard')); $('findView').appendChild($('exCard'));   // 학생 찾기가 먼저 보이게
   $('padCode').onclick = function(){
     $('padMsg').textContent = '번호를 만드는 중…';
@@ -1175,7 +1243,7 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
         }
         if (!Array.isArray(arr)) throw 0;
         arr = arr.filter(function(s){ return s && typeof s.name === 'string' && s.name; }).map(function(s, i){
-          return {id:String(s.id || Date.now() + '-' + i), name:s.name, grade:s.grade || '', time:s.time || '', days:s.days || '', school:s.school || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : '', other:s.other || '', memo:s.memo || '', consults:Array.isArray(s.consults) ? s.consults : []};
+          return {id:String(s.id || Date.now() + '-' + i), name:s.name, grade:s.grade || '', time:s.time || '', days:s.days || '', school:s.school || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : '', other:s.other || '', memo:s.memo || '', consults:Array.isArray(s.consults) ? s.consults : [], up:s.up || ''};
         });
         students = arr; save(); clearForm(); render();
         $('bkMsg').textContent = '학생 ' + arr.length + '명을 불러왔어요.' + (ledgerOn() ? ' (장부에는 위 "이 컴퓨터 명단을 장부에 올리기"를 눌러야 올라가요)' : '');
@@ -1220,7 +1288,7 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       $('setWarn').hidden = true;
       var items = (j.items || []).filter(function(s){ return s && s.name; });
       if (items.length){
-        students = items.map(function(s){ return {id:String(s.id), name:s.name, grade:s.grade || '', time:s.time || '', days:s.days || '', school:s.school || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : '', other:s.other || '', memo:s.memo || '', consults:Array.isArray(s.consults) ? s.consults : []}; });
+        students = items.map(function(s){ return {id:String(s.id), name:s.name, grade:s.grade || '', time:s.time || '', days:s.days || '', school:s.school || '', parentTel:s.parentTel || '', tel:s.tel || '', status:isWait(s) ? s.status : '', other:s.other || '', memo:s.memo || '', consults:Array.isArray(s.consults) ? s.consults : [], up:s.up || ''}; });
         save(); render();
         lstate('장부에서 학생 ' + students.length + '명을 가져왔어요 ✓');
         if (openId && !(document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) showStudent(openId);
@@ -1230,6 +1298,46 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       } else lstate('연결됐어요. 장부에 학생이 아직 없어요.');
     }).catch(function(e){ pulling = false; if (!students.length) render(); lstate('장부를 읽지 못했어요: ' + (e && e.message || e), true); $('setWarn').hidden = false; });
   }
+  function drawUp(){
+    var box = $('upList'), year = today().slice(0, 4);
+    box.textContent = '';
+    students.filter(function(s){ return nextGrade(s.grade); }).sort(function(a, b){ return rank(a.grade) - rank(b.grade) || byName(a, b); }).forEach(function(s){
+      var done = s.up === year, lab = el('label', 'uprow'), c = el('input');
+      c.type = 'checkbox'; c.value = s.id; c.checked = !done; c.disabled = done;
+      c.onchange = countUp;
+      lab.appendChild(c);
+      lab.appendChild(el('span', '', s.name + '  ' + (done ? s.grade + ' · 올해 이미 올렸어요' : s.grade + ' → ' + nextGrade(s.grade))));
+      box.appendChild(lab);
+    });
+    countUp();
+  }
+  function upPicked(){ return [].map.call($('upList').querySelectorAll('input:checked'), function(c){ return c.value; }); }
+  function countUp(){ var n = upPicked().length; $('upGo').textContent = n ? n + '명 학년 올리기' : '올릴 학생이 없어요'; $('upGo').disabled = !n; }
+  $('upCard').addEventListener('toggle', function(){
+    if (!this.open) return;
+    $('upMsg').textContent = ''; drawUp();
+    if (ledgerOn()){ $('upGo').disabled = true; $('upMsg').textContent = '최신 명단을 확인하는 중…'; pull().then(function(){ $('upMsg').textContent = ''; drawUp(); }); }
+  });
+  $('upGo').addEventListener('click', function(){
+    var ids = upPicked(), year = today().slice(0, 4);
+    if (!ids.length) return;
+    var skip = students.filter(function(s){ return nextGrade(s.grade) && ids.indexOf(s.id) < 0 && s.up !== year; }).map(function(s){ return s.name; });
+    if (!confirm(ids.length + '명의 학년을 하나씩 올릴까요?' + (skip.length ? '\n올리지 않는 학생: ' + skip.join(', ') : '\n빠지는 학생 없이 모두 올려요.'))) return;
+    var changed = [];
+    students.forEach(function(s){ if (ids.indexOf(s.id) >= 0 && s.up !== year && nextGrade(s.grade)){ s.grade = nextGrade(s.grade); s.up = year; changed.push(s); } });
+    save(); render(); drawUp();
+    if (!ledgerOn()){ $('upMsg').textContent = changed.length + '명을 올렸어요 ✓'; return; }
+    /* 한 명씩 차례로 장부에 저장. 실패하면 한 번 더 */
+    var done = 0, failed = [];
+    function put(s){ return call({action:'put', collection:'students', item:Object.assign({who:s.name}, s)}); }
+    function show(){ $('upMsg').textContent = '저장하는 중… ' + done + ' / ' + changed.length + '명 (창을 닫지 마세요)'; }
+    show();
+    changed.reduce(function(chain, s){
+      return chain.then(function(){ return put(s).catch(function(){ return put(s); }).then(function(){ done++; show(); }, function(){ failed.push(s.name); }); });
+    }, Promise.resolve()).then(function(){
+      $('upMsg').textContent = failed.length ? '저장하지 못한 학생: ' + failed.join(', ') + '. "이 컴퓨터 명단을 장부에 올리기"를 눌러 주세요.' : changed.length + '명을 올리고 장부에 저장했어요 ✓';
+    });
+  });
   function openSet(){ $('setModal').hidden = false; }
   $('setBtn').addEventListener('click', openSet);
   $('setWarn').addEventListener('click', openSet);
