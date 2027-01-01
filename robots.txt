@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /student/
+Disallow: /test/
+Disallow: /pad/
+Disallow: /check/
+Allow: /
+Sitemap: https://danielmath.kr/sitemap.xml

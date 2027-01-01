@@ -154,6 +154,10 @@ label.sub,#body label:not(.chk){display:block;font-size:15px;font-weight:700;mar
 .set input,.set select{width:auto;flex:1;min-width:110px}
 .set select{font:inherit;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fff}
 </style>
+<style>
+.gear{min-height:40px;padding:6px 14px}
+.stu summary .sms{font-size:14px;font-weight:700;min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid #13223f;border-radius:4px;color:#13223f;text-decoration:none;white-space:nowrap}
+</style>
 </head>
 <body>
 <header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">수강료</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a class="on" href="수강료.html">💳 수강료</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a></nav></header>
@@ -282,6 +286,8 @@ label.sub,#body label:not(.chk){display:block;font-size:15px;font-weight:700;mar
       h.appendChild(el('b', '', s.name)); h.appendChild(el('small', '', s.grade || ''));
       h.appendChild(el('span', 'amt', none ? '수강료 안 정함' : won(b.total)));
       h.appendChild(el('span', 'badge' + (m.paid ? ' fast' : b.total ? ' slow' : ''), m.paid ? '냈어요' : b.total ? '안 냈어요' : '-'));
+      var ph = String(s.parentTel || '').replace(/\D/g, '');
+      if (!m.paid && b.total && ph){ var q = el('a', 'sms', '문자'); q.href = 'sms:' + ph + '?&body=' + encodeURIComponent(smsText(s, b)); q.onclick = function(e){ e.stopPropagation(); }; h.appendChild(q); }
       d.appendChild(h); d.open = !!opened[s.id];
       d.addEventListener('toggle', function(){ opened[s.id] = d.open; if (d.open && !d.dataset.made) fill(d, s); });
       if (d.open) fill(d, s);

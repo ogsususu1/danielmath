@@ -161,7 +161,6 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 </script>
 </head>
 <body>
-<div class="demo">미리보기 화면입니다. 이름과 기록은 예시입니다. (원장님만 쓰는 화면이에요)</div>
 <header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">학생 통계</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="수강료.html">💳 수강료</a><a class="on" href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a></nav></header>
 <main>
   <div class="card lock" id="lock">
@@ -178,8 +177,6 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       <p class="hint">기준은 다른 학생들이 같은 책을 끝낸 평균 날수예요. 학생 이름 옆 ⚙ 를 누르면 그 학생만의 기준(날수, 판단 비율)을 정할 수 있어요. 순위는 매기지 않고, 학생 본인에게는 보이지 않아요.</p>
       <div id="list"></div>
     </div>
-    <button type="button" class="btn line full" id="demoBtn">예시 기록 넣어 보기 (연습용)</button>
-    <button type="button" class="btn line full" id="clearBtn">예시 기록 지우기 (연습용)</button>
   </div>
 </main>
 
@@ -321,25 +318,6 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     }
     return out;
   }
-  $('demoBtn').onclick = function(){
-    var A = BOOKS[0], B = BOOKS[1];
-    var keep = get(RK, []).filter(function(r){ return String(r.id).indexOf('demo-st-') !== 0; });
-    var add = [].concat(
-      rec('강예시', A, 60, 41, 1, 120, true), rec('강예시', B, 40, 12, 1, 160, true),
-      rec('김예시', A, 55, 36, 1, 120, true), rec('김예시', B, 30, 10, 1, 100, false),
-      rec('나연습', A, 70, 40, 1, 120, true), rec('나연습', B, 38, 2, 1, 50, false),
-      rec('박연습', A, 40, 28, 1, 120, true), rec('박연습', B, 20, 5, 1, 150, false),
-      rec('이예시', A, 45, 25, 1, 120, true)
-    );
-    put(RK, keep.concat(add));
-    draw();
-  };
-  $('clearBtn').onclick = function(){
-    put(RK, get(RK, []).filter(function(r){ return String(r.id).indexOf('demo-st-') !== 0; }));
-    put(PK, {});
-    draw();
-  };
-
   function open(){ $('lock').hidden = true; $('page').hidden = false; draw(); }
   $('lockBtn').onclick = function(){
     if ($('bossPw').value !== '1009'){ $('bossPw').value = ''; $('lockErr').hidden = false; return; }
