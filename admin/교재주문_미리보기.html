@@ -189,6 +189,38 @@ header .bar .hacts{flex-wrap:nowrap;margin-left:auto;display:flex;gap:6px}
 header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 @media print{.menuBtn,.menuShade,header nav.tabs{display:none!important}}
 </style>
+<script id="loadingJs">
+/* 인터넷 장부를 읽거나 쓰는 동안 위에 "불러오는 중"을 보여 줘요 */
+(function(){
+  if (!window.fetch) return;
+  var real = window.fetch, waiting = [], box = null, text = null, slow = null;
+  function draw(){
+    if (!waiting.length){ if (box) box.style.display = 'none'; clearTimeout(slow); slow = null; return; }
+    if (!box){
+      var st = document.createElement('style');
+      st.textContent = '@keyframes dmspin{to{transform:rotate(360deg)}}#dmLoading{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;background:#13223f;color:#fff;border:1px solid #b8975a;border-radius:24px;padding:11px 20px;font-size:16px;font-weight:700;line-height:1.4;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}#dmLoading i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#e3c27a;animation:dmspin .8s linear infinite}';
+      document.head.appendChild(st);
+      box = document.createElement('div'); box.id = 'dmLoading'; box.setAttribute('role', 'status');
+      box.appendChild(document.createElement('i')); text = document.createElement('span'); box.appendChild(text);
+      document.body.appendChild(box);
+    }
+    box.style.display = 'flex';
+    text.textContent = waiting.indexOf('up') >= 0 ? '올리는 중…' : waiting.indexOf('save') >= 0 ? '저장하는 중…' : '불러오는 중…';
+    if (!slow) slow = setTimeout(function(){ if (waiting.length) text.textContent = '조금만 기다려 주세요…'; }, 8000);
+  }
+  window.fetch = function(url, opt){
+    var p = real.apply(window, arguments);
+    if (String(url).indexOf('script.google.com') < 0 || !document.body) return p;
+    var a = '';
+    try { a = JSON.parse(opt.body).action; } catch(e){}
+    var kind = a === 'upload' ? 'up' : /^(put|del|setpw|resetpw|profile)$/.test(a) && !/"get":/.test(opt.body) ? 'save' : 'load';
+    waiting.push(kind); draw();
+    function end(){ waiting.splice(waiting.indexOf(kind), 1); draw(); }
+    p.then(end, end);
+    return p;
+  };
+})();
+</script>
 </head>
 <body>
 <div class="demo">미리보기 화면입니다. 이름·교재·가격은 예시입니다. (원장님만 쓰는 화면이에요)</div>
