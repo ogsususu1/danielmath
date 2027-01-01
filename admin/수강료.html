@@ -194,6 +194,9 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
 .month .btn.line{padding:4px 18px}
 .exp small.warn{color:var(--red)}
 .way1{border-top:1px solid var(--line);padding:14px 0}
+.fix>summary{list-style:none;margin-top:10px;cursor:pointer}
+.fix>summary::-webkit-details-marker{display:none}
+.bk{border:1px solid var(--line);border-radius:6px;background:#faf8f3;padding:10px 12px;margin-top:8px}
 .way1 h3{font-size:17px}
 @media print{header,.seg,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
 </style>
@@ -275,12 +278,12 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
           <p class="hint">누가 보냈는지 몰라도 돼요. ① 통장에 찍히면 금액만 적고 ② 앱에서 누가 냈는지 확인해 "받기"에 표시한 뒤 ③ 여기서 묶으면 수수료가 나와요.</p>
           <div class="form">
             <div class="two"><label>들어온 날<input id="dpDate" type="date"></label><label>금액(원)<input id="dpAmt" type="number" min="0" inputmode="numeric"></label></div>
-            <label>어디서 들어왔나요<select id="dpWay"><option>결제선생</option><option>카드</option><option>제로페이</option></select></label>
+            <label>어디서 들어왔나요<select id="dpWay"><option>결제선생</option><option>카드</option><option>제로페이</option><option>모바일 상품권</option></select></label>
             <button type="button" class="btn full" id="dpAdd">통장에 들어온 돈 적기</button>
           </div>
           <div id="settle"></div>
           <div id="depList"></div>
-          <p class="note">결제 한 건마다 수수료와 입금일은 <a href="https://www.cardsales.or.kr" target="_blank" rel="noopener">여신금융협회 카드매출 조회</a>에서 볼 수 있어요. 제로페이는 전년 매출 8억원 이하면 가맹점 수수료가 0%예요.</p>
+          <p class="note">모바일 지역상품권의 수수료·입금일은 쓰신 앱에서 확인하세요. 결제 한 건마다 수수료와 입금일은 <a href="https://www.cardsales.or.kr" target="_blank" rel="noopener">여신금융협회 카드매출 조회</a>에서 볼 수 있어요. 제로페이는 전년 매출 8억원 이하면 가맹점 수수료가 0%예요.</p>
         </div>
         <div class="card form">
           <div class="en">CASH</div><h2>현금 봉투</h2>
@@ -316,7 +319,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         </div>
         <div class="card">
           <div class="en">CALENDAR</div><h2>신고 달력</h2>
-          <div class="cal"><b>받은 날부터<br>5일 안</b><span>현금·계좌이체 10만원 이상은 학부모가 말하지 않아도 현금영수증 발급 (번호를 모르면 010-000-1234). 안 하면 못 끊은 금액의 20% 가산세.</span></div>
+          <div class="cal"><b>받은 날부터<br>5일 안</b><span>현금·계좌이체(상품권 포함해 챙기기) 10만원 이상은 학부모가 말하지 않아도 현금영수증 발급 (번호를 모르면 010-000-1234). 안 하면 못 끊은 금액의 20% 가산세.</span></div>
           <div class="cal"><b>2월 10일까지</b><span>사업장현황신고 (부가세 면세사업자가 지난해 수입을 알리는 신고)</span></div>
           <div class="cal"><b>5월 31일까지</b><span>종합소득세 신고·납부</span></div>
           <p class="note">교육서비스업은 지난해 수입이 7,500만원보다 적으면 간편장부 대상이라 재무상태표 없이 수입·지출 장부로 신고할 수 있어요. 7,500만원 이상이면 복식부기 대상이니 세무사에게 맡기세요. 2027년 1월에 확인한 <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7669&amp;mi=2230" target="_blank" rel="noopener">국세청 기장의무</a>·<a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7796&amp;mi=2471" target="_blank" rel="noopener">현금영수증 안내</a> 기준이며, 법은 바뀔 수 있어요.</p>
@@ -340,8 +343,8 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   var U = ls('danielLedgerUrl') || 'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
   var CATS = ['임차료', '관리비·공과금', '통신비', '교재·도서', '소모품·비품', '인건비', '광고선전', '수수료', '보험료', '수선비', '차량', '접대(업무추진)', '기타'];
   var PROOFS = ['사업용 카드', '세금계산서·계산서', '현금영수증(지출증빙)', '증빙 없음'];
-  var WAYS = ['계좌이체', '현금', '결제선생', '제로페이', '카드', '기타'];
-  var SETTLE = ['결제선생', '카드', '제로페이'];   // 돈이 나중에 묶여서 들어오는 방법
+  var WAYS = ['계좌이체', '현금', '결제선생', '제로페이', '카드', '종이 상품권', '모바일 상품권', '기타'];
+  var SETTLE = ['결제선생', '카드', '제로페이', '모바일 상품권'];   // 돈이 나중에 묶여서 들어오는 방법
   var students = [], fees = [], discs = [], st = {}, months = {}, exps = [], deps = [], moves = [], opened = {}, chain = Promise.resolve();
   function p2(n){ return ('0' + n).slice(-2); }
   function ymd(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
@@ -410,7 +413,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     if (b.off) lines.push('할인 -' + won(b.off) + (b.names.length ? ' (' + b.names.join(', ') + ')' : ''));
     (b.extras || []).forEach(function(x){ lines.push(x.name + ' ' + won(x.amt)); });
     if (b.books) lines.push('교재비 ' + won(b.books));
-    lines.push('합계 ' + won(b.total), '확인 부탁드립니다. 감사합니다.');
+    lines.push('합계 ' + won(b.total), '제로페이·모바일 상품권으로 결제하시면 결제 영수증(화면 캡처)을 보내 주세요.', '확인 부탁드립니다. 감사합니다.');
     return lines.join('\n');
   }
 
@@ -423,10 +426,105 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   function settled(){ var o = {}; deps.forEach(function(d){ d.ids.forEach(function(id){ o[id] = d; }); }); return o; }
   function depsIn(prefix){ return deps.filter(function(d){ return d.date.indexOf(prefix) === 0; }).sort(function(a, b){ return a.date.localeCompare(b.date); }); }
   function feeSum(list){ return list.reduce(function(a, d){ return a + d.fee; }, 0); }
-  function isCash(m){ return m.method === '계좌이체' || m.method === '현금'; }
+  function isCash(m){ return m.method === '계좌이체' || m.method === '현금' || m.method === '종이 상품권'; }
   function needReceipt(m){ return isCash(m) && !m.receipt && net(m) > 0 && m.snap.total >= 100000; }
   function due(m){ var d = paidDay(m); var x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8) + 5); return ymd(x); }
   function issued(m){ m.receipt = true; m.receiptDate = today; months[m.id] = m; save(m); draw(); }
+
+  /* ── 잘못 누른 것 고치기 ── */
+  var fixOpen = {};
+  function put(m){ months[m.id] = m; save(m); draw(); }
+  function undoPaid(m){ m.paid = false; ['snap', 'got', 'paidAt', 'paidDate', 'method', 'receipt', 'receiptDate', 'refund'].forEach(function(k){ delete m[k]; }); put(m); }
+  function fixPanel(m){
+    var det = el('details', 'fix'); det.appendChild(el('summary', 'btn line full', '잘못 눌렀어요 · 고치기'));
+    det.open = !!fixOpen[m.id]; det.addEventListener('toggle', function(){ fixOpen[m.id] = det.open; });
+    if (settled()[m.id]){ det.appendChild(el('p', 'hint', '입금 맞추기가 끝난 돈이에요. "돈 흐름"에서 그 입금을 먼저 지운 뒤 고쳐 주세요.')); return det; }
+    det.appendChild(el('h3', '', '받은 방법 바꾸기'));
+    var ways = el('div', 'ways');
+    WAYS.forEach(function(w){
+      ways.appendChild(btn(m.method === w ? 'btn' : 'btn line', w, function(){
+        var had = m.receipt; m.method = w;
+        if (!isCash(m)){ if (had) alert('이미 끊은 현금영수증이 있으면 홈택스에서 취소해 주세요.'); m.receipt = false; delete m.receiptDate; }
+        put(m);
+      }));
+    });
+    det.appendChild(ways);
+    var dl = el('label', 'sub', '받은 날'), di = el('input'); di.type = 'date'; di.value = paidDay(m);
+    di.onchange = function(){ if (di.value){ m.paidDate = di.value; put(m); } };
+    dl.appendChild(di); det.appendChild(dl);
+    var gl = el('label', 'sub', '받은 금액(원)'), gi = el('input'); gi.type = 'number'; gi.min = 0; gi.inputMode = 'numeric'; gi.value = got(m);
+    gi.onchange = function(){
+      var v = Math.round(+gi.value); if (!(v > 0)){ gi.value = got(m); return; }
+      if (v === m.snap.total) delete m.got; else m.got = v;
+      if (m.receipt){ m.receipt = false; alert('금액이 바뀌었어요. 현금영수증 금액도 맞는지 확인하고 다시 "발급했어요"를 눌러 주세요.'); }
+      put(m);
+    };
+    gl.appendChild(gi); det.appendChild(gl);
+    det.appendChild(btn('btn line full', '안 냈어요로 되돌리기', function(){
+      if (!confirm(m.who + ' 학생 ' + won(got(m)) + '을 "안 냈어요"로 되돌릴까요? 되돌리면 과목과 금액도 다시 고칠 수 있어요.')) return;
+      undoPaid(m);
+    }));
+    return det;
+  }
+
+  function amountBox(x){
+    var l = el('label', 'sub', '청구 금액(원) — 책값과 다르면 고쳐요'), inp = el('input'); inp.type = 'number'; inp.min = 0; inp.inputMode = 'numeric'; inp.value = x.amount;
+    inp.onchange = function(){
+      var v = Math.round(+inp.value); if (!(v > 0)){ inp.value = x.amount; return; }
+      x.amount = v;
+      if (x.paid){
+        x.snap.books = v; x.snap.total = v; if (x.got === v) delete x.got;
+        if (x.receipt){ x.receipt = false; alert('금액이 바뀌었어요. 현금영수증 금액도 확인하고 다시 "발급했어요"를 눌러 주세요.'); }
+      }
+      put(x);
+    };
+    l.appendChild(inp); return l;
+  }
+
+  /* ── 교재비: 책을 받을 때마다 따로 청구 ── */
+  function bookList(){ return Object.keys(months).map(function(k){ return months[k]; }).filter(function(x){ return x.kind === 'book'; }).sort(function(a, b){ return a.date.localeCompare(b.date); }); }
+  function bookDue(s){ return bookList().filter(function(x){ return x.sid === s.id && !x.paid; }).reduce(function(a, x){ return a + x.amount; }, 0); }
+  function bookSection(box, s){
+    box.appendChild(el('h3', '', '교재비 (책 받을 때마다 청구)'));
+    var tel = String(s.parentTel || '').replace(/\D/g, '');
+    bookList().filter(function(x){ return x.sid === s.id && (!x.paid || x.ym === ym); }).forEach(function(x){
+      var c = el('div', 'bk');
+      c.appendChild(el('p', 'line1', md(x.date) + ' ' + x.name + ' · ' + won(x.amount)));
+      if (!x.paid){
+        c.appendChild(amountBox(x));
+        c.appendChild(el('p', 'note', '무엇으로 받았나요? 누르면 "냈어요"가 돼요'));
+        var ways = el('div', 'ways');
+        WAYS.forEach(function(w){
+          ways.appendChild(btn('btn', w, function(){
+            x.snap = {tuition:0, off:0, books:x.amount, total:x.amount, extras:[], names:[]};
+            x.paid = true; x.method = w; x.paidDate = today; x.paidAt = new Date().toISOString(); x.receipt = false; put(x);
+          }));
+        });
+        c.appendChild(ways);
+        if (tel){ var a = el('a', 'btn line full', '교재비 문자 보내기'); a.href = 'sms:' + tel + '?&body=' + encodeURIComponent(['안녕하세요, 다니엘 수학입니다.', s.name + ' 학생 교재비 안내드립니다.', x.name + ' ' + won(x.amount), '제로페이·모바일 상품권으로 결제하시면 결제 영수증(화면 캡처)을 보내 주세요.', '확인 부탁드립니다. 감사합니다.'].join('\n')); c.appendChild(a); }
+        c.appendChild(btn('btn line full', '이 청구 지우기', function(){
+          if (!confirm(x.name + ' ' + won(x.amount) + ' 청구를 지울까요?')) return;
+          delete months[x.id]; drop(x.id); draw();
+        }));
+      } else {
+        c.appendChild(el('p', 'line1', md(paidDay(x)) + ' · ' + x.method + ' · 받음' + (isCash(x) && x.receipt ? ' · 현금영수증 발급함' : '')));
+        if (needReceipt(x)) c.appendChild(btn('btn full', '현금영수증 발급했어요', function(){ issued(x); }));
+        var fx = fixPanel(x); if (!settled()[x.id]) fx.appendChild(amountBox(x));
+        c.appendChild(fx);
+      }
+      box.appendChild(c);
+    });
+    var set = el('div', 'set'), bn = el('input'), ba = el('input');
+    bn.type = 'text'; bn.maxLength = 40; bn.placeholder = '책 이름'; bn.setAttribute('aria-label', '책 이름');
+    ba.type = 'number'; ba.min = 0; ba.inputMode = 'numeric'; ba.placeholder = '금액'; ba.setAttribute('aria-label', '교재비 금액');
+    set.appendChild(bn); set.appendChild(ba);
+    set.appendChild(btn('btn', '청구하기', function(){
+      var nm = bn.value.trim(), v = Math.round(+ba.value);
+      if (!nm || !(v > 0)){ alert('책 이름과 금액을 써 주세요.'); return; }
+      put({id:'bk-' + Date.now() + '-' + s.id, type:'month', kind:'book', ym:today.slice(0, 7), date:today, sid:s.id, who:s.name, name:nm, amount:v, paid:false});
+    }));
+    box.appendChild(set);
+  }
 
   function drawTodo(){
     var box = $('todoBox'), list = paidList().filter(needReceipt).sort(function(a, b){ return paidDay(a).localeCompare(paidDay(b)); });
@@ -436,7 +534,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       box.appendChild(el('h2', '', '현금영수증을 아직 안 끊은 돈 ' + list.length + '건'));
       list.forEach(function(m){
         var r = el('div', 'todo1'), late = today > due(m);
-        r.appendChild(el('span', late ? 'warn' : '', m.who + ' · ' + won(net(m)) + ' · ' + md(paidDay(m)) + ' ' + m.method + (late ? ' · 기한 지남 (' + md(due(m)) + ')' : ' · ' + md(due(m)) + '까지')));
+        r.appendChild(el('span', late ? 'warn' : '', m.who + (m.kind === 'book' ? ' 교재비' : '') + ' · ' + won(net(m)) + ' · ' + md(paidDay(m)) + ' ' + m.method + (late ? ' · 기한 지남 (' + md(due(m)) + ')' : ' · ' + md(due(m)) + '까지')));
         r.appendChild(btn('btn', '발급했어요', function(){ issued(m); }));
         box.appendChild(r);
       });
@@ -458,14 +556,17 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     students.forEach(function(s){
       var b = bill(s); if (!b) return;
       var m = monthOf(s), i = infoOf(s), none = !b.total && !i.fees.length && ownAmt(s) === undefined;
+      var owe = bookDue(s);
       sum.all += b.total;
-      if (m.paid) sum.got += net(m); else if (b.total) sum.unpaid++;
-      if ($('onlyUnpaid').checked && (m.paid || !b.total)) return;
+      if (m.paid) sum.got += net(m);
+      if ((!m.paid && b.total) || owe) sum.unpaid++;
+      if ($('onlyUnpaid').checked && (m.paid || !b.total) && !owe) return;
       var d = el('details', 'stu'), h = el('summary');
       h.appendChild(el('b', '', s.name)); h.appendChild(el('small', '', s.grade || ''));
       h.appendChild(el('span', 'amt', none ? '수강료 안 정함' : won(b.total)));
       var less = m.paid && m.snap && short(m);
       h.appendChild(el('span', 'badge' + (less ? ' slow' : m.paid ? ' fast' : b.total ? ' slow' : ''), less ? '덜 냈어요' : m.paid ? (m.method || '냈어요') : b.total ? '안 냈어요' : '-'));
+      if (owe) h.appendChild(el('span', 'badge slow', '교재비 ' + won(owe) + ' 안 냄'));
       var ph = String(s.parentTel || '').replace(/\D/g, '');
       if (!m.paid && b.total && ph){ var q = el('a', 'sms', '문자'); q.href = 'sms:' + ph + '?&body=' + encodeURIComponent(smsText(s, b)); q.onclick = function(e){ e.stopPropagation(); }; h.appendChild(q); }
       d.appendChild(h); d.open = !!opened[s.id];
@@ -475,6 +576,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     });
     if (!list.children.length) list.appendChild(el('p', 'hint', students.length ? '해당하는 학생이 없어요.' : '장부에 등록된 학생이 없어요.'));
     $('sum').textContent = '';
+    bookList().filter(function(x){ return x.ym === ym; }).forEach(function(x){ sum.all += x.amount; if (x.paid) sum.got += net(x); });
     var wait = paidList().filter(needReceipt).length;
     [['청구한 돈', won(sum.all)], ['받은 돈', won(sum.got)], ['안 낸 학생', sum.unpaid + '명'], ['끊어야 할 현금영수증', wait + '건']].forEach(function(k){
       var c = el('div', 'kpi'); c.appendChild(el('b', '', k[1])); c.appendChild(el('span', '', k[0])); $('sum').appendChild(c);
@@ -560,9 +662,11 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         m.events = (m.events || []).concat([{name:nm, amt:v}]); keepMonth();
       }));
       box.appendChild(es);
-      var bl = el('label', 'sub', '이번 달 교재비(원)'), bi = el('input'); bi.type = 'number'; bi.min = 0; bi.inputMode = 'numeric'; bi.value = m.books || '';
-      bi.onchange = function(){ m.books = Math.max(0, Math.round(+bi.value || 0)); keepMonth(); };
-      bl.appendChild(bi); box.appendChild(bl);
+      if (+m.books){
+        var old = el('div', 'line'); old.appendChild(el('span', '', '이번 달에 더해 둔 교재비 · ' + won(+m.books)));
+        old.appendChild(btn('gear', '빼기', function(){ m.books = 0; keepMonth(); }));
+        box.appendChild(old);
+      }
     }
     if (b) box.appendChild(el('p', 'result', '수강료 ' + won(b.tuition) + (b.part ? ' (' + b.part + ')' : '') + (b.off ? ' − 할인 ' + won(b.off) : '') + (b.extra ? ' + 추가 ' + won(b.extra) : '') + (b.books ? ' + 교재비 ' + won(b.books) : '') + ' = ' + won(b.total)));
     if (b && !m.paid && b.total){
@@ -597,12 +701,9 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         keepMonth();
       };
       rl.appendChild(ri); box.appendChild(rl);
-      if (settled()[m.id]) box.appendChild(el('p', 'hint', '입금 맞추기가 끝난 돈이에요. 취소하려면 "돈 흐름"에서 그 입금을 먼저 지워 주세요.'));
-      else box.appendChild(btn('btn line full', '냈어요 취소', function(){
-        if (!confirm(s.name + ' 학생을 "안 냈어요"로 되돌릴까요?')) return;
-        m.paid = false; ['snap', 'got', 'paidAt', 'paidDate', 'method', 'receipt', 'receiptDate', 'refund'].forEach(function(k){ delete m[k]; }); keepMonth();
-      }));
+      box.appendChild(fixPanel(m));
     }
+    bookSection(box, s);
     d.appendChild(box);
   }
 
@@ -660,7 +761,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   /* ── 돈 흐름 ── */
   function flowOf(key){
     var done = paidList().filter(function(m){ return SETTLE.indexOf(m.method) < 0 && paidDay(m).indexOf(key) === 0; });
-    var rows = ['계좌이체', '현금', '기타'].map(function(w){ return [w === '기타' ? '기타·안 적음' : w, done.filter(function(m){ return w === '기타' ? (m.method !== '계좌이체' && m.method !== '현금') : m.method === w; }).reduce(function(a, m){ return a + net(m); }, 0)]; });
+    var rows = ['계좌이체', '현금', '종이 상품권', '기타'].map(function(w){ return [w === '기타' ? '기타·안 적음' : w, done.filter(function(m){ return w === '기타' ? ['계좌이체', '현금', '종이 상품권'].indexOf(m.method) < 0 : m.method === w; }).reduce(function(a, m){ return a + net(m); }, 0)]; });
     SETTLE.forEach(function(w){ rows.push([w + ' 입금', depsIn(key).filter(function(d){ return d.way === w; }).reduce(function(a, d){ return a + d.amount; }, 0)]); });
     return {rows:rows, inn:rows.reduce(function(a, r){ return a + r[1]; }, 0), out:total(expsIn(key))};
   }
@@ -705,7 +806,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       wrap.appendChild(el('p', 'note', '통장에 들어온 돈'));
       loose.forEach(function(d){ check(ds, d, md(d.date) + ' 입금 ' + won(d.amount)); });
       wrap.appendChild(el('p', 'note', '냈다고 표시한 학생'));
-      wait.forEach(function(m){ check(ms, m, md(paidDay(m)) + ' ' + m.who + ' · ' + won(net(m))); });
+      wait.forEach(function(m){ check(ms, m, md(paidDay(m)) + ' ' + m.who + (m.kind === 'book' ? ' 교재비' : '') + ' · ' + won(net(m))); });
       wrap.appendChild(btn('btn line full', '아직 안 들어온 학생 빼 주기 (금액으로 찾기)', function(){
         var v = picked(ds).reduce(function(a, x){ return a + x.amount; }, 0);
         var r = v > 0 && findMix(wait.map(net), v);
@@ -810,7 +911,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     }
     rows.push({sum:1, c:['합계', won(income), won(cost), won(income - cost)]});
     table('plMonth', rows);
-    var way = [['카드', function(m){ return m.method === '카드'; }], ['결제선생', function(m){ return m.method === '결제선생'; }], ['제로페이', function(m){ return m.method === '제로페이'; }], ['현금영수증 끊음', function(m){ return isCash(m) && m.receipt; }], ['현금·이체 (영수증 없음)', function(m){ return isCash(m) && !m.receipt; }], ['기타·안 적음', function(m){ return !isCash(m) && SETTLE.indexOf(m.method) < 0; }]];
+    var way = [['카드', function(m){ return m.method === '카드'; }], ['결제선생', function(m){ return m.method === '결제선생'; }], ['제로페이', function(m){ return m.method === '제로페이'; }], ['모바일 상품권', function(m){ return m.method === '모바일 상품권'; }], ['현금영수증 끊음', function(m){ return isCash(m) && m.receipt; }], ['현금·이체·종이상품권 (영수증 없음)', function(m){ return isCash(m) && !m.receipt; }], ['기타·안 적음', function(m){ return !isCash(m) && SETTLE.indexOf(m.method) < 0; }]];
     var wr = [{c:['받은 방법', '건수', '금액']}];
     way.forEach(function(w){ var l = inc.filter(w[1]); wr.push({c:[w[0], l.length + '건', won(l.reduce(function(a, m){ return a + net(m); }, 0))]}); });
     wr.push({sum:1, c:['수입금액 합계', inc.length + '건', won(income)]});
@@ -832,7 +933,8 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   $('csvBtn').onclick = function(){
     var rows = [];
     paidList().filter(function(m){ return m.ym.slice(0, 4) === year; }).forEach(function(m){
-      rows.push([paidDay(m), m.ym, '수입', '수강료', (+m.ym.slice(5)) + '월 수강료' + (m.snap.books ? ' (교재비 ' + m.snap.books + ' 포함)' : '') + (m.refund ? ' (환불 ' + m.refund + ' 뺌)' : ''), m.who, net(m), '', m.method || '', isCash(m) ? (m.receipt ? '발급' : '미발급') : '']);
+      var bk = m.kind === 'book';
+      rows.push([paidDay(m), m.ym, '수입', bk ? '교재비' : '수강료', (bk ? m.name : (+m.ym.slice(5)) + '월 수강료' + (m.snap.books ? ' (교재비 ' + m.snap.books + ' 포함)' : '')) + (m.refund ? ' (환불 ' + m.refund + ' 뺌)' : ''), m.who, net(m), '', m.method || '', isCash(m) ? (m.receipt ? '발급' : '미발급') : '']);
     });
     expsIn(year + '-').forEach(function(x){ rows.push([x.date, x.date.slice(0, 7), '비용', x.cat, x.memo, x.vendor, '', x.amount, x.proof, '']); });
     depsIn(year + '-').forEach(function(d){ if (d.fee) rows.push([d.date, d.date.slice(0, 7), '비용', '지급수수료', d.way + ' 결제 수수료', d.way, '', d.fee, '정산내역 확인', '']); });
