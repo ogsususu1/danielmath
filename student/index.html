@@ -760,6 +760,98 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     });
   }
 
+  /* ───── 학생별 세로 책장: 종류마다 한 줄씩, 위(끝낸 책) → 가운데(지금 책) → 아래(다음 책) ───── */
+  function label(n){ return String(n).replace(/^(원리셈|이것이 도형이다|개념이 먼저다|GO! 매쓰) /, ''); }
+  /* 같은 종류에서 이 책 다음에 아직 안 받은 첫 책 */
+  function after(name, st){
+    var b = map[name];
+    if (!b) return '';
+    var l = LIST.filter(function(x){ return x.s === b.s; });
+    for (var i = l.indexOf(b) + 1; i < l.length; i++) if (!st[l[i].n]) return l[i].n;
+    return '';
+  }
+  /* o = {mine, records, ui, pct(name), onTap(name), foot(name, next), start(next)} */
+  function road(box, o){
+    var st = states(o.mine, o.records), ui = o.ui || {}, cols = [];
+    ui.pile = ui.pile || {}; ui.rest = ui.rest || {};
+    SERIES.concat([['x','그 밖']]).forEach(function(s){
+      var names = Object.keys(st).filter(function(n){ return (map[n] ? map[n].s : 'x') === s[0]; });
+      names.sort(function(a, b){ return order(a) - order(b); });
+      if (!names.length) return;
+      cols.push({k:s[0], t:s[1],
+        done:names.filter(function(n){ return st[n].s === 'done'; }),
+        now:names.filter(function(n){ return st[n].s === 'now'; }),
+        next:after(names[names.length - 1], st)});
+    });
+    box.textContent = '';
+    if (!cols.length) return false;
+    var wrap = el('div', 'dmroad'), anyDone = cols.some(function(c){ return c.done.length; });
+    wrap.style.gridTemplateColumns = 'repeat(' + cols.length + ', minmax(0, ' + (cols.length < 3 ? '150px' : '1fr') + '))';
+    function item(n, cls, text){
+      var e = el(o.onTap ? 'button' : 'div', 'dmit ' + cls);
+      if (o.onTap){ e.type = 'button'; e.onclick = function(){ o.onTap(n); }; }
+      e.setAttribute('data-book', n); e.appendChild(cover(n));
+      e.appendChild(el('span', 'dmlb', text || label(n)));
+      return e;
+    }
+    function arrow(){ return el('div', 'dmar'); }
+    cols.forEach(function(c){
+      var col = el('div', 'dmcol');
+      col.appendChild(el('h4', '', c.t));
+      if (c.done.length){
+        var last = c.done[c.done.length - 1];
+        if (c.done.length === 1) col.appendChild(item(last, 'past'));
+        else {
+          var text = c.k === 'd' ? map[c.done[0]].v + '~' + map[last].v : c.done.length + '권 끝냄';
+          var pile = el('button', 'dmit past pile'); pile.type = 'button';
+          pile.appendChild(cover(last)); pile.appendChild(el('span', 'dmlb', text));
+          pile.setAttribute('aria-label', c.t + ' 끝낸 책 ' + c.done.length + '권 펼쳐 보기');
+          pile.onclick = function(){ ui.pile[c.k] = !ui.pile[c.k]; road(box, o); };
+          if (ui.pile[c.k]){
+            c.done.forEach(function(n){ col.appendChild(item(n, 'past')); });
+            var shut = el('button', 'dmshut', '접기'); shut.type = 'button'; shut.onclick = pile.onclick; col.appendChild(shut);
+          } else col.appendChild(pile);
+        }
+        col.appendChild(arrow());
+      } else if (anyDone){
+        var gap = el('div', 'dmit past gap'); gap.appendChild(el('span', 'dmcv')); gap.appendChild(el('span', 'dmlb', '-')); col.appendChild(gap);
+        col.appendChild(arrow());
+      }
+      c.now.forEach(function(n){
+        var pct = o.pct ? o.pct(n) : (map[n] ? st[n].pct : null);
+        col.appendChild(item(n, 'cur'));
+        if (pct !== null){ var bar = el('div', 'dmbar'), f = el('i'); f.style.width = pct + '%'; bar.appendChild(f); col.appendChild(bar); col.appendChild(el('div', 'dmpc', pct + '%')); }
+        var ft = o.foot && o.foot(n, after(n, st));
+        if (ft) col.appendChild(ft);
+      });
+      if (c.next){
+        if (c.now.length) col.appendChild(arrow());
+        /* 남은 책: 같은 학년(GO! 매쓰는 같은 학기)에서 아직 안 받은 책. 회색 책을 누르면 쭉 펼쳐져요 */
+        var nb = map[c.next], grp = nb.row || nb.g;
+        var rest = LIST.filter(function(x){ return x.s === nb.s && (x.row || x.g) === grp && order(x.n) >= order(c.next) && !st[x.n]; });
+        var many = rest.length > 1, open = many && ui.rest[c.k];
+        (open ? rest : rest.slice(0, 1)).forEach(function(x, i){
+          var nx = el(many ? 'button' : 'div', 'dmit wait');
+          if (many){
+            nx.type = 'button';
+            nx.setAttribute('aria-label', c.t + ' 남은 책 ' + rest.length + '권 ' + (open ? '접기' : '펼쳐 보기'));
+            nx.onclick = function(){ ui.rest[c.k] = !ui.rest[c.k]; road(box, o); };
+          }
+          nx.appendChild(cover(x.n)); nx.appendChild(el('span', 'dmlb', label(x.n)));
+          col.appendChild(nx);
+        });
+        col.appendChild(el('div', 'dmleft', rest.length + '권 남음'));
+        if (many) col.lastChild.appendChild(el('u', '', open ? '접기' : '펼쳐 보기'));
+        if (many) col.lastChild.onclick = function(){ ui.rest[c.k] = !ui.rest[c.k]; road(box, o); };
+        var sb = !c.now.length && o.start && o.start(c.next);
+        if (sb) col.appendChild(sb);
+      }
+      wrap.appendChild(col);
+    });
+    box.appendChild(wrap);
+    return true;
+  }
+
   var css = '.dmcv{display:block;position:relative;width:100%;aspect-ratio:3/4;background:#eeeade;border:1px solid #ddd8cc;overflow:hidden}'
     + '.dmcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
     + '.dmcv-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px;font-size:11px;text-align:center;color:#13223f;line-height:1.4;word-break:keep-all}'
@@ -776,10 +868,26 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
     + '.dmbk.yet .dmcv img{filter:grayscale(1);opacity:.35}.dmbk.yet em{color:#8b91a1}'
     + '.dmbk.now .dmcv{border:4px solid #b8975a}.dmbk.now em{color:#7a5c1f}'
     + '.dmbk.done .dmcv::after{content:"\u2713";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:38px;height:38px;line-height:36px;text-align:center;border-radius:50%;background:#13223f;color:#fff;font-size:22px;font-weight:700;border:2px solid #fff}'
-    + '.dmbk.sel{outline:3px solid #13223f;outline-offset:2px}';
+    + '.dmbk.sel{outline:3px solid #13223f;outline-offset:2px}'
+    + '.dmroad{display:grid;gap:8px;justify-content:center;align-items:start;margin:10px 0 14px}'
+    + '.dmcol{display:flex;flex-direction:column;align-items:center;min-width:0}'
+    + '.dmcol h4{margin:0 0 10px;font-size:15px;width:100%;text-align:center;border-bottom:1px solid #13223f;padding-bottom:4px}'
+    + '.dmit{display:block;font:inherit;background:none;border:0;padding:0;color:#13223f;text-align:center;min-width:0}button.dmit{cursor:pointer}'
+    + '.dmit .dmlb{display:block;font-size:12px;font-weight:700;line-height:1.4;margin-top:4px;word-break:keep-all}'
+    + '.dmit.past,.dmit.wait{width:100%}.dmit.past .dmcv,.dmit.wait .dmcv{width:58%;margin:0 auto}.dmit.past .dmcv{position:relative}'
+    + '.dmit.past .dmcv::after{content:"\u2713";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;line-height:28px;border-radius:50%;background:#13223f;color:#fff;font-size:16px;font-weight:700}'
+    + '.dmit.past img{opacity:.55}.dmit.pile .dmcv{box-shadow:4px -4px 0 -1px #cfc8b8,8px -8px 0 -1px #e3ddd0}.dmit.past{margin-top:8px}'
+    + '.dmit.past.gap{visibility:hidden}.dmit.past+.dmit.past{margin-top:6px}'
+    + '.dmit.cur{width:100%}.dmit.cur .dmcv{border:4px solid #b8975a;box-shadow:0 5px 12px rgba(19,34,63,.2)}'
+    + '.dmit.wait+.dmit.wait{margin-top:6px}.dmleft u{display:block;font-weight:700;color:#13223f}.dmleft{text-align:center;font-size:11px;color:#68718a;margin-top:2px;cursor:pointer;white-space:nowrap}.dmit.wait img{filter:grayscale(1);opacity:.35}.dmit.wait .dmlb{color:#8b91a1}'
+    + '.dmar{height:12px}'
+    + '.dmbar{width:100%;height:7px;background:#eeeade;border-radius:4px;overflow:hidden;margin-top:3px}.dmbar i{display:block;height:100%;background:#b8975a}'
+    + '.dmfoot{display:block;width:100%;margin:8px 0 2px;font:inherit;font-size:12px;line-height:1.5;color:#13223f;background:#fff;border:1px solid #13223f;border-radius:4px;padding:6px 2px;cursor:pointer;word-break:keep-all}'
+    + '.dmfoot b{display:block;font-size:11px}.dmfoot{letter-spacing:-.6px;font-size:10.5px}.dmpc{font-size:11px;color:#7a5c1f;font-weight:700;line-height:1.4}.dmit .dmlb{white-space:nowrap;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dmit{max-width:100%}'
+    + '.dmshut{font:inherit;font-size:12px;color:#68718a;background:none;border:0;text-decoration:underline;cursor:pointer;margin-top:4px}';
   var s = el('style'); s.textContent = css; document.head.appendChild(s);
 
-  window.DM = {list:LIST, map:map, states:states, nowNames:nowNames, next:next, cover:cover, tile:tile, shelf:shelf};
+  window.DM = {list:LIST, map:map, states:states, nowNames:nowNames, next:next, cover:cover, tile:tile, shelf:shelf, road:road, label:label};
 })();
 </script>
 <script>
@@ -1958,23 +2066,15 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
   }
   function drawMine(){
     var box = $('myBooks'), st = DM.states(myList(), myRecords()), tot = totals(), rs = myRecords();
-    var now = DM.nowNames(myList(), rs);
-    box.textContent = '';
-    if (!now.length) box.appendChild(el('p', 'hint', '아직 내 책이 없어요. "+ 책 추가"를 눌러 주세요.'));
-    var grid = el('div', 'mygrid');
-    now.forEach(function(n){
-      var w = el('div', 'mybook'), pct = tot[n] ? Math.floor(donePages(rs, n, tot[n]) / tot[n] * 100) : null;
-      w.appendChild(DM.cover(n));
-      w.appendChild(el('b', '', n));
-      w.appendChild(el('div', 'pc', pct === null ? '' : pct + '%'));
-      var bar = el('div', 'bar'), fill = el('i'); fill.style.width = (pct || 0) + '%'; bar.appendChild(fill);
-      w.appendChild(bar);
-      var b = el('button', 'btn', '오늘 푼 쪽 적기'); b.type = 'button';
-      b.onclick = function(){ writePages(n); };
-      w.appendChild(b);
-      grid.appendChild(w);
+    var drawn = DM.road(box, {mine:myList(), records:rs, ui:shelfUi,
+      pct:function(n){ return tot[n] ? Math.floor(donePages(rs, n, tot[n]) / tot[n] * 100) : null; },
+      foot:function(n){
+        var b = el('button', 'dmfoot', '오늘 푼 쪽'); b.type = 'button'; b.appendChild(el('b', '', '적기'));
+        b.onclick = function(){ writePages(n); };
+        return b;
+      }
     });
-    if (now.length) box.appendChild(grid);
+    if (!drawn) box.appendChild(el('p', 'hint', '아직 내 책이 없어요. "+ 책 추가"를 눌러 주세요.'));
     var done = Object.keys(st).filter(function(n){ return st[n].s === 'done'; }).length;
     $('shelfBtn').textContent = $('shelfBox').hidden ? '📚 내 책장 보기' + (done ? ' (끝낸 책 ' + done + '권)' : '') : '책장 접기';
     drawShelf();
