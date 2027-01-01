@@ -217,6 +217,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       <div class="month noprint" id="monthBar"><button type="button" class="btn line" id="prev" aria-label="지난 달">‹</button><b id="ymText"></b><button type="button" class="btn line" id="next" aria-label="다음 달">›</button></div>
 
       <section id="secIn">
+        <div class="alert" id="lateBox" hidden></div>
         <div class="alert" id="todoBox" hidden></div>
         <div class="kpis" id="sum"></div>
         <div class="card">
@@ -345,6 +346,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   var PROOFS = ['사업용 카드', '세금계산서·계산서', '현금영수증(지출증빙)', '증빙 없음'];
   var WAYS = ['계좌이체', '현금', '결제선생', '제로페이', '카드', '종이 상품권', '모바일 상품권', '기타'];
   var SETTLE = ['결제선생', '카드', '제로페이', '모바일 상품권'];   // 돈이 나중에 묶여서 들어오는 방법
+  var START = '2027-01';   // 이 장부를 쓰기 시작한 달. 그 전 달은 안 낸 것으로 세지 않아요
   var students = [], fees = [], discs = [], st = {}, months = {}, exps = [], deps = [], moves = [], opened = {}, chain = Promise.resolve();
   function p2(n){ return ('0' + n).slice(-2); }
   function ymd(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
@@ -388,6 +390,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   function bill(s){
     var i = infoOf(s), m = monthOf(s);
     if (m.paid && m.snap) return m.snap;
+    if (ym < START) return null;
     if ((i.start && ym < i.start.slice(0, 7)) || (i.end && ym > i.end.slice(0, 7))) return null;
     var days = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), from = 1, to = days;
     if (i.start && i.start.slice(0, 7) === ym && !i.fullStart) from = +i.start.slice(8);
@@ -542,6 +545,41 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     if (noWay) box.appendChild(el('p', 'warn', '받은 방법을 안 적은 기록이 ' + noWay + '건 있어요. 학생 이름을 눌러 골라 주세요.'));
   }
 
+  /* ── 지난달까지 밀린 돈 ── */
+  function lateList(){
+    var view0 = ym, now = today.slice(0, 7), cut = view0 < now ? view0 : now, out = [];
+    for (var k = START; k < cut; k = ymd(new Date(+k.slice(0, 4), +k.slice(5), 1)).slice(0, 7)){
+      ym = k;
+      students.forEach(function(s){
+        var b = bill(s); if (!b) return;
+        var m = monthOf(s), owe = m.paid ? short(m) : b.total;
+        if (owe > 0) out.push({s:s, ym:k, label:(m.paid ? '덜 받은 돈' : '수강료'), amt:owe});
+      });
+    }
+    ym = view0;
+    bookList().forEach(function(x){
+      if (x.ym >= cut) return;
+      var owe = x.paid ? short(x) : x.amount, s = students.filter(function(y){ return y.id === x.sid; })[0];
+      if (owe > 0) out.push({s:s || {id:x.sid, name:x.who}, ym:x.ym, label:'교재비 ' + x.name, amt:owe});
+    });
+    return out.sort(function(a, b){ return a.ym.localeCompare(b.ym) || a.s.name.localeCompare(b.s.name, 'ko'); });
+  }
+  function drawLate(){
+    var box = $('lateBox'), list = lateList(); box.textContent = ''; box.hidden = !list.length;
+    if (!list.length) return;
+    box.appendChild(el('h2', '', '밀린 돈 ' + won(list.reduce(function(a, x){ return a + x.amt; }, 0)) + ' · ' + list.length + '건'));
+    list.forEach(function(x){
+      var r = el('div', 'todo1');
+      r.appendChild(el('span', '', (x.ym.slice(0, 4) === today.slice(0, 4) ? '' : x.ym.slice(0, 4) + '년 ') + (+x.ym.slice(5)) + '월 · ' + x.s.name + ' · ' + x.label + ' ' + won(x.amt)));
+      r.appendChild(btn('btn', '받으러 가기', function(){
+        ym = x.ym; opened[x.s.id] = true; $('onlyUnpaid').checked = false; draw();
+        var row = document.querySelector('#list details[data-sid="' + x.s.id + '"]'); if (row) row.scrollIntoView();
+      }));
+      box.appendChild(r);
+    });
+    box.appendChild(el('p', 'note', '그때 다니지 않던 학생이면, 그 학생의 "처음 온 날"을 넣으면 빠져요.'));
+  }
+
   function draw(){
     var bar = view === 'vBook';
     $('monthBar').hidden = bar;
@@ -562,6 +600,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
       if ((!m.paid && b.total) || owe) sum.unpaid++;
       if ($('onlyUnpaid').checked && (m.paid || !b.total) && !owe) return;
       var d = el('details', 'stu'), h = el('summary');
+      d.setAttribute('data-sid', s.id);
       h.appendChild(el('b', '', s.name)); h.appendChild(el('small', '', s.grade || ''));
       h.appendChild(el('span', 'amt', none ? '수강료 안 정함' : won(b.total)));
       var less = m.paid && m.snap && short(m);
@@ -581,7 +620,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     [['청구한 돈', won(sum.all)], ['받은 돈', won(sum.got)], ['안 낸 학생', sum.unpaid + '명'], ['끊어야 할 현금영수증', wait + '건']].forEach(function(k){
       var c = el('div', 'kpi'); c.appendChild(el('b', '', k[1])); c.appendChild(el('span', '', k[0])); $('sum').appendChild(c);
     });
-    drawTodo(); drawLists();
+    drawLate(); drawTodo(); drawLists();
   }
 
   function fill(d, s){
