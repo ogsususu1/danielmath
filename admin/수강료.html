@@ -387,7 +387,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     if (m.paid && m.snap) return m.snap;
     if ((i.start && ym < i.start.slice(0, 7)) || (i.end && ym > i.end.slice(0, 7))) return null;
     var days = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), from = 1, to = days;
-    if (i.start && i.start.slice(0, 7) === ym) from = +i.start.slice(8);
+    if (i.start && i.start.slice(0, 7) === ym && !i.fullStart) from = +i.start.slice(8);
     if (i.end && i.end.slice(0, 7) === ym) to = +i.end.slice(8);
     var base = fees.filter(function(f){ return i.fees.indexOf(f.id) >= 0; }).reduce(function(a, f){ return a + f.amount; }, 0);
     var part = Math.max(0, to - from + 1), tuition = part === days ? base : Math.round(base * part / days / 10) * 10, off = 0, names = [];
@@ -424,7 +424,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   function depsIn(prefix){ return deps.filter(function(d){ return d.date.indexOf(prefix) === 0; }).sort(function(a, b){ return a.date.localeCompare(b.date); }); }
   function feeSum(list){ return list.reduce(function(a, d){ return a + d.fee; }, 0); }
   function isCash(m){ return m.method === '계좌이체' || m.method === '현금'; }
-  function needReceipt(m){ return isCash(m) && !m.receipt && net(m) >= 100000; }
+  function needReceipt(m){ return isCash(m) && !m.receipt && net(m) > 0 && m.snap.total >= 100000; }
   function due(m){ var d = paidDay(m); var x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8) + 5); return ymd(x); }
   function issued(m){ m.receipt = true; m.receiptDate = today; months[m.id] = m; save(m); draw(); }
 
@@ -511,6 +511,11 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         var l = el('label', 'sub', k[1]), inp = el('input'); inp.type = 'date'; inp.value = i[k[0]] || '';
         inp.onchange = function(){ i[k[0]] = inp.value; keep(); };
         l.appendChild(inp); box.appendChild(l);
+        if (k[0] === 'start' && i.start && i.start.slice(0, 7) === ym){
+          var fl = el('label', 'chk'), fc = el('input'); fc.type = 'checkbox'; fc.checked = !!i.fullStart;
+          fc.onchange = function(){ i.fullStart = fc.checked; keep(); };
+          fl.appendChild(fc); fl.appendChild(el('span', '', '중간에 와도 한 달 금액 다 받기')); box.appendChild(fl);
+        }
       });
       var own = ownAmt(s), al = el('label', 'sub', '이번 달 수강료(원) — 표와 다를 때만 적어요'), ai = el('input'); ai.type = 'number'; ai.min = 0; ai.inputMode = 'numeric'; ai.value = own === undefined ? '' : own;
       var kl = el('label', 'chk'), kc = el('input'); kc.type = 'checkbox'; kc.checked = i.amount !== undefined && m.amount === undefined;
@@ -575,7 +580,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
     if (m.paid){
       box.appendChild(el('p', 'line1', md(paidDay(m)) + ' · ' + (m.method || '받은 방법 안 적음') + (isCash(m) ? (m.receipt ? ' · 현금영수증 발급함' : ' · 현금영수증 아직') : '')));
       if (m.got !== undefined) box.appendChild(el('p', short(m) ? 'warn' : 'line1', '받은 금액 ' + won(got(m)) + (short(m) ? ' · ' + won(short(m)) + ' 덜 받음' : '')));
-      if (short(m) && !settled()[m.id]) box.appendChild(btn('btn full', '남은 ' + won(short(m)) + ' 받았어요', function(){ delete m.got; keepMonth(); }));
+      if (short(m) && !settled()[m.id]) box.appendChild(btn('btn full', '남은 ' + won(short(m)) + ' 받았어요', function(){ var rest = short(m); delete m.got; if (isCash(m) && m.receipt){ m.receipt = false; alert('남은 ' + won(rest) + '도 현금영수증을 끊은 뒤 "발급했어요"를 눌러 주세요.'); } keepMonth(); }));
       if (!m.method){
         var ws = el('div', 'ways');
         WAYS.forEach(function(w){ ws.appendChild(btn('btn line', w, function(){ m.method = w; keepMonth(); })); });
