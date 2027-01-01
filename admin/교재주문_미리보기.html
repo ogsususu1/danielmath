@@ -471,6 +471,18 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     for (var i = l.indexOf(b) + 1; i < l.length; i++) if (!st[l[i].n]) return l[i].n;
     return '';
   }
+  /* 날짜: 'YYYY-MM-DD'. 예전에 넣은 책은 받은 시각(at)을 시작한 날로 봐요 */
+  function day(v){
+    var t = v ? new Date(v) : new Date();
+    function two(n){ return (n < 10 ? '0' : '') + n; }
+    return isNaN(t.getTime()) ? '' : t.getFullYear() + '-' + two(t.getMonth() + 1) + '-' + two(t.getDate());
+  }
+  function started(m){ return m ? m.from || (m.state === 'now' && m.at ? day(m.at) : '') : ''; }
+  function short(v){
+    var p = String(v || '').split('-');
+    if (p.length !== 3) return '';
+    return (+p[0] === new Date().getFullYear() ? '' : p[0].slice(2) + '.') + (+p[1]) + (+p[0] === new Date().getFullYear() ? '/' : '.') + (+p[2]);
+  }
   /* o = {mine, records, ui, pct(name), onTap(name), foot(name, next), start(next)} */
   function road(box, o){
     var st = states(o.mine, o.records), ui = o.ui || {}, cols = [];
@@ -486,13 +498,25 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     });
     box.textContent = '';
     if (!cols.length) return false;
+    cols.forEach(function(c, i){
+      var dates = c.done.concat(c.now).map(function(n){
+        var m = (o.mine || []).filter(function(x){ return x.book === n; })[0];
+        return m ? started(m) || m.to || '' : '';
+      }).filter(Boolean).sort();
+      c.since = dates[0] || '9999'; c.i = i;
+    });
+    cols.sort(function(a, b){ return a.since === b.since ? a.i - b.i : a.since < b.since ? -1 : 1; });
     var wrap = el('div', 'dmroad'), anyDone = cols.some(function(c){ return c.done.length; });
     wrap.style.gridTemplateColumns = 'repeat(' + cols.length + ', minmax(0, ' + (cols.length < 3 ? '150px' : '1fr') + '))';
+    function info(n){ return (o.mine || []).filter(function(x){ return x.book === n; })[0]; }
+    function startLine(n){ var v = n ? started(info(n)) : ''; return el('span', 'dmwhen', v ? short(v) + ' 시작' : '\u00a0'); }
     function item(n, cls, text){
       var e = el(o.onTap ? 'button' : 'div', 'dmit ' + cls);
       if (o.onTap){ e.type = 'button'; e.onclick = function(){ o.onTap(n); }; }
       e.setAttribute('data-book', n); e.appendChild(cover(n));
       e.appendChild(el('span', 'dmlb', text || label(n)));
+      if (cls !== 'cur'){ var m = info(n); e.appendChild(el('span', 'dmwhen', m && m.to && st[n] && st[n].s === 'done' ? short(m.to) + ' 끝' : '\u00a0')); }
+      e.insertBefore(startLine(n), e.firstChild);
       return e;
     }
     function arrow(){ return el('div', 'dmar'); }
@@ -505,7 +529,7 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
         else {
           var text = c.k === 'd' ? map[c.done[0]].v + '~' + map[last].v : c.done.length + '권 끝냄';
           var pile = el('button', 'dmit past pile'); pile.type = 'button';
-          pile.appendChild(cover(last)); pile.appendChild(el('span', 'dmlb', text));
+          pile.appendChild(startLine(c.done[0])); pile.appendChild(cover(last)); pile.appendChild(el('span', 'dmlb', text)); pile.appendChild(el('span', 'dmwhen', '\u00a0'));
           pile.setAttribute('aria-label', c.t + ' 끝낸 책 ' + c.done.length + '권 펼쳐 보기');
           pile.onclick = function(){ ui.pile[c.k] = !ui.pile[c.k]; road(box, o); };
           if (ui.pile[c.k]){
@@ -515,7 +539,7 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
         }
         col.appendChild(arrow());
       } else if (anyDone){
-        var gap = el('div', 'dmit past gap'); gap.appendChild(el('span', 'dmcv')); gap.appendChild(el('span', 'dmlb', '-')); col.appendChild(gap);
+        var gap = el('div', 'dmit past gap'); gap.appendChild(el('span', 'dmwhen', '\u00a0')); gap.appendChild(el('span', 'dmcv')); gap.appendChild(el('span', 'dmlb', '-')); gap.appendChild(el('span', 'dmwhen', '\u00a0')); col.appendChild(gap);
         col.appendChild(arrow());
       }
       c.now.forEach(function(n){
@@ -575,7 +599,7 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     + '.dmcol h4{margin:0 0 10px;font-size:15px;width:100%;text-align:center;border-bottom:1px solid #13223f;padding-bottom:4px}'
     + '.dmit{display:block;font:inherit;background:none;border:0;padding:0;color:#13223f;text-align:center;min-width:0}button.dmit{cursor:pointer}'
     + '.dmit .dmlb{display:block;font-size:12px;font-weight:700;line-height:1.4;margin-top:4px;word-break:keep-all}'
-    + '.dmit.past,.dmit.wait{width:100%}.dmit.past .dmcv,.dmit.wait .dmcv{width:58%;margin:0 auto}.dmit.past .dmcv{position:relative}'
+    + '.dmit.past,.dmit.wait{width:100%}.dmit.past .dmcv,.dmit.wait .dmcv{width:58%;margin:0 auto}.dmit.past .dmcv{margin-top:8px}.dmit.past .dmcv{position:relative}'
     + '.dmit.past .dmcv::after{content:"\u2713";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;line-height:28px;border-radius:50%;background:#13223f;color:#fff;font-size:16px;font-weight:700}'
     + '.dmit.past img{opacity:.55}.dmit.pile .dmcv{box-shadow:4px -4px 0 -1px #cfc8b8,8px -8px 0 -1px #e3ddd0}.dmit.past{margin-top:8px}'
     + '.dmit.past.gap{visibility:hidden}.dmit.past+.dmit.past{margin-top:6px}'
@@ -585,10 +609,11 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     + '.dmbar{width:100%;height:7px;background:#eeeade;border-radius:4px;overflow:hidden;margin-top:3px}.dmbar i{display:block;height:100%;background:#b8975a}'
     + '.dmfoot{display:block;width:100%;margin:8px 0 2px;font:inherit;font-size:12px;line-height:1.5;color:#13223f;background:#fff;border:1px solid #13223f;border-radius:4px;padding:6px 2px;cursor:pointer;word-break:keep-all}'
     + '.dmfoot b{display:block;font-size:11px}.dmfoot{letter-spacing:-.6px;font-size:10.5px}.dmpc{font-size:11px;color:#7a5c1f;font-weight:700;line-height:1.4}.dmit .dmlb{white-space:nowrap;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dmit{max-width:100%}'
+    + '.dmwhen{display:block;font-size:11px;color:#68718a;line-height:1.4;white-space:nowrap}'
     + '.dmshut{font:inherit;font-size:12px;color:#68718a;background:none;border:0;text-decoration:underline;cursor:pointer;margin-top:4px}';
   var s = el('style'); s.textContent = css; document.head.appendChild(s);
 
-  window.DM = {list:LIST, map:map, states:states, nowNames:nowNames, next:next, cover:cover, tile:tile, shelf:shelf, road:road, label:label};
+  window.DM = {list:LIST, map:map, states:states, nowNames:nowNames, next:next, cover:cover, tile:tile, shelf:shelf, road:road, label:label, day:day, started:started};
 })();
 </script>
 <script>
