@@ -741,12 +741,12 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
       var d = el('details', 'dmgr'), h = el('summary', '', g.k);
       var done = g.l.filter(function(b){ return st[b.n] && st[b.n].s === 'done'; }).length;
       var doing = g.l.some(function(b){ return st[b.n] && st[b.n].s === 'now'; });
-      h.appendChild(el('small', '', g.l.length + '권 중 ' + done + '권 끝냄'));
+      h.appendChild(el('small', '', o.plain ? g.l.length + '권' : g.l.length + '권 중 ' + done + '권 끝냄'));
       d.appendChild(h);
       var row = el('div', 'dmrow' + (ui.tab === 'g' ? ' five' : ''));
-      g.l.forEach(function(b){ row.appendChild(tile(b.n, st[b.n], o.onTap)); });
+      g.l.forEach(function(b){ var one = tile(b.n, st[b.n], o.onTap); if (o.plain) one.setAttribute('aria-label', b.n); row.appendChild(one); });
       d.appendChild(row);
-      d.open = ui.open[g.k] !== undefined ? ui.open[g.k] : (doing || !g.g || g.g === o.grade);
+      d.open = ui.open[g.k] !== undefined ? ui.open[g.k] : (o.plain || doing || !g.g || g.g === o.grade);
       d.addEventListener('toggle', function(){ ui.open[g.k] = d.open; });
       box.appendChild(d);
     });
