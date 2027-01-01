@@ -348,6 +348,9 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 .bkalert .bktx{flex:1;min-width:0}
 .bkalert .line-row{flex-wrap:wrap;margin-top:8px}
 .gvrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin:8px 0 14px}
+.bkadd{float:right}
+.bkaddtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.bkaddstate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .bksheet{background:#f5f4ef;border:1px solid #13223f;border-radius:6px;padding:14px;margin:10px 0;text-align:center}
 .bksheet .dmcv{width:90px;margin:0 auto 8px}
 .bksheet button{margin:4px}
@@ -1005,6 +1008,8 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
   function booksCard(s){
     var c = card('교재 책장', 'BOOKS'), body = el('div'); c.appendChild(body);
     if (!ledgerOn()){ body.appendChild(el('p', 'hint', '인터넷 장부를 연결하면 책장이 보여요. (오른쪽 위 ⚙ 설정)')); return; }
+    var add = btn('btn sm bkadd', '+ 교재 추가', null); add.disabled = true;
+    c.insertBefore(add, c.firstChild); body.addBtn = add;
     body.appendChild(el('p', 'hint', '불러오는 중…'));
     if (bookUi.who !== s.name) bookUi = {who:s.name, shelf:{}, pick:'', mark:false};
     Promise.all([bookChain.then(function(){ return call({action:'list', collection:'mybooks'}); }), call({action:'list', collection:'records', who:s.name})]).then(function(res){
@@ -1036,6 +1041,8 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       bookUi.pick = book; redraw();
       var sh = body.querySelector('.bksheet'); if (sh) sh.scrollIntoView({block:'center'});
     }
+    body.addBtn.disabled = false;
+    body.addBtn.onclick = function(){ openAdd(s, records, body.parentNode, redraw); };
     body.textContent = '';
     var names = Object.keys(st), nDone = names.filter(function(n){ return st[n].s === 'done'; }).length;
     body.appendChild(el('p', '', '지금 푸는 책 ' + (names.length - nDone) + '권 · 끝낸 책 ' + nDone + '권'));
@@ -1075,10 +1082,54 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     }
     var shelfBox = el('div'); body.appendChild(shelfBox);
     DM.shelf(shelfBox, {mine:mine, records:records, grade:s.grade, ui:bookUi.shelf, onTap:tap});
-    var ow = el('div', 'line-row'), inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = '목록에 없는 책 이름'; inp.setAttribute('aria-label', '목록에 없는 책 이름');
-    ow.appendChild(inp);
-    ow.appendChild(btn('btn line sm', '이 책 주기', function(){ var v = inp.value.replace(/\s+/g, ' ').trim(); if (v) give(v, 'now', '「' + v + '」 을 줬어요'); }));
-    body.appendChild(ow);
+  }
+
+  /* ───── '+ 교재 추가' 창: 책을 찾아 눌러서 넣거나, 목록에 없는 책은 이름을 적어 넣어요 ───── */
+  function openAdd(s, records, host, after){
+    var back = el('div', 'modal'), box = el('div', 'card'), top = el('div', 'bkaddtop'), ui = {}, want = 'now';
+    function close(){ host.removeChild(back); after(); }
+    top.appendChild(el('h3', '', s.name + ' · 교재 추가'));
+    top.appendChild(btn('btn line sm', '닫기', close));
+    var q = el('input'); q.type = 'text'; q.maxLength = 40; q.placeholder = '책 이름 찾기 또는 새 책 이름'; q.setAttribute('aria-label', '책 이름');
+    var pick = el('div', 'bkaddstate'), said = el('p', 'ok'), area = el('div');
+    said.setAttribute('role', 'status');
+    var bNow = btn('btn', '지금 공부할 책', function(){ setWant('now'); }), bDone = btn('btn line', '끝낸 책', function(){ setWant('done'); });
+    pick.appendChild(bNow); pick.appendChild(bDone);
+    function setWant(v){ want = v; bNow.className = v === 'now' ? 'btn' : 'btn line'; bDone.className = v === 'done' ? 'btn' : 'btn line'; said.textContent = ''; }
+    function put(name){
+      var old = DM.states(myOf(s.name), records)[name];
+      if (old && old.s === want){ said.textContent = '「' + name + '」 은 이미 책장에 있어요.'; return; }
+      said.textContent = '저장하는 중…';
+      saveMy(entry(s.name, name, want), function(ok){
+        if (!back.isConnected) return after();
+        said.textContent = ok ? '「' + name + '」 넣었어요 ✓' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+        draw();
+      });
+      draw();
+    }
+    function draw(){
+      var mine = myOf(s.name), st = DM.states(mine, records), v = q.value.replace(/\s+/g, ' ').trim(), key = v.replace(/ /g, '').toLowerCase();
+      area.textContent = '';
+      if (!key){
+        var shelf = el('div'); area.appendChild(shelf);
+        DM.shelf(shelf, {mine:mine, records:records, grade:s.grade, ui:ui, onTap:put});
+        return;
+      }
+      var same = false, row = el('div', 'dmrow');
+      DM.list.forEach(function(b){
+        var n = b.n.replace(/ /g, '').toLowerCase();
+        if (n.indexOf(key) < 0) return;
+        if (n === key) same = true;
+        var t = DM.tile(b.n, st[b.n], put); t.querySelector('em').textContent = b.n; row.appendChild(t);
+      });
+      area.appendChild(row);
+      if (!same) area.appendChild(btn('btn line', '+ 「' + v + '」 새 책으로 넣기', function(){ put(v); }));
+    }
+    q.oninput = function(){ said.textContent = ''; draw(); };
+    box.appendChild(top); box.appendChild(q); box.appendChild(pick); box.appendChild(said); box.appendChild(area);
+    back.appendChild(box); back.onclick = function(e){ if (e.target === back) close(); };
+    host.appendChild(back);
+    draw();
   }
 
   /* ───── 학생이 올린 점수·상장 (인터넷 장부) ───── */
