@@ -105,6 +105,28 @@ body:not(:has(#panel:not([hidden]),#page:not([hidden]))) .hacts a.gold,body:not(
 body:has(#panel:not([hidden])) .bar .t .t-in,body:has(#page:not([hidden])) .bar .t .t-in{display:inline}
 body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar .t .t-out{display:none}
 </style>
+<style id="sideMenuCss">
+.menuBtn{display:none;flex:none;width:44px;height:44px;align-items:center;justify-content:center;background:none;border:1px solid rgba(255,255,255,.4);border-radius:4px;cursor:pointer;padding:0}
+.menuBtn i,.menuBtn i::before,.menuBtn i::after{display:block;width:20px;height:2px;background:#fff;content:''}
+.menuBtn i{position:relative}
+.menuBtn i::before{position:absolute;top:-6px}
+.menuBtn i::after{position:absolute;top:6px}
+body:has(#panel:not([hidden]),#page:not([hidden])) .menuBtn{display:flex}
+header nav.tabs{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(280px,82vw);margin:0;max-width:none;flex-direction:column;flex-wrap:nowrap;gap:0;overflow:auto;background:#13223f;box-shadow:8px 0 30px rgba(0,0,0,.35);padding:12px 0 24px;transform:translateX(-105%);visibility:hidden;transition:transform .22s,visibility .22s}
+body.menuOpen header nav.tabs{transform:none;visibility:visible}
+header nav.tabs .menuHead{display:flex;align-items:center;justify-content:space-between;padding:0 12px 10px 20px;font-family:'Noto Serif KR',serif;font-weight:700;font-size:18px;color:#fff;border-bottom:1px solid rgba(255,255,255,.18)}
+.menuHead button{font:inherit;font-size:26px;line-height:1;width:44px;height:44px;color:#fff;background:none;border:0;cursor:pointer}
+header nav.tabs a{flex:none;min-width:0;text-align:left;font-size:17px;color:#fff;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);border-left:3px solid transparent;border-radius:0;padding:15px 18px}
+header nav.tabs a.on{background:rgba(255,255,255,.08);border-left-color:#b8975a;color:#e3c68a;font-weight:700}
+.menuShade{position:fixed;inset:0;z-index:40;background:rgba(10,18,34,.55);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+body.menuOpen .menuShade{opacity:1;visibility:visible}
+body.menuOpen{overflow:hidden}
+header .bar .t{white-space:nowrap}
+header .bar{flex-wrap:wrap}
+header .bar .hacts{flex-wrap:nowrap;margin-left:auto;display:flex;gap:6px}
+header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
+@media print{.menuBtn,.menuShade,header nav.tabs{display:none!important}}
+</style>
 </head>
 <body>
 <div class="demo">미리보기 화면입니다. 이름과 기록은 예시입니다. (원장님만 쓰는 화면이에요)</div>
@@ -294,6 +316,25 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
   };
   $('bossPw').onkeydown = function(e){ if (e.key === 'Enter') $('lockBtn').click(); };
   if (sessionStorage.getItem('bossOk') === '1' || sessionStorage.getItem('adminOk') === '1') open();
+})();
+</script>
+<script id="sideMenuJs">
+(function(){
+  var bar = document.querySelector('header .bar'), nav = document.querySelector('header nav.tabs');
+  if (!bar || !nav) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'menuBtn'; btn.setAttribute('aria-label', '메뉴 열기'); btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = '<i></i>';
+  bar.insertBefore(btn, bar.firstChild);
+  var head = document.createElement('div');
+  head.className = 'menuHead'; head.innerHTML = '<span>메뉴</span><button type="button" aria-label="메뉴 닫기">×</button>';
+  nav.insertBefore(head, nav.firstChild);
+  var shade = document.createElement('div'); shade.className = 'menuShade'; document.body.appendChild(shade);
+  function set(open){ document.body.classList.toggle('menuOpen', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.onclick = function(){ set(true); };
+  head.querySelector('button').onclick = shade.onclick = function(){ set(false); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') set(false); });
+  nav.addEventListener('click', function(e){ if (e.target.closest('a')) set(false); });
+  addEventListener('pageshow', function(){ set(false); });
 })();
 </script>
 </body>
