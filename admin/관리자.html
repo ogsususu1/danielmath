@@ -208,6 +208,15 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       <p class="err" id="ldErr" role="alert"></p>
     </details>
     <details class="card">
+      <summary><span class="en">IPAD</span><br><h2>📱 학원 아이패드</h2></summary>
+      <p class="hint">아이패드 한 대에 한 번만 연결하면 돼요.</p>
+      <div class="line-row" style="flex-wrap:wrap">
+        <button type="button" class="btn" id="padCode">아이패드 연결 번호</button>
+        <button type="button" class="btn line" id="padReset">아이패드 연결 끊기</button>
+      </div>
+      <p class="hint" id="padMsg" role="status"></p>
+    </details>
+    <details class="card">
       <summary><span class="en">BACKUP</span><br><h2>백업과 불러오기</h2></summary>
       <p class="hint">학생 명단을 파일로 저장해 두거나, 저장해 둔 파일을 다시 불러오는 곳이에요. 컴퓨터를 바꾸거나 브라우저 기록을 지우기 전에는 꼭 저장해 두세요.</p>
       <div class="row">
@@ -241,17 +250,15 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
       <div class="line-row"><button type="button" class="btn" id="exAdd">시험기간 넣기</button><span class="ok" id="exMsg"></span></div>
     </div>
     <div class="card" id="attCard" hidden>
-      <div class="en">ATTENDANCE</div>
-      <h2>오늘 출결</h2>
+      <div class="atthead">
+        <div><div class="en">ATTENDANCE</div><h2>오늘 출결</h2></div>
+        <button type="button" class="btn line sm" id="attOff">오늘은 쉬는 날</button>
+      </div>
       <p class="hint" id="attSum"></p>
       <div id="attList"></div>
-      <div class="line-row" style="flex-wrap:wrap">
-        <button type="button" class="btn line sm" id="attReload">새로 고침</button>
-        <button type="button" class="btn line sm" id="attOff">오늘은 쉬는 날</button>
-        <a class="btn line sm" href="../check/" target="_blank" rel="noopener" id="attKiosk">'왔어요' 화면 열기</a>
-        <button type="button" class="btn line sm" id="padCode">아이패드 연결 번호</button>
-        <button type="button" class="btn line sm" id="padReset">아이패드 연결 끊기</button>
-        <p class="hint" id="padMsg" role="status" style="width:100%"></p>
+      <div class="attfoot">
+        <button type="button" class="tlink" id="attReload">새로 고침</button>
+        <a class="tlink" href="../check/" target="_blank" rel="noopener" id="attKiosk">'왔어요' 화면 열기</a>
       </div>
     </div>
       <div class="card">
@@ -311,12 +318,18 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 .nbtn.done::after{content:' ✓';color:#2f7d4f}
 .exalert{background:#fff;border:1px solid #b8975a;border-left:5px solid #b8975a;border-radius:6px;padding:14px;margin-bottom:12px}
 .exalert.over{border-color:#a8322a;border-left-color:#a8322a;background:#fbeeec}
-.attrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #ddd8cc;padding:10px 0}
-.attrow .who{flex:1;min-width:140px}
-.attrow .who b{margin-right:8px}
-.attrow.late{background:#fbeeec;border-left:5px solid #a8322a;padding-left:10px}
-.attrow .btn,.attrow a.btn{text-decoration:none}
-#attKiosk{text-decoration:none}
+.attrow{display:flex;gap:10px;align-items:center;border-top:1px solid #ddd8cc;padding:12px 0}
+.attrow .who{flex:1;min-width:0;line-height:1.5}
+.attrow .who b{display:block;font-size:18px}
+.attrow .who span{display:block;font-size:14px;color:#667085}
+.attrow.late .who b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#a8322a;margin-right:7px;vertical-align:middle}
+.attrow.late .who span{color:#a8322a;font-weight:700}
+.attbtns{display:flex;gap:6px;flex:none}
+.attbtns .btn{font-size:15px;padding:8px 12px;text-decoration:none;white-space:nowrap}
+.atthead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.atthead .btn{flex:none;font-size:14px;padding:7px 11px}
+.attfoot{display:flex;justify-content:flex-end;gap:18px;border-top:1px solid #ddd8cc;padding-top:10px}
+.attfoot .tlink{font:inherit;font-size:14px;color:#667085;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .bkalert{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #b8975a;border-left:6px solid #b8975a;border-radius:4px;padding:12px;margin-bottom:10px}
 .bkalert .dmcv{width:62px;flex:none}
 .bkalert .bktx{flex:1;min-width:0}
@@ -640,18 +653,43 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     if (waiting.length) fold('대기', waiting, true);
     search(false);
   }
+  /* 글자를 자음·모음으로 풀어서 비교: 'ㅎ', '호', '홍' 모두 '홍○○' 를 찾아요 */
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  var JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'];
+  var JONG = ['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function split(s, firstOnly){
+    return s.replace(/\s+/g, '').split('').map(function(ch){
+      var c = ch.charCodeAt(0) - 0xAC00;
+      if (c < 0 || c > 11171) return ch;
+      var a = CHO[Math.floor(c / 588)];
+      return firstOnly ? a : a + JUNG[Math.floor(c % 588 / 28)] + JONG[c % 28];
+    }).join('');
+  }
+  /* 'ㄱ' → 첫소리에 ㄱ 이 있는 이름, '구' → '구' 가 들어간 이름 (아이패드 화면과 같은 방식) */
+  function findNames(list, q){
+    function nm(s){ return s.name.replace(/\s+/g, ''); }
+    if (/^[ㄱ-ㅎ]+$/.test(q)) return list.filter(function(s){ return split(nm(s), true).indexOf(q) >= 0; });
+    var exact = list.filter(function(s){ return nm(s).indexOf(q) >= 0; });
+    if (exact.length) return exact;
+    var sq = split(q);
+    return list.filter(function(s){
+      var n = nm(s);
+      for (var i = 0; i < n.length; i++) if (split(n.slice(i)).indexOf(sq) === 0) return true;
+      return false;
+    });
+  }
   /* 이름 검색: 똑같은 이름을 다 치면 바로 그 학생이 열려요 */
   function search(jump){
     var q = $('stSearch').value.trim().replace(/\s+/g, ''), box = $('found');
     box.textContent = '';
     if (!q) return;
-    var hit = students.filter(function(s){ return s.name.replace(/\s+/g, '').indexOf(q) >= 0; }).sort(byName);
+    var hit = findNames(students, q).sort(byName);
     hit.forEach(function(s){ box.appendChild(nameBtn(s, true)); });
     if (!hit.length) box.appendChild(el('p', 'hint', '그런 이름의 학생이 없어요.'));
     var same = hit.filter(function(s){ return s.name.replace(/\s+/g, '') === q; });
     if (jump && same.length === 1 && hit.length === 1) showStudent(same[0].id);
   }
-  $('stSearch').addEventListener('input', function(e){ if (!e.isComposing) search(true); });
+  $('stSearch').addEventListener('input', function(e){ search(!e.isComposing); });   // 한 글자를 치는 중에도 바로 보여 줘요
   $('stSearch').addEventListener('compositionend', function(){ search(true); });
   $('stSearch').addEventListener('keydown', function(e){
     if (e.key !== 'Enter' || e.isComposing) return;
@@ -809,30 +847,37 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     var box = $('attList');
     box.textContent = '';
     var came = j.list.filter(function(x){ return x.inAt; }).length, late = j.list.filter(function(x){ return x.late; }).length;
-    $('attSum').textContent = j.off ? '오늘은 쉬는 날로 해 두었어요. 지각 알림이 가지 않아요.'
+    $('attSum').textContent = j.off ? '오늘은 쉬는 날이에요. 지각 알림이 가지 않아요.'
       : !j.list.length ? "오늘 올 학생이 없어요. 학생 정보에서 '오는 요일'을 눌러 주면 여기에 나와요."
-      : '왔어요 ' + came + '명 · 30분 넘게 안 옴 ' + late + '명 · 모두 ' + j.list.length + '명' + (j.linked ? '' : ' (텔레그램 알림은 아직 연결 전)');
+      : '왔어요 ' + came + ' / ' + j.list.length + '명' + (late ? ' · 늦음 ' + late + '명' : '') + (j.linked ? '' : ' · 텔레그램 연결 전');
     $('attOff').textContent = j.off ? '쉬는 날 취소' : '오늘은 쉬는 날';
-    $('attOff').onclick = function(){ attendance({action:'attendSet', set:j.off ? 'on' : 'off'}); };
+    $('attOff').onclick = function(){
+      if (confirm(j.off ? '쉬는 날을 취소할까요?' : '학원 전체를 오늘 쉬는 날로 할까요? 모든 학생의 지각 알림이 꺼져요.')) attendance({action:'attendSet', set:j.off ? 'on' : 'off'});
+    };
+    function md(d){ return (+d.slice(5, 7)) + '/' + (+d.slice(8)); }
     j.list.slice().sort(function(a, b){ return (b.late ? 1 : 0) - (a.late ? 1 : 0); }).forEach(function(x){
-      var row = el('div', 'attrow' + (x.late ? ' late' : '')), who = el('div', 'who');
+      var row = el('div', 'attrow' + (x.late ? ' late' : '')), who = el('div', 'who'), acts = el('div', 'attbtns');
       who.appendChild(el('b', '', x.name));
-      who.appendChild(el('span', '', x.absent ? '결석' : x.outAt ? (x.inAt || '-') + ' 와서 ' + x.outAt + ' 하원' : x.inAt ? x.inAt + ' 도착' : (x.late ? '아직 안 왔어요' : '아직') + (x.adapting ? (x.from ? ' (적응 기간 · ' + (+x.from.slice(5, 7)) + '월 ' + (+x.from.slice(8)) + '일부터 알림)' : ' (적응 기간)') : x.exp ? ' (' + x.exp + '쯤)' : '')));
+      who.appendChild(el('span', '', x.absent ? '결석' : x.outAt ? (x.inAt || '-') + ' 와서 ' + x.outAt + ' 하원' : x.inAt ? x.inAt + ' 도착'
+        : x.adapting ? '적응 기간' + (x.from ? ' (' + md(x.from) + '부터 알림)' : '') : (x.late ? '늦어요' : '아직') + (x.exp ? ' · ' + x.exp + '쯤' : '')));
       row.appendChild(who);
       function set(v){ return function(){ attendance({action:'attendSet', target:x.name, set:v}); }; }
       if (!x.inAt && !x.absent){
         var num = String(x.tel || x.parentTel || '').replace(/\D/g, '');
         if (x.late && num){
-          var sms = el('a', 'btn sm', '문자 보내기' + (x.tel ? '' : ' (학부모)'));
+          var sms = el('a', 'btn sm', x.tel ? '문자' : '학부모 문자');
           sms.href = 'sms:' + num + '?&body=' + encodeURIComponent(x.tel ? x.name + ' 학생, 다니엘 수학이에요. 어디쯤이에요?' : '안녕하세요, 다니엘 수학입니다. ' + x.name + ' 학생이 아직 학원에 오지 않아 연락드립니다.');
-          row.appendChild(sms);
+          acts.appendChild(sms);
         }
-        row.appendChild(btn('btn line sm', '왔어요', set('came')));
-        row.appendChild(btn('btn line sm', '오늘 결석', set('absent')));
-      } else if (x.absent || !x.outAt) row.appendChild(btn('btn line sm', '취소', function(){ if (confirm(x.name + ' 학생의 오늘 출결 표시를 지울까요?')) set('clear')(); }));
+        acts.appendChild(btn('btn line sm', '왔어요', set('came')));
+        acts.appendChild(btn('btn line sm', '결석', set('absent')));
+      } else if (x.absent || !x.outAt) acts.appendChild(btn('btn line sm', '취소', function(){ if (confirm(x.name + ' 학생의 오늘 출결 표시를 지울까요?')) set('clear')(); }));
+      row.appendChild(acts);
       box.appendChild(row);
     });
   }
+  $('attReload').onclick = function(){ attendance(); };
+  setInterval(function(){ if (authed() && !document.hidden && !$('findView').hidden) attendance(); }, 120000);
   $('findView').appendChild($('csCard')); $('findView').appendChild($('exCard'));   // 학생 찾기가 먼저 보이게
   $('padCode').onclick = function(){
     $('padMsg').textContent = '번호를 만드는 중…';
@@ -843,8 +888,6 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     if (!confirm('연결된 아이패드를 모두 끊을까요? 다시 쓰려면 번호를 새로 넣어야 해요.')) return;
     call({action:'padReset'}).then(function(){ $('padMsg').textContent = '연결을 끊었어요 ✓'; }).catch(function(e){ $('padMsg').textContent = '끊지 못했어요. ' + (e && e.message || e); });
   };
-  $('attReload').onclick = function(){ attendance(); };
-  setInterval(function(){ if (authed() && !document.hidden && !$('findView').hidden) attendance(); }, 120000);
 
   /* ───── 교재 책장 ───── */
   var allMy = [], bookChain = Promise.resolve(), bookUi = {};
