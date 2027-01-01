@@ -249,6 +249,9 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
         <button type="button" class="btn line sm" id="attReload">새로 고침</button>
         <button type="button" class="btn line sm" id="attOff">오늘은 쉬는 날</button>
         <a class="btn line sm" href="../check/" target="_blank" rel="noopener" id="attKiosk">'왔어요' 화면 열기</a>
+        <button type="button" class="btn line sm" id="padCode">아이패드 연결 번호</button>
+        <button type="button" class="btn line sm" id="padReset">아이패드 연결 끊기</button>
+        <p class="hint" id="padMsg" role="status" style="width:100%"></p>
       </div>
     </div>
       <div class="card">
@@ -831,6 +834,15 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
     });
   }
   $('findView').appendChild($('csCard')); $('findView').appendChild($('exCard'));   // 학생 찾기가 먼저 보이게
+  $('padCode').onclick = function(){
+    $('padMsg').textContent = '번호를 만드는 중…';
+    call({action:'padCode'}).then(function(j){ $('padMsg').textContent = '아이패드에서 danielmath.kr/pad 를 열고 이 번호를 눌러 주세요 → ' + j.code + ' (10분 동안)'; })
+      .catch(function(e){ $('padMsg').textContent = '만들지 못했어요. ' + (e && e.message || e); });
+  };
+  $('padReset').onclick = function(){
+    if (!confirm('연결된 아이패드를 모두 끊을까요? 다시 쓰려면 번호를 새로 넣어야 해요.')) return;
+    call({action:'padReset'}).then(function(){ $('padMsg').textContent = '연결을 끊었어요 ✓'; }).catch(function(e){ $('padMsg').textContent = '끊지 못했어요. ' + (e && e.message || e); });
+  };
   $('attReload').onclick = function(){ attendance(); };
   setInterval(function(){ if (authed() && !document.hidden && !$('findView').hidden) attendance(); }, 120000);
 
