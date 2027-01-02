@@ -163,24 +163,24 @@ header .tl{display:flex;align-items:center;gap:6px}header #gear{border:0;padding
 #back{border:0;background:none;color:#13223f;font:700 14px 'Noto Sans KR',sans-serif;padding:4px 6px;margin:-6px 0 4px -6px;cursor:pointer;display:block}
 .flow:empty{display:none}
 /* ── 업무 화면: 위쪽 줄 + 탭 + 넓은 표 ── */
-body{background:#f4f5f7;color:#191f28;font-size:15px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body{background:#f6f4ef;color:#191f28;font-size:15px;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 header{display:block;background:#fff;color:#191f28;border-bottom:1px solid #e5e8eb;padding:0;position:sticky;top:0;z-index:3}
 header .bar1{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 16px}
 header h1{font:700 18px 'Noto Sans KR',sans-serif;margin:0 auto 0 0;white-space:nowrap}
 header button,header #admBtn,header #gear{border:1px solid #e5e8eb;background:#fff;color:#333d4b;border-radius:8px;padding:0 12px;height:34px;font:500 13px 'Noto Sans KR',sans-serif;white-space:nowrap}
 header #gear{display:flex;align-items:center;gap:4px;border:0;padding:0 6px;color:#6b7684}header #gear svg{width:16px;height:16px}
-header #newBtn{background:#2563eb;border-color:#2563eb;color:#fff}
+header #newBtn{background:#13223f;border-color:#13223f;color:#fff}
 #tabs{max-width:1160px;margin:0 auto;display:flex;gap:2px;padding:0 8px;overflow-x:auto;scrollbar-width:none}
 header #tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;height:40px;padding:0 12px;color:#6b7684;font-size:14px}
-header #tabs button.on{color:#191f28;font-weight:700;border-bottom-color:#2563eb}
+header #tabs button.on{color:#191f28;font-weight:700;border-bottom-color:#13223f}
 #tabs i{font:700 11px/18px 'Noto Sans KR',sans-serif;font-style:normal;display:inline-block;min-width:18px;border-radius:9px;background:#eef2f7;color:#4e5968;margin-left:5px;padding:0 5px;text-align:center}
-#tabs .on i{background:#2563eb;color:#fff}
+#tabs .on i{background:#13223f;color:#fff}
 main{max-width:1160px;padding:16px 16px 90px}
 body:not(.adm) main{max-width:980px}
 h2,h2.page,h2.stu{font:700 17px 'Noto Sans KR',sans-serif;color:#191f28}h2.page{margin:0 0 10px}
 .card,.trk,details.box{border:1px solid #e5e8eb;border-radius:12px;box-shadow:none}
 input,select{border:1px solid #d1d6db;border-radius:8px}
-.btn{font:500 13px 'Noto Sans KR',sans-serif;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:8px;letter-spacing:0}
+.btn{font:500 13px 'Noto Sans KR',sans-serif;border:1px solid #13223f;background:#13223f;color:#fff;border-radius:8px;letter-spacing:0}
 .btn.line{background:#fff;color:#333d4b;border-color:#d1d6db}
 .btn.wide{font-size:15px}
 #back{color:#6b7684;font:500 13px 'Noto Sans KR',sans-serif;margin:-6px 0 8px -6px}
@@ -214,11 +214,11 @@ input,select{border:1px solid #d1d6db;border-radius:8px}
  .tr.th{display:grid;grid-template-areas:'img nm fee date pill act';background:#f9fafb;font-size:12px;color:#8b95a1;padding-top:8px;padding-bottom:8px}
  .tr.th .nm{grid-area:nm}.th .fee{grid-area:fee}.th .date{grid-area:date}.th .pill{grid-area:pill}.th .act{grid-area:act}}
 .pill{font:500 12px/20px 'Noto Sans KR',sans-serif;border-radius:6px;padding:0 7px;background:#f2f4f6;color:#4e5968;white-space:nowrap}
-.pill.order{background:#eaf1fe;color:#1d4ed8}.pill.ship{background:#f1ecfd;color:#5b35b5}.pill.send{background:#fff4e0;color:#9a6100}.pill.pay{background:#fdecec;color:#c53030}.pill.ok{background:#e6f6ee;color:#137a4b}
+.pill.order{background:#eceef3;color:#13223f}.pill.ship{background:#f1ecfd;color:#5b35b5}.pill.send{background:#fff4e0;color:#9a6100}.pill.pay{background:#fdecec;color:#c53030}.pill.ok{background:#e6f6ee;color:#137a4b}
 .more summary{font-size:12px;color:#8b95a1}
 #addBox{background:#fff;margin:0 0 14px}
-.steps li.done{border-color:#2563eb;color:#2563eb}.steps li.cur{border-color:#f59e0b;color:#b45309}.steps li{border-top-width:3px}
-.bar{height:6px}.bar i{background:#2563eb}
+.steps li.done{border-color:#13223f;color:#13223f}.steps li.cur{border-color:#f59e0b;color:#b45309}.steps li{border-top-width:3px}
+.bar{height:6px}.bar i{background:#13223f}
 .chip.ok{background:#e6f6ee;color:#137a4b}
 .x{background:#fff;color:#6b7684;border:1px solid #d1d6db;width:16px;height:16px;font-size:8px}
 #toast{background:#191f28;border-radius:12px}.modal>div,#done>div{border-radius:16px}.now{background:#191f28}
@@ -226,6 +226,22 @@ input,select{border:1px solid #d1d6db;border-radius:8px}
 @media (min-width:900px){#student:not(.hide){display:grid;grid-template-columns:420px minmax(0,1fr);gap:16px;align-items:start}#student>.card{margin:0}#sBooks>.card{margin:0}}
 @media (max-width:480px){header #tabs button{padding:0 8px;font-size:13px}#tabs i{margin-left:3px;min-width:16px}header .bar1{padding:8px 10px;gap:4px}header h1{font-size:16px}header button,header #admBtn{padding:0 8px;font-size:12px}header #gear span{display:none}}
 .tr.th .pill{background:none;padding:0;color:inherit;font-weight:400}
+/* 홈페이지와 같은 색: 남색 윗줄 + 황동색 */
+header{background:#13223f;color:#fff;border-bottom:0}
+header h1{color:#fff;font-family:'Noto Serif KR',serif}
+header button,header #admBtn{background:transparent;color:#fff;border-color:rgba(184,151,90,.6)}
+header #gear{color:#c9cfdd;background:transparent}
+header #newBtn{background:#b8975a;border-color:#b8975a;color:#13223f;font-weight:700}
+header #tabs button{color:#aab2c5}
+header #tabs button.on{color:#fff;border-bottom-color:#b8975a}
+#tabs i{background:rgba(255,255,255,.14);color:#fff}#tabs .on i{background:#b8975a;color:#13223f}
+.steps li.cur{border-color:#b8975a;color:#8a6a2c}#shelf em{background:#b8975a;color:#13223f}
+/* 일반 업무 화면처럼 좌우 끝까지 */
+header .bar1,#tabs,main,body:not(.adm) main{max-width:none}
+header .bar1{padding-left:24px;padding-right:24px}#tabs{padding:0 16px}main{padding-left:24px;padding-right:24px}
+@media (min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 260px}.tr{grid-template-columns:40px minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) minmax(90px,1fr) 176px}
+ #student:not(.hide){grid-template-columns:minmax(360px,1fr) minmax(0,1.6fr)}}
+@media (max-width:480px){header .bar1,main{padding-left:10px;padding-right:10px}#tabs{padding:0 2px}}
 </style>
 </head>
 <body>
