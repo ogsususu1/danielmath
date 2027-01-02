@@ -363,6 +363,7 @@ header #tabs button:not(.on) i{background:#13223f!important;color:#fff!important
 #admin #shelf strong{font-size:14px;color:#13223f;text-align:center;word-break:keep-all}#admin #shelf span{font-size:13px;color:#6b7684}
 #admin #shelf em{position:absolute;top:8px;right:8px;left:auto;width:auto;margin:0}#admin #shelf>small{grid-column:1/-1}
 .net{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#fff3cd;color:#5c4400;font-size:14px}
+body.loading #view,body.loading #newBtn,body.loading #findBox,body.loading #tabs,body.loading .side{pointer-events:none;opacity:.35}body.loading #view{display:none}
 @media (max-width:760px){header #tabs{gap:2px;padding-left:4px;padding-right:4px}header #tabs button{flex:1 1 0;min-width:0;font-size:12px;height:44px;flex-direction:column;gap:0}header #tabs i{margin:0}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -1395,7 +1396,7 @@ if(DEMO){
 if(!DEMO){(function(){
   var ls=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}};
   var U=ls('danielLedgerUrl')||'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
-  var saved={},ready=false,busy=false,writes=0,net=el('p','net hide');
+  var saved={},loading=false,ready=false,busy=false,writes=0,net=el('p','net hide');
   document.querySelector('main').insertBefore(net,document.querySelector('main').firstChild);
   var say=function(t){net.textContent=t;net.classList.toggle('hide',!t);};
   function call(body){
@@ -1429,8 +1430,9 @@ if(!DEMO){(function(){
   function pull(){
     if(!ls('danielLedgerKey')){say('원장님 열쇠가 필요해요. 선생님 화면 "학생 조회"의 ⚙ 설정에서 한 번만 넣어 주세요.');return;}
     if(ready&&(busy||changes().length||open_()))return;
-    var at_=writes;
+    var at_=writes;if(loading)return;loading=true;
     Promise.all([call({action:'list',collection:'students'}),call({action:'list',collection:'bookbox'})]).then(function(res){
+      loading=false;
       if(ready&&(writes!==at_||busy||changes().length||open_()))return;
       var g={};(res[0].items||[]).forEach(function(x){if(x&&x.name&&x.status!=='대기'&&x.status!=='대기-가족')g[x.name]=x.grade||'';});
       var items=res[1].items||[],before=JSON.stringify(saved),fresh={};
@@ -1442,18 +1444,20 @@ if(!DEMO){(function(){
       R.length=0;items.filter(function(x){return x.type==='r';}).forEach(function(x){R.push(copy(x));});
       STOCK=items.filter(function(x){return x.type==='k';}).map(copy);
       saved={};var m=now();Object.keys(m).forEach(function(id){saved[id]=JSON.stringify(m[id]);});
-      ready=true;hideToast();draw();
-    }).catch(function(e){say(/알 수 없는 칸/.test(e.message)?'구글 장부를 새 버전으로 바꾼 뒤에 쓸 수 있어요.':'불러오지 못했어요. '+e.message);});
+      ready=true;document.body.classList.remove('loading');hideToast();draw();
+    }).catch(function(e){loading=false;say(/잠금/.test(e.message)?'장부가 잠깐 바빠요. 잠시 뒤 저절로 다시 불러와요.':/알 수 없는 칸/.test(e.message)?'구글 장부를 새 버전으로 바꾼 뒤에 쓸 수 있어요.':'불러오지 못했어요. '+e.message);});
   }
   PW.admin='1009';
   $('out').textContent='나가기';$('out').onclick=function(){location.href='./';};
   var go=$('go').onclick;
-  $('go').onclick=function(){go();if(isAdm){try{sessionStorage.setItem('adminOk','1');}catch(e){}say('불러오는 중이에요…');ready=false;saved={};pull();}};
+  $('go').onclick=function(){go();if(isAdm){try{sessionStorage.setItem('adminOk','1');}catch(e){}say('불러오는 중이에요…');ready=false;saved={};document.body.classList.add('loading');pull();}};
   $('admBtn').onclick();
   var ok=false;try{ok=sessionStorage.getItem('adminOk')==='1'||sessionStorage.getItem('bossOk')==='1';}catch(e){}
   if(ok){$('pw').value=PW.admin;$('go').onclick();}
   setInterval(function(){if(isAdm)push();},1000);
-  setInterval(function(){if(isAdm&&!document.hidden)pull();},30000);
+  setInterval(function(){if(isAdm&&!document.hidden&&ready)pull();},30000);
+  /* 처음 읽기에 실패하면 읽힐 때까지 20초마다 다시 */
+  setInterval(function(){if(isAdm&&!ready)pull();},20000);
   document.addEventListener('visibilitychange',function(){if(isAdm&&!document.hidden)pull();});
   window.addEventListener('beforeunload',function(e){if(ready&&(busy||changes().length)){e.preventDefault();e.returnValue='';}});
 })();}
