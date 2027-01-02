@@ -1395,7 +1395,7 @@ if(DEMO){
 if(!DEMO){(function(){
   var ls=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}};
   var U=ls('danielLedgerUrl')||'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
-  var saved={},ready=false,busy=false,writes=0,net=el('p','net');
+  var saved={},ready=false,busy=false,writes=0,net=el('p','net hide');
   document.querySelector('main').insertBefore(net,document.querySelector('main').firstChild);
   var say=function(t){net.textContent=t;net.classList.toggle('hide',!t);};
   function call(body){
