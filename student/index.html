@@ -476,7 +476,9 @@ textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid va
         <div class="en">MY BOOKS</div>
         <h2>내 책</h2>
         <div id="myBooks"></div>
+        <div id="reqList"></div>
         <button type="button" class="btn" id="addBtn">+ 책 추가</button>
+        <button type="button" class="btn" id="reqBtn" style="margin-top:8px">🛒 새 책 신청하기</button>
         <button type="button" class="btn line" id="shelfBtn" style="margin-top:8px">📚 내 책장 보기</button>
         <div id="shelfBox" style="margin-top:14px" hidden></div>
       </div>
@@ -1026,7 +1028,8 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
     flush().then(function(ok){ setSync(ok ? 'ok' : 'bad'); });
   }
   function pullMine(){
-    return Promise.all([lcall({action:'list', collection:'records'}), lcall({action:'list', collection:'reqs'}), lcall({action:'list', collection:'catalog'}), lcall({action:'list', collection:'mybooks'}).catch(function(){ return {items:[]}; })]).then(function(r){
+    return Promise.all([lcall({action:'list', collection:'records'}), lcall({action:'list', collection:'reqs'}), lcall({action:'list', collection:'catalog'}), lcall({action:'list', collection:'mybooks'}).catch(function(){ return {items:[]}; }), lcall({action:'list', collection:'bookreq'}).catch(function(){ return {items:[]}; })]).then(function(r){
+      localStorage.setItem('danielPreviewMyReq', JSON.stringify(r[4].items || []));
       localStorage.setItem('danielPreviewMyBooks', JSON.stringify(r[3].items || []));
       localStorage.setItem(KEY, JSON.stringify(r[0].items || []));
       localStorage.setItem('danielPreviewBookReq', JSON.stringify(r[1].items || []));
@@ -1271,7 +1274,7 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
   function leave(){
     me = ''; curPw = ''; editId = null; picked = {}; mustChange = false; $('examAsk').hidden = true;
     $('setCover').hidden = true; $('imgCover').hidden = true;
-    if (LEDGER){ localStorage.removeItem(KEY); localStorage.removeItem('danielPreviewBookReq'); localStorage.removeItem('danielPreviewMyBooks'); }
+    if (LEDGER){ localStorage.removeItem(KEY); localStorage.removeItem('danielPreviewBookReq'); localStorage.removeItem('danielPreviewMyBooks'); localStorage.removeItem('danielPreviewMyReq'); }
     $('addCover').hidden = true; $('shelfBox').hidden = true; shelfUi = {};
     localStorage.removeItem(KEEPKEY);
     $('stKeep').checked = false;
@@ -1717,7 +1720,7 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
     });
     box.appendChild(row);
     var ab = el('button', 'btn line', '+ 책 추가'); ab.type = 'button'; ab.id = 'pickAdd';
-    ab.onclick = openAdd;
+    ab.onclick = function(){ openAdd(false); };
     box.appendChild(ab);
     drawOwn(box);
     var n = pickedNames().filter(hasPages).length;
@@ -2168,6 +2171,7 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
       }
     });
     if (!drawn) box.appendChild(el('p', 'hint', '아직 내 책이 없어요. "+ 책 추가"를 눌러 주세요.'));
+    drawReq();
     var done = Object.keys(st).filter(function(n){ return st[n].s === 'done'; }).length;
     $('shelfBtn').textContent = $('shelfBox').hidden ? '📚 내 책장 보기' + (done ? ' (끝낸 책 ' + done + '권)' : '') : '책장 접기';
     drawShelf();
@@ -2180,8 +2184,32 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
     }});
   }
   $('shelfBtn').onclick = function(){ $('shelfBox').hidden = !$('shelfBox').hidden; drawMine(); };
-  function openAdd(){ addUi = {step:'main', shelf:{}}; $('addCover').hidden = false; drawAdd(); }
-  $('addBtn').onclick = openAdd;
+  function openAdd(req){ addUi = {step:req === true ? 'find' : 'main', shelf:{}, req:req === true}; $('addCover').hidden = false; drawAdd(); }
+  $('addBtn').onclick = function(){ openAdd(false); };
+  $('reqBtn').onclick = function(){ openAdd(true); };
+  /* 새 책 신청: 선생님 '교재 관리' 의 주문 칸으로 가요 */
+  function reqAll(){ try { return JSON.parse(localStorage.getItem('danielPreviewMyReq')) || []; } catch(e){ return []; } }
+  function drawReq(){
+    var box = $('reqList'); box.textContent = '';
+    var list = reqAll().filter(function(x){ return x.who === me && (x.state === 'new' || Date.now() - new Date(x.at).getTime() < 14 * 86400000); });
+    list.sort(function(a, b){ return a.at < b.at ? 1 : -1; }).forEach(function(x){
+      var p = el('p', 'hint', '🛒 ' + x.book + ' · ' + (x.state === 'new' ? '신청했어요' : '선생님이 확인했어요'));
+      box.appendChild(p);
+    });
+  }
+  function requestBook(n){
+    $('addCover').hidden = true;
+    if (reqAll().some(function(x){ return x.who === me && x.state === 'new' && x.book === n; })){ toast('이미 신청한 책이에요'); return; }
+    var item = {id:me + '|' + Date.now(), who:me, book:n, state:'new', at:new Date().toISOString()};
+    localStorage.setItem('danielPreviewMyReq', JSON.stringify(reqAll().concat([item])));
+    if (LEDGER){
+      enqueue({action:'put', c:'bookreq', item:item});
+      setSync('wait');
+      flush().then(function(ok){ setSync(ok ? 'ok' : 'bad'); });
+    }
+    drawReq();
+    toast('신청했어요');
+  }
   $('addX').onclick = function(){ $('addCover').hidden = true; };
   function chooseBook(n){
     var st = DM.states(myList(), myRecords())[n];
@@ -2207,6 +2235,7 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
   function drawAdd(){
     var box = $('addBody');
     box.textContent = '';
+    if (addUi.req && addUi.step === 'have') addUi.step = 'ask';
     if (addUi.step === 'ask' || addUi.step === 'have'){
       var one = el('div', 'one'); one.appendChild(DM.cover(addUi.pick)); box.appendChild(one);
       box.appendChild(el('strong', '', addUi.pick));
@@ -2215,8 +2244,8 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
         box.appendChild(addButton('돌아가기', 'btn', function(){ addUi.step = addUi.from; drawAdd(); }));
         return;
       }
-      box.appendChild(el('p', 'hint', '이 책을 추가할까요? 선생님께 바로 알려져요.'));
-      box.appendChild(addButton('네, 추가해요', 'btn', function(){ saveBook(addUi.pick); }));
+      box.appendChild(el('p', 'hint', addUi.req ? '이 책을 선생님께 신청할까요?' : '이 책을 추가할까요? 선생님께 바로 알려져요.'));
+      box.appendChild(addButton(addUi.req ? '네, 신청해요' : '네, 추가해요', 'btn', function(){ if (addUi.req) requestBook(addUi.pick); else saveBook(addUi.pick); }));
       box.appendChild(addButton('아니요', 'btn line', function(){ addUi.step = addUi.from; drawAdd(); }));
       return;
     }
@@ -2234,7 +2263,7 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
       box.appendChild(addButton('다른 책 찾기', 'btn line', function(){ addUi.step = 'find'; drawAdd(); }));
       return;
     }
-    box.appendChild(el('strong', '', '표지를 눌러 주세요'));
+    box.appendChild(el('strong', '', addUi.req ? '신청할 책의 표지를 눌러 주세요' : '표지를 눌러 주세요'));
     var shelfBox = el('div'); box.appendChild(shelfBox);
     DM.shelf(shelfBox, {mine:myList(), records:myRecords(), grade:GRADES[me], ui:addUi.shelf, onTap:chooseBook});
     var others = BOOKS.filter(function(n){ return !DM.map[n]; });
@@ -2245,13 +2274,13 @@ var UNITS = {"개념이 먼저다 쌓기나무":[["1. 쌓기나무의 모양",10
     box.appendChild(el('h3', 'sec', '찾는 책이 없어요'));
     var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.id = 'addName'; inp.placeholder = '책 이름을 써 주세요';
     box.appendChild(inp);
-    box.appendChild(addButton('이 이름으로 추가', 'btn', function(){
+    box.appendChild(addButton(addUi.req ? '이 이름으로 신청' : '이 이름으로 추가', 'btn', function(){
       var n = inp.value.replace(/\s+/g, ' ').trim();
       if (!n){ inp.focus(); return; }
       var same = allNames().filter(function(x){ return normName(x) === normName(n); })[0];
       chooseBook(same || n);
     }));
-    box.appendChild(addButton('← 돌아가기', 'link', function(){ addUi.step = 'main'; drawAdd(); }));
+    if (!addUi.req) box.appendChild(addButton('← 돌아가기', 'link', function(){ addUi.step = 'main'; drawAdd(); }));
   }
 
   function drawGrowth(list){

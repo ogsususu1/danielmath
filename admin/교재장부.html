@@ -364,6 +364,9 @@ header #tabs button:not(.on) i{background:#13223f!important;color:#fff!important
 #admin #shelf em{position:absolute;top:8px;right:8px;left:auto;width:auto;margin:0}#admin #shelf>small{grid-column:1/-1}
 .net{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#fff3cd;color:#5c4400;font-size:14px}
 body.loading #view,body.loading #newBtn,body.loading #findBox,body.loading #tabs,body.loading .side{pointer-events:none;opacity:.35}body.loading #view{display:none}
+#admin #shelf em{left:8px!important;right:auto!important}
+#admin #shelf .sx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#b03a2e;color:#fff;font:700 13px/24px sans-serif;text-align:center;cursor:pointer}
+#edBox{margin:10px 0;text-align:left}#edBox summary{cursor:pointer;font-weight:700;color:#13223f;padding:6px 0;text-align:center}#edBox label{display:block;margin:8px 0 3px;font-size:14px}#edSave{margin-top:10px}
 @media (max-width:760px){header #tabs{gap:2px;padding-left:4px;padding-right:4px}header #tabs button{flex:1 1 0;min-width:0;font-size:12px;height:44px;flex-direction:column;gap:0}header #tabs i{margin:0}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -441,6 +444,10 @@ h2,h2.page,h2.stu,header h1,.tr .nm b,.tile2>b{font-family:'Noto Serif KR',serif
   <img id="giveImg" alt=""><h2 id="giveTitle"></h2><p class="note" id="giveNote"></p><p id="giveWait" class="wait"></p>
   <label for="giveWho">누구에게 줄까요</label><select id="giveWho"></select>
   <button type="button" class="btn wide" id="giveGo">이 학생에게 주기</button><button type="button" class="btn line wide" id="giveNo">닫기</button>
+  <details id="edBox"><summary>책 이름·교재비 고치기</summary>
+    <label for="edName">책 이름</label><input id="edName" list="edBooks" autocomplete="off" maxlength="60"><datalist id="edBooks"></datalist>
+    <label for="edPrice">교재비(원)</label><input id="edPrice" type="number" min="0" inputmode="numeric">
+    <button type="button" class="btn wide" id="edSave">고친 것 저장</button></details>
   <button type="button" class="undo" id="giveDel">보관함에서 지우기</button>
 </div></div>
 <div id="first" class="hide modal" role="dialog" aria-label="먼저 신청한 학생"><div>
@@ -825,7 +832,7 @@ function act(msg,fn){
   var r0=R.map(function(r){return [r,Object.assign({},r)];}),t0=Object.assign({},TOOK),s0=SNACK.slice(),k0=STOCK.slice();
   fn();draw();
   back=function(){R.length=0;r0.forEach(function(p){for(var k in p[0])delete p[0][k];Object.assign(p[0],p[1]);R.push(p[0]);});TOOK=t0;SNACK=s0;STOCK=k0;draw();};
-  $('toastMsg').textContent=msg;show('toast',true);
+  $('toastMsg').textContent=msg;show('toastUndo',true);show('toast',true);
 }
 $('toastUndo').onclick=function(){if(back){back();back=null;$('toastMsg').textContent='되돌렸어요.';show('toastUndo',false);setTimeout(function(){show('toast',false);show('toastUndo',true);},1500);}};
 $('toastClose').onclick=hideToast;
@@ -1194,10 +1201,25 @@ function drawShelf(){
   STOCK.map(function(k){return k.book;}).filter(function(n,i,a){return a.indexOf(n)===i;}).forEach(function(n){
     var have=STOCK.filter(function(k){return k.book===n;}),b=btn(box,'','',function(){pickStock(n);}),i=el('img');
     i.src=cover(find(n));i.alt='';b.appendChild(i);var who=have.map(function(k){return k.from?k.from+' 몫':'직접 넣은 책';}).filter(function(x,i,a){return a.indexOf(x)===i;});
-    b.appendChild(el('strong','',nm(n)));b.appendChild(el('span','',have.length+'권 · '+who.join(', ')));b.setAttribute('aria-label',n+' '+have.length+'권, 학생에게 주기');b.title=n;
+    b.appendChild(el('strong','',nm(n)));
+    var x=el('span','sx','✕');x.setAttribute('role','button');x.tabIndex=0;x.setAttribute('aria-label',n+' 1권 지우기');
+    x.onclick=function(e){e.stopPropagation();removeStock(n);};
+    x.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click();}};b.appendChild(x);b.appendChild(el('span','',have.length+'권 · '+who.join(', ')));b.setAttribute('aria-label',n+' '+have.length+'권, 학생에게 주기');b.title=n;
     if(queue(n).length)b.appendChild(el('em','','기다림'));
   });
   if(!STOCK.length)box.appendChild(el('small','','없어요'));
+}
+function removeStock(n){
+  var list=STOCK.filter(function(x){return x.book===n;}),k=list[list.length-1];if(!k)return;
+  if(confirm(nm(n)+' 1권을\n보관함에서 지울까요?'))act('보관함에서 지웠어요',function(){STOCK.splice(STOCK.indexOf(k),1);});
+}
+function editStock(n){
+  var k=STOCK.filter(function(x){return x.book===n;})[0];if(!k)return;
+  var name=$('edName').value.replace(/\s+/g,' ').trim(),price=Math.floor(+$('edPrice').value)||0;
+  if(!name){alert('책 이름을 적어 주세요.');return;}
+  var full=BOOKS.filter(function(b){return b.n===name||nm(b.n)===name;})[0];if(full)name=full.n;
+  act('보관한 책을 고쳤어요',function(){STOCK.forEach(function(x,i){if(x.book!==n)return;var y=Object.assign({},x,{book:name});if(price)y.list=price;else delete y.list;STOCK[i]=y;});});
+  show('give',false);
 }
 function pickStock(n){
   var k=STOCK.filter(function(x){return x.book===n;})[0],q=queue(n),sl=$('giveWho');if(!k)return;
@@ -1211,6 +1233,9 @@ function pickStock(n){
   $('giveGo').onclick=function(){if(!sl.value){alert('학생을 골라 주세요.');return;}if(give(k,sl.value))show('give',false);};
   $('giveDel').onclick=function(){if(confirm(n+' 1권을\n보관함에서 지울까요?')){act('보관함에서 지웠어요',function(){STOCK.splice(STOCK.indexOf(k),1);});show('give',false);}};
   $('giveNo').onclick=function(){show('give',false);};
+  var dl=$('edBooks');if(!dl.children.length)BOOKS.forEach(function(b){var o=el('option');o.value=nm(b.n);dl.appendChild(o);});
+  $('edName').value=nm(n);$('edPrice').value=k.list||(find(n)?listOf(find(n)):'');$('edBox').open=false;
+  $('edSave').onclick=function(){editStock(n);};
   show('give',true);
 }
 function studentCard(s){
@@ -1396,7 +1421,7 @@ if(DEMO){
 if(!DEMO){(function(){
   var ls=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}};
   var U=ls('danielLedgerUrl')||'https://script.google.com/macros/s/AKfycbyVqdd5jKqOeCrxmO0meWmyL5bd4tcm3wVSLQC0XUh700m3kRH6T0rMseltabA4JlLc/exec';
-  var saved={},loading=false,ready=false,busy=false,writes=0,net=el('p','net hide');
+  var saved={},acks=[],loading=false,ready=false,busy=false,writes=0,net=el('p','net hide');
   document.querySelector('main').insertBefore(net,document.querySelector('main').firstChild);
   var say=function(t){net.textContent=t;net.classList.toggle('hide',!t);};
   function call(body){
@@ -1419,7 +1444,13 @@ if(!DEMO){(function(){
   }
   function push(){
     if(!ready||busy)return;
-    var c=changes()[0];if(!c)return;
+    var c=changes()[0];
+    if(!c){
+      /* 주문 칸에 저장이 끝난 신청은 학생에게 '확인했어요' 로 */
+      var q=acks.shift();if(!q)return;busy=true;
+      call({action:'put',collection:'bookreq',item:Object.assign({},q,{state:'ok'})}).then(function(){busy=false;}).catch(function(){busy=false;});
+      return;
+    }
     busy=true;writes++;say('저장하는 중…');
     call(c.item?{action:'put',collection:'bookbox',item:c.item}:{action:'del',collection:'bookbox',id:c.id}).then(function(){
       if(c.item)saved[c.id]=c.json;else delete saved[c.id];
@@ -1431,20 +1462,31 @@ if(!DEMO){(function(){
     if(!ls('danielLedgerKey')){say('원장님 열쇠가 필요해요. 선생님 화면 "학생 조회"의 ⚙ 설정에서 한 번만 넣어 주세요.');return;}
     if(ready&&(busy||changes().length||open_()))return;
     var at_=writes;if(loading)return;loading=true;
-    Promise.all([call({action:'list',collection:'students'}),call({action:'list',collection:'bookbox'})]).then(function(res){
+    Promise.all([call({action:'list',collection:'students'}),call({action:'list',collection:'bookbox'}),call({action:'list',collection:'bookreq'}).catch(function(){return {items:[]};})]).then(function(res){
       loading=false;
       if(ready&&(writes!==at_||busy||changes().length||open_()))return;
       var g={};(res[0].items||[]).forEach(function(x){if(x&&x.name&&x.status!=='대기'&&x.status!=='대기-가족')g[x.name]=x.grade||'';});
       var items=res[1].items||[],before=JSON.stringify(saved),fresh={};
       items.forEach(function(x){fresh[x.id]=JSON.stringify(x);});
       var same=ready&&JSON.stringify(g)===JSON.stringify(GRADE)&&Object.keys(fresh).length===Object.keys(saved).length&&Object.keys(fresh).every(function(id){return fresh[id]===saved[id];});
-      say('');if(same)return;
+      var news=(res[2].items||[]).filter(function(x){return x.state==='new'&&x.who in g;});
+      say('');if(same&&!news.length)return;
       GRADE=g;STU=Object.keys(g).sort(function(a,b){return a.localeCompare(b,'ko');});
       var copy=function(x){var o={};for(var k in x)if(k!=='type'&&k!=='who')o[k]=x[k];return o;};
       R.length=0;items.filter(function(x){return x.type==='r';}).forEach(function(x){R.push(copy(x));});
       STOCK=items.filter(function(x){return x.type==='k';}).map(copy);
       saved={};var m=now();Object.keys(m).forEach(function(id){saved[id]=JSON.stringify(m[id]);});
+      /* 학생이 신청한 책을 주문 칸에 넣어요. 번호가 신청 번호라 두 기기에서 열어도 한 번만 들어가요 */
+      var came=[];acks=[];
+      news.forEach(function(q){
+        var id='q-'+q.id;acks.push(q);
+        if(R.some(function(r){return r.id===id;}))return;
+        var r=newBook(q.who,q.book),d=new Date(q.at);r.id=id;
+        if(!isNaN(d))r.picked=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+        R.push(r);came.push(q.who+' · '+nm(q.book));
+      });
       ready=true;document.body.classList.remove('loading');hideToast();draw();
+      if(came.length){$('toastMsg').textContent='📚 책 신청이 왔어요: '+came.join(', ');show('toastUndo',false);show('toast',true);}
     }).catch(function(e){loading=false;say(/잠금/.test(e.message)?'장부가 잠깐 바빠요. 잠시 뒤 저절로 다시 불러와요.':/알 수 없는 칸/.test(e.message)?'구글 장부를 새 버전으로 바꾼 뒤에 쓸 수 있어요.':'불러오지 못했어요. '+e.message);});
   }
   PW.admin='1009';
