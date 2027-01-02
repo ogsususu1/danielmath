@@ -8,7 +8,7 @@
 <style>
 :root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.7;word-break:keep-all}
+body{font-family:'Pretendard','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.7;word-break:keep-all}
 [hidden]{display:none !important}
 .demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
 header{background:var(--navy);color:#fff;padding:16px 20px}
@@ -36,6 +36,11 @@ select,input{font:inherit;font-size:20px;padding:13px;border:1px solid var(--lin
 .ok{color:var(--green);font-weight:700}
 .bad{color:var(--red);font-weight:700}
 </style>
+<style id="wideCss">
+/* 컴퓨터에서는 작게, 좌우를 넓게 */
+@media screen and (min-width:900px) and (pointer:fine){header,main{zoom:1}.bar,main{max-width:760px}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
 <header><div class="bar"><div class="mark"><b>D</b><span>MATH</span></div><div class="t">복습 테스트</div></div></header>

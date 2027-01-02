@@ -8,7 +8,7 @@
 <style>
 :root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+body{font-family:'Pretendard','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
 [hidden]{display:none !important}
 header{background:var(--navy);color:#fff;padding:16px 20px}
 .bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
@@ -133,6 +133,12 @@ header nav.tabs .menuHead{display:flex;align-items:center;justify-content:space-
 .menuHead button{font:inherit;font-size:26px;line-height:1;width:44px;height:44px;color:#fff;background:none;border:0;cursor:pointer}
 header nav.tabs a{flex:none;min-width:0;text-align:left;font-size:17px;color:#fff;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);border-left:3px solid transparent;border-radius:0;padding:15px 18px}
 header nav.tabs a.on{background:rgba(255,255,255,.08);border-left-color:#b8975a;color:#e3c68a;font-weight:700}
+header nav.tabs details{flex:none;border-bottom:1px solid rgba(255,255,255,.12)}
+header nav.tabs summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:15px 20px;color:#fff;font-weight:700;font-size:17px}
+header nav.tabs summary::-webkit-details-marker{display:none}
+header nav.tabs summary::after{content:'';width:7px;height:7px;border:solid #b8975a;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
+header nav.tabs details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+header nav.tabs details a{display:block;border-bottom:0;padding:12px 18px 12px 30px;font-size:16px}
 .menuShade{position:fixed;inset:0;z-index:40;background:rgba(10,18,34,.55);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 body.menuOpen .menuShade{opacity:1;visibility:visible}
 body.menuOpen{overflow:hidden}
@@ -180,10 +186,16 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
 .todo{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .todo button{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
 </style>
+<style id="wideCss">
+/* 컴퓨터에서는 좌우 끝까지 */
+@media(min-width:1000px){.bar,main{max-width:none}main{padding-left:28px;padding-right:28px}header{padding-left:28px;padding-right:28px}}
+@media screen and (min-width:900px){header,main{zoom:1}} /* 컴퓨터에서는 글씨를 작게 */
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
 <header class="noprint"><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">학습 리포트</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div>
-<nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a class="on" href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="수강료.html">💳 수강료</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a></nav></header>
+<nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a class="on" href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a href="수강료.html">💳 수강료</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a><a href="교재장부.html">📘 교재 관리</a></nav></header>
 <main>
   <div class="card lock noprint" id="lock">
     <h2>선생님 비밀번호</h2>
@@ -540,6 +552,14 @@ header .bar a.mark{border:1px solid var(--gold);border-radius:50%;padding:0}
   var head = document.createElement('div');
   head.className = 'menuHead'; head.innerHTML = '<span>메뉴</span><button type="button" aria-label="메뉴 닫기">×</button>';
   nav.insertBefore(head, nav.firstChild);
+  /* 메뉴를 세 묶음으로: 지금 보는 화면이 든 묶음만 펼쳐요 */
+  [['학생',['학생 조회','리포트','복습','학생 통계']],['교재',['교재 관리','책 주문']],['운영',['수강료','홈페이지','원장님']]].forEach(function(g){
+    var links = g[1].map(function(k){ return Array.prototype.filter.call(nav.querySelectorAll(':scope > a'), function(a){ return a.textContent.indexOf(k) > -1; })[0]; }).filter(Boolean);
+    if (!links.length) return;
+    var d = document.createElement('details'), s = document.createElement('summary'); s.textContent = g[0]; d.appendChild(s);
+    links.forEach(function(a){ d.appendChild(a); if (a.classList.contains('on')) d.open = true; });
+    nav.appendChild(d);
+  });
   var shade = document.createElement('div'); shade.className = 'menuShade'; document.body.appendChild(shade);
   function set(open){ document.body.classList.toggle('menuOpen', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   btn.onclick = function(){ set(true); };

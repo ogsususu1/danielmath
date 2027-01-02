@@ -8,7 +8,7 @@
 <style>
 :root{--navy:#13223f;--gold:#b8975a;--bg:#f6f4ef;--line:#ddd6c8;--ink:#1d2433;--sub:#667085;--red:#b3261e;--green:#2f7d4f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
+body{font-family:'Pretendard','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;word-break:keep-all}
 [hidden]{display:none !important}
 .demo{background:#fff3d6;color:#6b4e0c;text-align:center;font-size:14px;padding:6px 12px}
 header{background:var(--navy);color:#fff;padding:16px 20px}
@@ -80,6 +80,8 @@ body:has(#panel:not([hidden])) .bar .t .t-out,body:has(#page:not([hidden])) .bar
 .link code{display:block;font-size:14px;color:var(--sub);word-break:break-all;margin:2px 0 8px}
 .link .btn{font-size:14px;padding:8px 12px}
 .qr img{display:block;max-width:100%;height:auto;margin-top:10px}
+.seg{grid-template-columns:repeat(5,1fr)!important;grid-auto-flow:row}.seg button{white-space:nowrap;padding-left:2px;padding-right:2px}@media (max-width:420px){.seg button{font-size:13px}}
+.snrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee9dd}.snrow .d{width:48px;color:#6b7684}.snrow .n{flex:1}.seg #vSnack{white-space:nowrap}
 </style>
 
 <style id="sideMenuCss">
@@ -95,6 +97,12 @@ header nav.tabs .menuHead{display:flex;align-items:center;justify-content:space-
 .menuHead button{font:inherit;font-size:26px;line-height:1;width:44px;height:44px;color:#fff;background:none;border:0;cursor:pointer}
 header nav.tabs a{flex:none;min-width:0;text-align:left;font-size:17px;color:#fff;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);border-left:3px solid transparent;border-radius:0;padding:15px 18px}
 header nav.tabs a.on{background:rgba(255,255,255,.08);border-left-color:#b8975a;color:#e3c68a;font-weight:700}
+header nav.tabs details{flex:none;border-bottom:1px solid rgba(255,255,255,.12)}
+header nav.tabs summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:15px 20px;color:#fff;font-weight:700;font-size:17px}
+header nav.tabs summary::-webkit-details-marker{display:none}
+header nav.tabs summary::after{content:'';width:7px;height:7px;border:solid #b8975a;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
+header nav.tabs details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+header nav.tabs details a{display:block;border-bottom:0;padding:12px 18px 12px 30px;font-size:16px}
 .menuShade{position:fixed;inset:0;z-index:40;background:rgba(10,18,34,.55);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 body.menuOpen .menuShade{opacity:1;visibility:visible}
 body.menuOpen{overflow:hidden}
@@ -200,9 +208,15 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
 .way1 h3{font-size:17px}
 @media print{header,.seg,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
 </style>
+<style id="wideCss">
+/* 컴퓨터에서는 좌우 끝까지 */
+@media(min-width:1000px){.bar,main{max-width:none}main{padding-left:28px;padding-right:28px}header{padding-left:28px;padding-right:28px}}
+@media screen and (min-width:900px){header,main{zoom:1}} /* 컴퓨터에서는 글씨를 작게 */
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
-<header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">수강료</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a class="on" href="수강료.html">💳 수강료</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a></nav></header>
+<header><div class="bar"><a class="mark" href="../" aria-label="학원 홈페이지"><b>D</b><span>MATH</span></a><div class="t"><span class="t-in">수강료</span><span class="t-out">다니엘 수학</span></div><span class="hacts"><a class="gold" href="https://danielmath.kr/test/" onclick="try{sessionStorage.setItem('diagEntryOk','1')}catch(e){}">진단테스트</a><a href="../" id="outHome" onclick="try{['adminOk','bossOk','diagEntryOk'].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}">나가기</a></span></div><nav class="tabs"><a href="관리자.html">🔎 학생 조회</a><a href="리포트.html">📄 리포트 발행하기</a><a href="교재주문_미리보기.html">📚 책 주문</a><a class="on" href="수강료.html">💳 수강료</a><a href="학생통계_미리보기.html">📈 학생 통계</a><a href="복습테스트_만들기.html">📝 복습 테스트</a><a href="홈페이지통계.html">🌐 홈페이지 통계</a><a href="교재장부.html">📘 교재 관리</a></nav></header>
 <main>
   <div class="card lock" id="lock">
     <h2>선생님 비밀번호</h2>
@@ -213,7 +227,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   <div id="page" hidden>
     <p class="hint" id="msg" role="status">불러오는 중이에요…</p>
     <div id="body" hidden>
-      <div class="seg noprint" role="tablist"><button type="button" id="vIn" class="on">받기</button><button type="button" id="vOut">쓴 돈</button><button type="button" id="vFlow">돈 흐름</button><button type="button" id="vBook">장부·신고</button></div>
+      <div class="seg noprint" role="tablist"><button type="button" id="vIn" class="on">받기</button><button type="button" id="vOut">쓴 돈</button><button type="button" id="vFlow">돈 흐름</button><button type="button" id="vBook">장부·신고</button><button type="button" id="vSnack">간식 장부</button></div>
       <div class="month noprint" id="monthBar"><button type="button" class="btn line" id="prev" aria-label="지난 달">‹</button><b id="ymText"></b><button type="button" class="btn line" id="next" aria-label="다음 달">›</button></div>
 
       <section id="secIn">
@@ -300,6 +314,18 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
         </div>
       </section>
 
+      <section id="secSnack" hidden>
+        <div class="kpis" id="snSum"></div>
+        <div class="card form">
+          <div class="en">SNACK</div><h2>간식 산 것 적기</h2>
+          <div class="two"><label>산 날<input id="snDate" type="date"></label><label>금액(원)<input id="snAmt" type="number" min="0" inputmode="numeric" placeholder="예) 12000"></label></div>
+          <label>무엇을<input id="snName" type="text" maxlength="40" placeholder="예) 컵라면 1박스"></label>
+          <button type="button" class="btn full" id="snAdd">적기</button>
+          <div id="snList"></div>
+        </div>
+        <div class="card"><h2>달별 결산</h2><div class="tblw"><table id="snMonth"></table></div><p class="note" id="snNote"></p></div>
+      </section>
+
       <section id="secBook" hidden>
         <div class="card year noprint"><label for="yearSel"><b>몇 년 장부를 볼까요?</b></label><select id="yearSel"></select></div>
         <div class="card">
@@ -347,7 +373,7 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   var WAYS = ['계좌이체', '현금', '결제선생', '제로페이', '카드', '종이 상품권', '모바일 상품권', '기타'];
   var SETTLE = ['결제선생', '카드', '제로페이', '모바일 상품권'];   // 돈이 나중에 묶여서 들어오는 방법
   var START = '2027-01';   // 이 장부를 쓰기 시작한 달. 그 전 달은 안 낸 것으로 세지 않아요
-  var students = [], fees = [], discs = [], st = {}, months = {}, exps = [], deps = [], moves = [], opened = {}, chain = Promise.resolve();
+  var students = [], fees = [], discs = [], st = {}, months = {}, exps = [], deps = [], moves = [], snacks = [], bookRecs = [], opened = {}, chain = Promise.resolve();
   function p2(n){ return ('0' + n).slice(-2); }
   function ymd(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   var today = ymd(new Date()), ym = today.slice(0, 7), year = today.slice(0, 4), view = 'vIn';
@@ -369,12 +395,13 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   }
   function load(){
     if (!ls('danielLedgerKey')){ $('msg').textContent = "인터넷 장부가 연결되어야 해요. '학생 조회' 화면의 ⚙ 설정에서 원장님 열쇠를 넣어 주세요."; return; }
-    Promise.all([call({action:'list', collection:'students'}), call({action:'list', collection:'billing'})]).then(function(res){
+    Promise.all([call({action:'list', collection:'students'}), call({action:'list', collection:'billing'}), call({action:'list', collection:'bookbox'}).catch(function(){ return {items:[]}; })]).then(function(res){
+      bookRecs = res[2].items || [];
       students = (res[0].items || []).filter(function(s){ return s && s.name && s.status !== '대기' && s.status !== '대기-가족'; })
         .sort(function(a, b){ return a.name.localeCompare(b.name, 'ko'); });
-      fees = []; discs = []; st = {}; months = {}; exps = []; deps = []; moves = [];
+      fees = []; discs = []; st = {}; months = {}; exps = []; deps = []; moves = []; snacks = [];
       (res[1].items || []).forEach(function(x){
-        if (x.type === 'fee') fees.push(x); else if (x.type === 'disc') discs.push(x); else if (x.type === 'st') st[x.sid] = x; else if (x.type === 'month') months[x.id] = x; else if (x.type === 'exp') exps.push(x); else if (x.type === 'dep') deps.push(x); else if (x.type === 'move') moves.push(x);
+        if (x.type === 'fee') fees.push(x); else if (x.type === 'disc') discs.push(x); else if (x.type === 'st') st[x.sid] = x; else if (x.type === 'month') months[x.id] = x; else if (x.type === 'exp') exps.push(x); else if (x.type === 'dep') deps.push(x); else if (x.type === 'move') moves.push(x); else if (x.type === 'snack') snacks.push(x);
       });
       if (!fees.length) $('feeCard').open = true;
       $('msg').textContent = ''; $('body').hidden = false; draw();
@@ -582,11 +609,12 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   }
 
   function draw(){
-    var bar = view === 'vBook';
+    drawSnack();
+    var bar = view === 'vBook' || view === 'vSnack';
     $('monthBar').hidden = bar;
     [].forEach.call(document.querySelectorAll('.tm'), function(e){ e.textContent = thisM(); });
     $('ymText').textContent = ym.slice(0, 4) + '년 ' + (+ym.slice(5)) + '월';
-    [['vIn', 'secIn'], ['vOut', 'secOut'], ['vFlow', 'secFlow'], ['vBook', 'secBook']].forEach(function(k){ $(k[0]).classList.toggle('on', view === k[0]); $(k[1]).hidden = view !== k[0]; });
+    [['vIn', 'secIn'], ['vOut', 'secOut'], ['vFlow', 'secFlow'], ['vBook', 'secBook'], ['vSnack', 'secSnack']].forEach(function(k){ $(k[0]).classList.toggle('on', view === k[0]); $(k[1]).hidden = view !== k[0]; });
     drawIn(); drawOut(); drawFlow(); drawBook();
   }
 
@@ -1012,8 +1040,46 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   $('prev').onclick = function(){ move(-1); };
   $('next').onclick = function(){ move(1); };
   $('onlyUnpaid').onchange = draw;
-  ['vIn', 'vOut', 'vFlow', 'vBook'].forEach(function(k){ $(k).onclick = function(){ view = k; draw(); }; });
+  ['vIn', 'vOut', 'vFlow', 'vBook', 'vSnack'].forEach(function(k){ $(k).onclick = function(){ view = k; draw(); }; });
   $('yearSel').onchange = function(){ year = $('yearSel').value; draw(); };
+
+  /* 간식 장부: 산 것은 원장님 장부에 저장. 책값에서 남긴 돈은 교재 관리 기록에서 읽어요 */
+  function snMargin(){
+    var m = {};
+    bookRecs.forEach(function(r){
+      var d = String(r.paid || '').match(/\d+/g); if (r.type !== 'r' || !d) return;
+      var k = d[0] + '-' + p2(+d[1]); m[k] = (m[k] || 0) + Math.max(0, r.list - r.cost);
+    });
+    return m;
+  }
+  function drawSnack(){
+    var got = snMargin(), spent = {}, A = 0, B = 0;
+    snacks.forEach(function(x){ var k = x.date.slice(0, 7); spent[k] = (spent[k] || 0) + x.amount; });
+    var keys = Object.keys(spent).concat(Object.keys(got)).filter(function(k, i, a){ return a.indexOf(k) === i; }).sort().reverse();
+    keys.forEach(function(k){ A += got[k] || 0; B += spent[k] || 0; });
+    var left = function(a, b){ return a < b ? won(b - a) + ' 더 씀' : won(a - b) + ' 남음'; };
+    var sum = $('snSum'); sum.textContent = '';
+    [['이번 달 간식 산 돈', won(spent[today.slice(0, 7)] || 0)], ['지금까지', left(A, B)]].forEach(function(x){
+      var d = el('div', 'kpi'); d.appendChild(el('span', '', x[0])); d.appendChild(el('b', '', x[1])); sum.appendChild(d); });
+    var list = $('snList'); list.textContent = '';
+    snacks.slice().sort(function(a, b){ return b.date.localeCompare(a.date); }).forEach(function(x){
+      var row = el('div', 'snrow'); row.appendChild(el('span', 'd', md(x.date))); row.appendChild(el('span', 'n', x.name)); row.appendChild(el('b', '', won(x.amount)));
+      row.appendChild(btn('btn line', '지우기', function(){ if (!confirm(x.name + ' ' + won(x.amount) + ' 기록을 지울까요?')) return; snacks.splice(snacks.indexOf(x), 1); drop(x.id); drawSnack(); }));
+      list.appendChild(row); });
+    var tb = $('snMonth'); tb.textContent = '';
+    function line(cells){ var tr = tb.insertRow(); cells.forEach(function(c){ tr.insertCell().textContent = c; }); }
+    line(['달', '책값에서 남긴 돈', '간식 산 돈', '결과']);
+    keys.forEach(function(k){ line([+k.slice(0, 4) + '년 ' + +k.slice(5) + '월', won(got[k] || 0), won(spent[k] || 0), left(got[k] || 0, spent[k] || 0)]); });
+    line(['모두 합쳐', won(A), won(B), left(A, B)]);
+    $('snNote').textContent = '책값에서 남긴 돈은 입금 확인한 달에 잡혀요.';
+  }
+  $('snDate').value = today;
+  $('snAdd').onclick = function(){
+    var date = $('snDate').value, name = $('snName').value.trim(), amt = Math.floor(+$('snAmt').value);
+    if (!date || !name || !(amt > 0)){ alert('산 날, 무엇을, 금액을 모두 적어 주세요.'); return; }
+    var x = {id:'snack-' + Date.now(), type:'snack', date:date, name:name, amount:amt};
+    snacks.push(x); save(x); $('snName').value = ''; $('snAmt').value = ''; drawSnack();
+  };
 
   function open(){ $('lock').hidden = true; $('page').hidden = false; try { localStorage.setItem('dmNoStat', '1'); } catch(e){} load(); }
   $('lockBtn').onclick = function(){
@@ -1034,6 +1100,14 @@ details.card>summary{cursor:pointer;font-family:'Noto Serif KR',serif;font-weigh
   var head = document.createElement('div');
   head.className = 'menuHead'; head.innerHTML = '<span>메뉴</span><button type="button" aria-label="메뉴 닫기">×</button>';
   nav.insertBefore(head, nav.firstChild);
+  /* 메뉴를 세 묶음으로: 지금 보는 화면이 든 묶음만 펼쳐요 */
+  [['학생',['학생 조회','리포트','복습','학생 통계']],['교재',['교재 관리','책 주문']],['운영',['수강료','홈페이지','원장님']]].forEach(function(g){
+    var links = g[1].map(function(k){ return Array.prototype.filter.call(nav.querySelectorAll(':scope > a'), function(a){ return a.textContent.indexOf(k) > -1; })[0]; }).filter(Boolean);
+    if (!links.length) return;
+    var d = document.createElement('details'), s = document.createElement('summary'); s.textContent = g[0]; d.appendChild(s);
+    links.forEach(function(a){ d.appendChild(a); if (a.classList.contains('on')) d.open = true; });
+    nav.appendChild(d);
+  });
   var shade = document.createElement('div'); shade.className = 'menuShade'; document.body.appendChild(shade);
   function set(open){ document.body.classList.toggle('menuOpen', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   btn.onclick = function(){ set(true); };
